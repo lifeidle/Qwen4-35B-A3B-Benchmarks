@@ -1,16 +1,27 @@
-# Qwen4-35B-A3B Quantization Reference (RTX 5090 Laptop 24GB)
+# Qwen4-35B-A3B Benchmark Matrix: Quantization × Hardware × Engine
 
-![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square) ![Stars](https://img.shields.io/github/stars/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB?style=flat-square) ![Last commit](https://img.shields.io/github/last-commit/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB?style=flat-square)
+![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square) ![Stars](https://img.shields.io/github/stars/lifeidle/Qwen4-35B-A3B-Benchmarks?style=flat-square) ![Last commit](https://img.shields.io/github/last-commit/lifeidle/Qwen4-35B-A3B-Benchmarks?style=flat-square)
 
 English · [简体中文](README.md)
 
-**Keywords:** Qwen4-35B-A3B GGUF, Unsloth Dynamic v3.1, UD-IQ4_XS, UD-Q4_K_XL, ggml-org Q4_K_M, Jfish123 16GB, Basalt NVFP4, RTX 5090 Laptop 24GB VRAM, llama.cpp, MTP speculative decoding, Engram SSD offload, quantization benchmark.
+**Keywords:** Qwen4-35B-A3B benchmark, quantization matrix, speed and quality comparison, GGUF, Unsloth, llama.cpp, Basalt, Strata, vLLM, SGLang, TokenSpeed, FreeToken, RTX 3090, RTX 5090, RTX 5060 Ti, V100, Mac M5, MI355X, B200, MTP, Engram, 千问4 量化 速度 对比.
 
 ## TL;DR
 
-- **On 24GB, pick `UD-IQ4_XS`**: 20.5 GB resident weights, 95.2% accuracy (BF16 95.3%), about 131–138 tok/s with the expert cache on.
-- Need more context headroom? Use `UD-IQ3_XXS` (17.2 GB). **Do not make `UD-Q4_K_XL` (24.7 GB) your 24GB default.**
-- This repo also covers ggml-org's official Q4_K_M, measured Jfish123 16GB/256K setups, Basalt NVFP4, and 8 official Unsloth charts showing the quality cost of each quant.
+- **This repo collects public measurements**: speed and quality of Qwen4-35B-A3B across quantizations, hardware and inference engines. Full matrix: **[BENCHMARKS.md](BENCHMARKS.md)** ([English](BENCHMARKS.en.md)).
+- For 24GB consumer cards, `UD-IQ4_XS` is still the default (20.5 GB resident, 95.2% accuracy, 131-138 tok/s with cache), but the matrix also covers RTX 3090 / 5090 / 5060 Ti, V100, Mac M5, MI355X and B200.
+- Speed varies widely: RTX 3090 llama.cpp baseline 109.6 tok/s vs FreeToken fused 198.0; RTX 5090 Basalt NVFP4 chat 351; MI355X TokenSpeed 673 tok/s/user.
+
+### Matrix at a glance
+
+| Hardware | Engine | Quant | Decode tok/s | Quality | Source |
+| --- | --- | --- | ---: | --- | --- |
+| RTX 3090 24GB | llama.cpp / FreeToken | UD-IQ4_XS | 109.6 -> 198.0 (fused) | 96/96 greedy parity | [repo](https://github.com/UnsignedChad/qwen4-freetoken-mtp) |
+| RTX 5090 32GB | Basalt | NVFP4 + MTP | 351 chat | KLD 0.0196-0.0230 | [PR #1263](https://github.com/jesdga95/basalt/pull/1263) |
+| RTX 5060 Ti 16GB | Basalt | NVFP4 + MTP | 104 chat | 99.5% expert hit rate | [PR #1263](https://github.com/jesdga95/basalt/pull/1263) |
+| 3× V100 16GB | Strata | UD-Q4_K_M | 100.6-104.3 | 1M needle correct | [PR #7774](https://github.com/Niko1221/Strata/pull/7774) |
+| Mac M5 Ultra 96GB | Strata Metal | UD-IQ4_XS | ~150, 147-230 with MTP | 200K passphrase found | [PR comment](https://github.com/Niko1221/Strata/pull/7774#issuecomment-7400735313) |
+| MI355X | TokenSpeed | MXFP4 | 673 / user | GSM8K 94.5% | [PR #4173](https://github.com/lightseekorg/tokenspeed/pull/4173) |
 
 **Aliases** (for search):
 
@@ -40,7 +51,7 @@ Charts from the [official Unsloth Qwen4 guide](https://unsloth.ai/docs/models/qw
 
 > Model: Alibaba Qwen4-35B-A3B (open-sourced 2026-12-03, Apache-2.0)
 > Architecture: 35B total / 3B active MoE + 20B n-gram embedding (Engram/PLE) + 2B MTP, native 1M context, text / image / video
-> Scope of this repo: one place to look up the available quantizations, their sizes and measured performance.
+> Scope of this repo: public measurements crossing quantization tiers, hardware and engines. Full data and sources: [BENCHMARKS.md](BENCHMARKS.md).
 
 ## 1. What to use on 24GB
 
@@ -218,6 +229,7 @@ A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 shoul
 ## 9. Changelog
 
 - 2026-12-04: Initial version. Full Unsloth 21-quant table, 24GB recommendations, MTP / Engram notes, other 24GB quant sources, 8 official Unsloth charts; repo renamed and given bilingual READMEs, SEO description / topics / aliases / FAQ, benchmark template and one-command scripts.
+- 2026-12-04: Rebuilt as a quantization × hardware × engine benchmark library. Added [BENCHMARKS.md](BENCHMARKS.md) / [BENCHMARKS.en.md](BENCHMARKS.en.md) with public measurements on RTX 3090 / 5090 / 5060 Ti, V100, Mac M5, MI355X and B200 across llama.cpp / Basalt / Strata / FreeToken / TokenSpeed / SGLang / vLLM; repo renamed to `Qwen4-35B-A3B-Benchmarks`.
 
 ## 10. Sources
 
