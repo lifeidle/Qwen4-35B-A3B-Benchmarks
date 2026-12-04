@@ -1,16 +1,27 @@
-# Qwen4-35B-A3B 量化速查（RTX 5090 Laptop 24GB）
+# Qwen4-35B-A3B 实测矩阵：量化 × 硬件 × 引擎
 
-![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square) ![Stars](https://img.shields.io/github/stars/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB?style=flat-square) ![Last commit](https://img.shields.io/github/last-commit/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB?style=flat-square)
+![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square) ![Stars](https://img.shields.io/github/stars/lifeidle/Qwen4-35B-A3B-Benchmarks?style=flat-square) ![Last commit](https://img.shields.io/github/last-commit/lifeidle/Qwen4-35B-A3B-Benchmarks?style=flat-square)
 
 [English](README.en.md) · 简体中文
 
-**关键词 / Keywords:** Qwen4-35B-A3B GGUF, Unsloth Dynamic v3.1, UD-IQ4_XS, UD-Q4_K_XL, ggml-org Q4_K_M, Jfish123 16GB, Basalt NVFP4, RTX 5090 Laptop 24GB VRAM, llama.cpp, MTP speculative decoding, Engram SSD offload, quantization benchmark.
+**关键词 / Keywords:** Qwen4-35B-A3B benchmark, quantization matrix, speed and quality comparison, GGUF, Unsloth, llama.cpp, Basalt, Strata, vLLM, SGLang, TokenSpeed, FreeToken, RTX 3090, RTX 5090, RTX 5060 Ti, V100, Mac M5, MI355X, B200, MTP, Engram, 千问4 量化 速度 对比.
 
 ## TL;DR
 
-- **24GB 直接选 `UD-IQ4_XS`**：权重驻留 20.5 GB，准确率 95.2%（BF16 95.3%），开专家缓存约 131–138 tok/s。
-- 想要更多上下文余量就换 `UD-IQ3_XXS`（17.2 GB）；**别把 `UD-Q4_K_XL`（24.7 GB）当 24GB 首选**。
-- 本仓库同时收录 ggml-org 官方 Q4_K_M、Jfish123 16GB/256K 实测配置、Basalt NVFP4 等替代方案，以及 8 张 Unsloth 官方量化损失图表。
+- **本仓库收集公开实测**：不同量化、不同硬件、不同推理引擎下 Qwen4-35B-A3B 的速度与质量，完整矩阵见 **[BENCHMARKS.md](BENCHMARKS.md)**（[English](BENCHMARKS.en.md)）。
+- 24GB 消费卡仍推荐 `UD-IQ4_XS`（驻留 20.5 GB、准确率 95.2%、开缓存 131–138 tok/s）；但这里同时给出 3090 / 5090 / 5060 Ti / V100 / M5 / MI355X / B200 的数字。
+- 速度差异很大：3090 上 llama.cpp 基线 109.6 tok/s、FreeToken fused 198.0；5090 上 Basalt NVFP4 对话 351；MI355X TokenSpeed 673 tok/s/user。
+
+### 实测矩阵速览
+
+| 硬件 | 引擎 | 量化 | 解码 tok/s | 质量 | 来源 |
+| --- | --- | --- | ---: | --- | --- |
+| RTX 3090 24GB | llama.cpp / FreeToken | UD-IQ4_XS | 109.6 → 198.0（fused） | 96/96 greedy 一致 | [repo](https://github.com/UnsignedChad/qwen4-freetoken-mtp) |
+| RTX 5090 32GB | Basalt | NVFP4 + MTP | 351 对话 | KLD 0.0196–0.0230 | [PR #1263](https://github.com/jesdga95/basalt/pull/1263) |
+| RTX 5060 Ti 16GB | Basalt | NVFP4 + MTP | 104 对话 | 专家命中 99.5% | [PR #1263](https://github.com/jesdga95/basalt/pull/1263) |
+| 3× V100 16GB | Strata | UD-Q4_K_M | 100.6–104.3 | 1M needle 召回正确 | [PR #7774](https://github.com/Niko1221/Strata/pull/7774) |
+| Mac M5 Ultra 96GB | Strata Metal | UD-IQ4_XS | ~150，MTP 后 147–230 | 200K 召回正确 | [PR 评论](https://github.com/Niko1221/Strata/pull/7774#issuecomment-7400735313) |
+| MI355X | TokenSpeed | MXFP4 | 673 / user | GSM8K 94.5% | [PR #4173](https://github.com/lightseekorg/tokenspeed/pull/4173) |
 
 **常见叫法 / Aliases**（便于搜索）：
 
@@ -40,7 +51,7 @@
 
 > 模型：阿里 Qwen4-35B-A3B（2026-12-03 开源，Apache-2.0）
 > 架构：35B 总参 / 3B 激活 MoE + 20B n-gram 嵌入（Engram/PLE）+ 2B MTP，原生 1M 上下文，文本/图像/视频
-> 本仓库只做一件事：把当前能查到的量化档位、体积和性能整理成一张能直接查的表。
+> 本仓库收集公开来源的实测：量化档位、硬件、引擎三维交叉下的速度与质量。完整数据与来源见 [BENCHMARKS.md](BENCHMARKS.md)。
 
 ## 1. 先说 24GB 怎么选
 
@@ -218,6 +229,7 @@ A：不能。Basalt 只支持 Blackwell（sm_120，RTX 50 系）；3090 / 4090 �
 ## 9. 更新记录 / Changelog
 
 - 2026-12-04：初版。收录 Unsloth 21 档全量表、24GB 选档、MTP / Engram 说明、其他 24GB 量化来源、8 张 Unsloth 官方图表；仓库改名并加上中英切换、SEO 描述 / Topics / 别名表 / FAQ、基准记录模板与一键脚本。
+- 2026-12-04：改版为「量化 × 硬件 × 引擎」综合实测库；新增 [BENCHMARKS.md](BENCHMARKS.md) / [BENCHMARKS.en.md](BENCHMARKS.en.md)，收录 RTX 3090 / 5090 / 5060 Ti、V100、Mac M5、MI355X、B200 上 llama.cpp / Basalt / Strata / FreeToken / TokenSpeed / SGLang / vLLM 的公开实测；仓库更名为 `Qwen4-35B-A3B-Benchmarks`。
 
 ## 10. 数据来源
 
