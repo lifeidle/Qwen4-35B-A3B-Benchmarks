@@ -1,8 +1,26 @@
 # Qwen4-35B-A3B Quantization Reference (RTX 5090 Laptop 24GB)
 
+![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square) ![Stars](https://img.shields.io/github/stars/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB?style=flat-square) ![Last commit](https://img.shields.io/github/last-commit/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB?style=flat-square)
+
 English · [简体中文](README.md)
 
 **Keywords:** Qwen4-35B-A3B GGUF, Unsloth Dynamic v3.1, UD-IQ4_XS, UD-Q4_K_XL, ggml-org Q4_K_M, Jfish123 16GB, Basalt NVFP4, RTX 5090 Laptop 24GB VRAM, llama.cpp, MTP speculative decoding, Engram SSD offload, quantization benchmark.
+
+## TL;DR
+
+- **On 24GB, pick `UD-IQ4_XS`**: 20.5 GB resident weights, 95.2% accuracy (BF16 95.3%), about 131–138 tok/s with the expert cache on.
+- Need more context headroom? Use `UD-IQ3_XXS` (17.2 GB). **Do not make `UD-Q4_K_XL` (24.7 GB) your 24GB default.**
+- This repo also covers ggml-org's official Q4_K_M, measured Jfish123 16GB/256K setups, Basalt NVFP4, and 8 official Unsloth charts showing the quality cost of each quant.
+
+**Aliases** (for search):
+
+| Spelling | Meaning |
+| --- | --- |
+| `Qwen4-35B-A3B` | Official Hugging Face repo name |
+| `Qwen 4 35B A3B` | Common spaced form |
+| `千问4 35B A3B` / `通义千问4` | Common Chinese search terms |
+| `Qwen4 A3B` | Short form |
+| `qwen4exp` | Internal architecture id in llama.cpp / Strata / Basalt |
 
 > Model: Alibaba Qwen4-35B-A3B (open-sourced 2026-12-03, Apache-2.0)
 > Architecture: 35B total / 3B active MoE + 20B n-gram embedding (Engram/PLE) + 2B MTP, native 1M context, text / image / video
@@ -162,13 +180,42 @@ Qwen4 support entered llama.cpp mainline in [#33626](https://github.com/ggml-org
   --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0.0 --presence-penalty 1.5
 ```
 
+One-command launchers: [`run-24gb.sh`](run-24gb.sh) / [`run-24gb.ps1`](run-24gb.ps1), with overridable parameters. For measurements, append a row using [`benchmarks/README.md`](benchmarks/README.md).
+
 Gotchas:
 - Disable thinking with top-level `reasoning_effort` or `--reasoning off`; putting it in `chat_template_kwargs` causes HTTP 500.
 - If experts spill to CPU RAM, change `--spec-draft-n-max` from 2 to 1.
 - Keep the default `high` reasoning level for multi-turn agents; `low` is faster per turn but often needs more retries.
 - For long video, set `longest_edge` to 469762048 in `video_preprocessor_config.json` (about 224K video tokens); add `--no-mmproj` if you do not need vision.
 
-## 8. Sources
+## 8. FAQ
+
+**Q: `UD-IQ4_XS` or `UD-Q4_K_XL` on 24GB?**
+A: `UD-IQ4_XS`. It uses 20.5 GB resident weights and leaves about 3 GB for KV cache and the vision encoder. `UD-Q4_K_XL` needs 24.7 GB, already over the limit, and squeezes context.
+
+**Q: HTTP 500 after sending `{"chat_template_kwargs":{"reasoning_effort":"off"}}`?**
+A: That nested field conflicts. Use top-level `{"reasoning_effort":"off"}` or the launch flag `--reasoning off`.
+
+**Q: `verify: needs the profile-filled VRAM expert tier` / `no expert profile for qwen4exp-40x256` - is VRAM short?**
+A: No. The expert profile is missing and the message is misleading. Pass `--expert-profile` in Basalt (see [issue #1264](https://github.com/jesdga95/basalt/issues/1264)).
+
+**Q: Engine exits with `fused_gr_read_multi: invalid arguments`?**
+A: Qwen4's 2048-wide non-Flash shape breaks when a batch window exceeds 8 rows. Workaround: `--max-running 1`, until Basalt PR #1262 / #1263 is merged.
+
+**Q: MTP gets slower once experts spill to CPU RAM?**
+A: Change `--spec-draft-n-max` from 2 to 1; depth 3 and 4 are slower. Official measurements put the sweet spot at depth 2.
+
+**Q: Can 24GB run the full 1M context?**
+A: With GGUF you need Engram on SSD and int8 KV; whether 1M fits depends on RAM and SSD speed. Official 1M numbers were measured with 128GB RAM or multiple cards. For 16GB single-card setups, see the Jfish123 128K / 256K repos.
+
+**Q: Can RTX 3090 / 4090 run Basalt?**
+A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 should use llama.cpp or Strata.
+
+## 9. Changelog
+
+- 2026-12-04: Initial version. Full Unsloth 21-quant table, 24GB recommendations, MTP / Engram notes, other 24GB quant sources, 8 official Unsloth charts; repo renamed and given bilingual READMEs, SEO description / topics / aliases / FAQ, benchmark template and one-command scripts.
+
+## 10. Sources
 
 - [Unsloth: Qwen4-35B-A3B run guide](https://unsloth.ai/docs/models/qwen4) (quant table, speeds, MTP, Engram swapping, 24GB advice)
 - [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF)
