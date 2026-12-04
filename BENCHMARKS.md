@@ -5,10 +5,90 @@
 > 口径：所有数字均来自公开的 GitHub / Hugging Face 仓库、官方模型卡或社区实测，按来源原样记录，**不跨来源混算**。tok/s 越大越好；质量列保留原报告的准确率 / KLD / Top-1 / 一致性口径。
 > 不同来源的提示词长度、KV 精度、思考档位、批处理大小都可能不同，比较时请看「条件」列。
 
+## 0. 作者自测：RTX 5090 Laptop 24GB
+
+> **本仓库作者实测**，数据来自 [lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB](https://github.com/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB)。llama.cpp b12973，Windows x64 CUDA 13.5，UD-IQ4_XS，MTP depth 1，Q8 KV，32K 上下文，engram/PLE 表留在主机内存。每个场景一次运行，按原仓库说明误差约 ±5–10%。
+
+| 场景 | Prompt tok | Completion tok | Prefill tok/s | Decode tok/s | 备注 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 短问答（冷） | 38 | 99 | 126.6 | 89.8 | draft 40/59 接受 |
+| 短问答（热） | 30 | 31 | 50.6 | 84.2 | 输出太短，启动开销占比高 |
+| Prompt 2K | 2,127 | 127 | 3,390.8 | 112.9 | 唯一前缀缓存未复用 |
+| Prompt 8K | 8,275 | 14 | 4,032.7 | 79.5 | 输出仅 14 token，解码值偏低 |
+| Prompt 16K | 16,438 | 128 | 4,008.7 | 90.9 | 3.4–4.0k 预填充稳定 |
+| Prompt 29K | 30,059 | 128 | 3,765.7 | 96.3 | 长文档仍可用 |
+| 代码 / reasoning off | 46 | 345 | 230.3 | 133.4 | — |
+| 代码 / reasoning low | 45 | 398 | 193.0 | 148.6 | MTP 193/204 接受 |
+| 代码 / reasoning high | 45 | 611 | 302.1 | **157.3** | 最佳，611 token / 4.05 s |
+| 并发 1 / 2 / 4 | — | 158 / 283 / 444 | — | 聚合 122.7 / 146.5 / **156.3** | 单请求分别 139.6 / 95.0 / 55.3 tok/s |
+| MTP 关 → 开（代码 low） | 45 | 307 → 398 | 82.5 → 193.0 | 121.3 → **148.6** | **+22.5%**，draft 接受率约 94.6% |
+| 显存 | — | — | — | — | **20,960 / 24,463 MiB（85.7%）** |
+
+关键结论：24GB 笔记本 5090 上**不需要把 30GB 全塞进显存**，把 20B 的 engram/PLE 查表留在主机 RAM 即可；UD-IQ4_XS 约 20.5GB 权重 + Q8 KV 占用 20.96GiB，还剩 3.5GiB 余量。预填充 2K–30K 稳定在 3.4–4.0k tok/s；代码/推理解码 133–157 tok/s；MTP 是同任务 +22.5%。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/author/dark/prefill-by-length.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/author/prefill-by-length.svg">
+  <img src="assets/author/prefill-by-length.svg" alt="Prefill by prompt length">
+</picture>
+*预填充：2K→30K 稳定 3.4–4.0k tok/s。*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/author/dark/decode-by-scenario.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/author/decode-by-scenario.svg">
+  <img src="assets/author/decode-by-scenario.svg" alt="Decode by scenario">
+</picture>
+*解码：代码/推理 133–157 tok/s，短问答因输出太短而偏低。*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/author/dark/mtp-on-off.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/author/mtp-on-off.svg">
+  <img src="assets/author/mtp-on-off.svg" alt="MTP on vs off">
+</picture>
+*MTP 开/关：同任务 121.3 → 148.6 tok/s（+22.5%）。*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/author/dark/concurrency.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/author/concurrency.svg">
+  <img src="assets/author/concurrency.svg" alt="Concurrency scaling">
+</picture>
+*并发：聚合吞吐 123→156 tok/s，但单请求变慢。*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/author/dark/vram-budget.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/author/vram-budget.svg">
+  <img src="assets/author/vram-budget.svg" alt="VRAM budget">
+</picture>
+*显存：20,960 / 24,463 MiB，engram 表留在主机内存。*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/author/dark/quant-accuracy-vram.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/author/quant-accuracy-vram.svg">
+  <img src="assets/author/quant-accuracy-vram.svg" alt="Quant accuracy vs VRAM">
+</picture>
+*量化选择依据：UD-IQ4_XS 95.2% 精度、20.5GB 权重。*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/author/dark/engine-decision.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/author/engine-decision.svg">
+  <img src="assets/author/engine-decision.svg" alt="Engine selection">
+</picture>
+*引擎选型：Strata 包专家几何不对齐、Basalt Windows 包缺转换工具，最终用官方 llama.cpp nightly。*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/author/dark/public-benchmark-comparison.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/author/public-benchmark-comparison.svg">
+  <img src="assets/author/public-benchmark-comparison.svg" alt="Public benchmark comparison">
+</picture>
+*与公开数字对比（硬件和方法不同，仅供参考）。*
+
+**未测**：`--moe-cache-mib` 专家部分卸载、MTP depth 2/3、视觉 `mmproj`、64K+ 上下文、Q4 KV、多卡、正式质量基准（PPL / GSM8K / BFCL）。原始 JSON 与复现脚本见[来源仓库](https://github.com/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB/tree/main/benchmarks)。
+
 ## 1. 矩阵总览
 
 | # | 硬件 | 引擎 | 量化 / 精度 | 上下文 | 解码 tok/s | 预填充 tok/s | 质量指标 | 显存 / 内存 | 来源 |
 | ---: | --- | --- | --- | ---: | --- | ---: | --- | --- | --- |
+| **★** | **RTX 5090 Laptop 24GB** | **llama.cpp b12973** | **UD-IQ4_XS + MTP depth 1，Q8 KV** | **32K** | **84–157（代码/推理 133–157）** | **3,391–4,033 @2K–16K；30K 3,766** | **MTP +22.5%，draft 接受约 94.6%** | **20,960 / 24,463 MiB（85.7%）** | **[作者自测](https://github.com/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB)** |
 | 1 | B200 | llama.cpp | Unsloth UD-IQ4_XS | — | 172.3 (tg128) | 6,148 (pp4096) | 准确率 95.2%，KLD 0.0532，Top-1 91.83% | 驻留 20.5 GB | [Unsloth 指南](https://unsloth.ai/docs/models/qwen4) |
 | 2 | B200 | llama.cpp | Unsloth UD-Q4_K_XL | — | 167.3 | 7,533 | 95.0%，KLD 0.0375，Top-1 93.20% | 驻留 24.7 GB | [Unsloth 指南](https://unsloth.ai/docs/models/qwen4) |
 | 3 | RTX 5090 32GB | llama.cpp | UD-Q4_K_XL + MTP | — | 224.0 code / 205.3 prose（无 draft 174.9 / 168.6） | — | depth 2 接受率 0.68 | 32 GB | [Unsloth 指南](https://unsloth.ai/docs/models/qwen4) |
@@ -80,6 +160,7 @@ BF16 参考准确率 95.3%。4-bit 已在 1 个百分点噪声内。
 
 ## 5. 来源清单
 
+- **[作者自测仓库：RTX 5090 Laptop 24GB](https://github.com/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB)**（原始 `results.json`、复现脚本、8 张图表）
 - [Unsloth 官方 Qwen4 指南](https://unsloth.ai/docs/models/qwen4) 与 [模型仓库](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF)
 - [ggml-org 官方 GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF)
 - [Strata PR #7774](https://github.com/Niko1221/Strata/pull/7774)
