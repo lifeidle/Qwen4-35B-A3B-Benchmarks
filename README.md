@@ -12,62 +12,31 @@
 
 **关键词 / Keywords:** Qwen4-35B-A3B benchmark, quantization matrix, speed and quality comparison, GGUF, Unsloth, llama.cpp, Basalt, Strata, vLLM, SGLang, TokenSpeed, FreeToken, RTX 3090, RTX 5090, RTX 5060 Ti, V100, Mac M5, MI355X, B200, MTP, Engram, 千问4 量化 速度 对比.
 
-> 本仓库只做一件事：把公开来源里 Qwen4-35B-A3B 的「量化档 × 硬件 × 推理引擎」实测，整理成一张能直接查的表。图表均提供**明暗两套**，跟随系统主题自动切换。
+> 公开实测的「量化档 × 硬件 × 引擎」速查表。图表均支持明暗主题。**完整数据 → [BENCHMARKS.md](BENCHMARKS.md)**（[English](BENCHMARKS.en.md)）。
 
-## 一眼看懂
+### 硬件速度速查
 
-| 你想知道 | 直接看这里 | 结论 |
-| --- | --- | --- |
-| 24GB 卡选哪个量化？ | [第 1 节](#1-先说-24gb-怎么选) | `UD-IQ4_XS`：驻留 20.5 GB，准确率 95.2% |
-| 同一张卡哪个引擎最快？ | [速度排行榜](#速度排行榜) | 3090 上 FreeToken fused 198.0 vs llama.cpp 109.6 tok/s |
-| 量化掉多少质量？ | [关键图表](#关键图表量化损失一览) | 4-bit 已在 BF16 ±1 点噪声带内 |
-| 全量数据在哪？ | [BENCHMARKS.md](BENCHMARKS.md) | 18 行、9 引擎、7 类硬件，逐条附来源 |
-| 我的配置能不能跑？ | [硬件档位表](#硬件档位速查) | 8GB / 16GB / 24GB / 32GB+ 都有实测 |
+> 各来源提示词、KV 精度、批处理不同，**不是同一基准**；只看量级，严格对比去 BENCHMARKS。
 
-## 快速导航
-
-| 章节 | 内容 |
-| --- | --- |
-| [1. 24GB 怎么选](#1-先说-24gb-怎么选) | 选档、显存预算、启动参数 |
-| [2. Unsloth 21 档全量表](#2-unsloth-dynamic-v31-gguf-全量对照) | 体积 / 驻留 / 准确率 / KLD / 速度 |
-| [3. 速度与 MTP](#3-速度mtp-与-24gb-专家缓存) | 专家缓存、投机解码、深度选择 |
-| [4. Engram 换档](#4-engram-表可换档mix--match) | SSD vs 内存，质量换显存 |
-| [5–6. 其他格式与量化来源](#5-其他格式) | ggml-org、Jfish123、Basalt NVFP4 |
-| [7. 一键脚本](#7-24gb-启动示例llamacpp) | `run-24gb.sh` / `run-24gb.ps1` |
-| [8. FAQ](#8-常见问题--faq) | 报错原文与排查 |
-| [BENCHMARKS.md](BENCHMARKS.md) | 完整跨硬件 / 跨引擎矩阵 |
-
-### 速度排行榜
-
-> 各来源的提示词、KV 精度、批处理不同，**不是同一基准**，只用于快速感受量级；严格对比请看 [BENCHMARKS.md](BENCHMARKS.md)。
-
-| 排名 | 硬件 | 引擎 | 量化 | 解码 tok/s | 条件 |
-| ---: | --- | --- | --- | ---: | --- |
-| 1 | MI355X | TokenSpeed | MXFP4 | 673 / user | c1，GSM8K 94.5% |
-| 2 | MI355X | SGLang | BF16 + EAGLE | 494.3（c1） | ISL 8192 / OSL 1024 |
-| 3 | RTX 5090 32GB | Basalt | NVFP4 + MTP | 439 结构化 | 262K 上下文 |
-| 4 | RTX 5090 32GB | Basalt | NVFP4 + MTP | 351 对话 | 262K 上下文 |
-| 5 | RTX 5090 32GB | llama.cpp | UD-Q4_K_XL + MTP | 224.0 code | 32GB 卡，depth 2 |
-| 6 | RTX 3090 24GB | FreeToken | UD-IQ4_XS + Q8_0 MTP | 198.0 fused | 57K 上下文 |
-| 7 | B200 | llama.cpp | UD-IQ4_XS | 172.3 | tg128，engram 在 CPU |
-| 8 | 3× V100 16GB | Strata | UD-Q4_K_M | 104.3 | q4_lite，32K |
+| 硬件 | 引擎 | 量化 | 解码 tok/s | 质量 / 条件 | 来源 |
+| --- | --- | --- | ---: | --- | --- |
+| 8GB + 大内存 | Unsloth Desktop | 4-bit + 专家缓存 | 95 | 128GB 内存 | [Unsloth](https://unsloth.ai/docs/models/qwen4) |
+| RTX 5060 Ti 16GB | Basalt | NVFP4 + MTP | 104 对话 | 专家命中 99.5% | [PR #1263](https://github.com/jesdga95/basalt/pull/1263) |
+| RTX 5080 16GB | llama.cpp | UD-IQ2_XXS | ~120 | 128K 上下文 | [Jfish123](https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF) |
+| RTX 3090 24GB | llama.cpp | UD-IQ4_XS | 109.6 | b12973 基线，57K | [repo](https://github.com/UnsignedChad/qwen4-freetoken-mtp) |
+| RTX 3090 24GB | FreeToken | UD-IQ4_XS + Q8_0 MTP | **198.0** | 96/96 greedy 一致 | [repo](https://github.com/UnsignedChad/qwen4-freetoken-mtp) |
+| Mac M5 Ultra 96GB | Strata Metal | UD-IQ4_XS | ~150，MTP 后 147–230 | 200K 召回正确 | [PR 评论](https://github.com/Niko1221/Strata/pull/7774#issuecomment-7400735313) |
+| 3× V100 16GB | Strata | UD-Q4_K_M | 104.3 | q4_lite，1M 上下文 | [PR #7774](https://github.com/Niko1221/Strata/pull/7774) |
+| RTX 5090 32GB | llama.cpp | UD-Q4_K_XL + MTP | 224.0 code | depth 2 | [Unsloth](https://unsloth.ai/docs/models/qwen4) |
+| RTX 5090 32GB | Basalt | NVFP4 + MTP | **351 对话 / 439 结构化** | KLD 0.0196–0.0230 | [PR #1263](https://github.com/jesdga95/basalt/pull/1263) |
+| B200 | llama.cpp | UD-IQ4_XS | 172.3 | 准确率 95.2% | [Unsloth](https://unsloth.ai/docs/models/qwen4) |
+| MI355X | TokenSpeed | MXFP4 | **673 / user** | GSM8K 94.5% | [PR #4173](https://github.com/lightseekorg/tokenspeed/pull/4173) |
+| MI355X | SGLang | BF16 + EAGLE | 494.3（c1） | ISL 8192 / OSL 1024 | [PR #254](https://github.com/sgl-project/sgl-amd-mono/pull/254) |
 
 ## TL;DR
 
-- **本仓库收集公开实测**：不同量化、不同硬件、不同推理引擎下 Qwen4-35B-A3B 的速度与质量，完整矩阵见 **[BENCHMARKS.md](BENCHMARKS.md)**（[English](BENCHMARKS.en.md)）。
-- 24GB 消费卡仍推荐 `UD-IQ4_XS`（驻留 20.5 GB、准确率 95.2%、开缓存 131–138 tok/s）；但这里同时给出 3090 / 5090 / 5060 Ti / V100 / M5 / MI355X / B200 的数字。
-- 速度差异很大：3090 上 llama.cpp 基线 109.6 tok/s、FreeToken fused 198.0；5090 上 Basalt NVFP4 对话 351；MI355X TokenSpeed 673 tok/s/user。
-
-### 实测矩阵速览
-
-| 硬件 | 引擎 | 量化 | 解码 tok/s | 质量 | 来源 |
-| --- | --- | --- | ---: | --- | --- |
-| RTX 3090 24GB | llama.cpp / FreeToken | UD-IQ4_XS | 109.6 → 198.0（fused） | 96/96 greedy 一致 | [repo](https://github.com/UnsignedChad/qwen4-freetoken-mtp) |
-| RTX 5090 32GB | Basalt | NVFP4 + MTP | 351 对话 | KLD 0.0196–0.0230 | [PR #1263](https://github.com/jesdga95/basalt/pull/1263) |
-| RTX 5060 Ti 16GB | Basalt | NVFP4 + MTP | 104 对话 | 专家命中 99.5% | [PR #1263](https://github.com/jesdga95/basalt/pull/1263) |
-| 3× V100 16GB | Strata | UD-Q4_K_M | 100.6–104.3 | 1M needle 召回正确 | [PR #7774](https://github.com/Niko1221/Strata/pull/7774) |
-| Mac M5 Ultra 96GB | Strata Metal | UD-IQ4_XS | ~150，MTP 后 147–230 | 200K 召回正确 | [PR 评论](https://github.com/Niko1221/Strata/pull/7774#issuecomment-7400735313) |
-| MI355X | TokenSpeed | MXFP4 | 673 / user | GSM8K 94.5% | [PR #4173](https://github.com/lightseekorg/tokenspeed/pull/4173) |
+- **24GB 选 `UD-IQ4_XS`**：驻留 20.5 GB、准确率 95.2%（BF16 95.3%），开专家缓存 131–138 tok/s。
+- **引擎差异可达 2 倍**：同一张 3090 上 llama.cpp 109.6 → FreeToken fused 198.0 tok/s；5090 上 Basalt NVFP4 351–439。
 
 **常见叫法 / Aliases**（便于搜索）：
 
