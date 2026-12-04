@@ -22,6 +22,22 @@ English · [简体中文](README.md)
 | `Qwen4 A3B` | Short form |
 | `qwen4exp` | Internal architecture id in llama.cpp / Strata / Basalt |
 
+### Key charts: quantization loss at a glance
+
+Charts from the [official Unsloth Qwen4 guide](https://unsloth.ai/docs/models/qwen4); copyright stays with Unsloth. These four show the quality cost of each tier; more charts are in section 2.
+
+![Accuracy vs download size](assets/qwen4-accuracy-vs-size.png)
+*Accuracy: BF16 95.3%, UD-IQ4_XS 95.2% - already inside the ±1 point noise band.*
+
+![Mean KLD vs download size](assets/qwen4-kld-vs-size.png)
+*Mean KL divergence over 11 evaluation sets: UD-IQ4_XS 0.0532, UD-Q4_K_XL 0.0375; lower is better.*
+
+![Mean KLD vs weight size without Engram](assets/qwen4-kld-vs-size-no-engram.png)
+*With Engram on SSD, only resident weights are counted - what actually has to fit in 24GB VRAM.*
+
+![Top-1 agreement vs download size](assets/qwen4-top1-vs-size.png)
+*Token-by-token Top-1 agreement with BF16: about 92% at 4-bit, 95.5% at 8-bit.*
+
 > Model: Alibaba Qwen4-35B-A3B (open-sourced 2026-12-03, Apache-2.0)
 > Architecture: 35B total / 3B active MoE + 20B n-gram embedding (Engram/PLE) + 2B MTP, native 1M context, text / image / video
 > Scope of this repo: one place to look up the available quantizations, their sizes and measured performance.
@@ -73,33 +89,21 @@ Mean KLD / Top-1 are measured against BF16; lower KLD and higher Top-1 are bette
 
 Takeaway: **4-bit is the sweet spot.** UD-IQ4_XS is only 0.1 point below BF16; going higher in bit depth barely moves the accuracy score and mainly improves KLD / Top-1. On RULER long-context retrieval at 32K / 64K / 128K, UD-IQ3_XXS, UD-IQ4_XS, UD-Q4_K_XL and UD-Q8_K_XL all score 1.000.
 
-### Quantization loss, visually
+### More quantization charts
 
-The charts below come from the [official Unsloth Qwen4 guide](https://unsloth.ai/docs/models/qwen4); copyright stays with Unsloth. They are embedded here for reference so the quality cost of each quant is easy to see. The x-axis is usually download size (both files); further left means smaller.
-
-![Accuracy vs download size](assets/qwen4-accuracy-vs-size.png)
-*Fig 1: Mean accuracy over GSM8K / MATH-500 / CRUXEval-O / MMLU-Pro. Dashed line is BF16 at 95.3%; the grey band is ±1 point of run-to-run noise. UD-IQ4_XS is already inside the band.*
+Also from the [official Unsloth guide](https://unsloth.ai/docs/models/qwen4); copyright stays with Unsloth. The four key charts are at the top of this page; here are the remaining comparisons.
 
 ![Per-benchmark accuracy vs download size](assets/qwen4-accuracy-per-benchmark-vs-size.png)
-*Fig 2: Each benchmark against BF16; 4-bit is already very close.*
-
-![Top-1 agreement vs download size](assets/qwen4-top1-vs-size.png)
-*Fig 3: Token-by-token Top-1 agreement with BF16; about 92% at 4-bit and 95.5% at 8-bit.*
-
-![Mean KLD vs download size](assets/qwen4-kld-vs-size.png)
-*Fig 4: Mean KL divergence over 11 evaluation sets, lower is better; UD-IQ4_XS 0.0532, UD-Q4_K_XL 0.0375.*
-
-![Mean KLD vs weight size without Engram](assets/qwen4-kld-vs-size-no-engram.png)
-*Fig 5: With the Engram table on SSD, the x-axis counts only resident weights - the number that actually matters on a 24GB card.*
+*Each benchmark against BF16; 4-bit is already very close.*
 
 ![Top-1 agreement vs weight size without Engram](assets/qwen4-top1-vs-size-no-engram.png)
-*Fig 6: Same view for Top-1 agreement.*
+*With Engram on SSD: Top-1 agreement against resident weight size.*
 
 ![MLX 4-bit vs GGUF KLD](assets/qwen4-mlx-kld-vs-gguf-r2.png)
-*Fig 7: Unsloth's MLX 4-bit has much lower KLD than a standard MLX 4-bit conversion and matches several GGUF tiers.*
+*Unsloth's MLX 4-bit has much lower KLD than a standard MLX 4-bit conversion and matches several GGUF tiers.*
 
 ![Official benchmarks](assets/qwen4-35b-a3b-official-benchmarks.png)
-*Fig 8: Qwen's official benchmark comparison: Qwen4-35B-A3B vs Qwen3.8-Flash-Next, Qwen3.8-27B and Inkling2 Mini.*
+*Qwen's official benchmark comparison: Qwen4-35B-A3B vs Qwen3.8-Flash-Next, Qwen3.8-27B and Inkling2 Mini.*
 
 ## 3. Speed: MTP and 24GB expert cache
 
