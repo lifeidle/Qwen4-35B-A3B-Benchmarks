@@ -1,8 +1,26 @@
 # Qwen4-35B-A3B 量化速查（RTX 5090 Laptop 24GB）
 
+![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square) ![Stars](https://img.shields.io/github/stars/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB?style=flat-square) ![Last commit](https://img.shields.io/github/last-commit/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB?style=flat-square)
+
 [English](README.en.md) · 简体中文
 
 **关键词 / Keywords:** Qwen4-35B-A3B GGUF, Unsloth Dynamic v3.1, UD-IQ4_XS, UD-Q4_K_XL, ggml-org Q4_K_M, Jfish123 16GB, Basalt NVFP4, RTX 5090 Laptop 24GB VRAM, llama.cpp, MTP speculative decoding, Engram SSD offload, quantization benchmark.
+
+## TL;DR
+
+- **24GB 直接选 `UD-IQ4_XS`**：权重驻留 20.5 GB，准确率 95.2%（BF16 95.3%），开专家缓存约 131–138 tok/s。
+- 想要更多上下文余量就换 `UD-IQ3_XXS`（17.2 GB）；**别把 `UD-Q4_K_XL`（24.7 GB）当 24GB 首选**。
+- 本仓库同时收录 ggml-org 官方 Q4_K_M、Jfish123 16GB/256K 实测配置、Basalt NVFP4 等替代方案，以及 8 张 Unsloth 官方量化损失图表。
+
+**常见叫法 / Aliases**（便于搜索）：
+
+| 写法 | 说明 |
+| --- | --- |
+| `Qwen4-35B-A3B` | 官方 Hugging Face 仓库名 |
+| `Qwen 4 35B A3B` | 带空格的常见写法 |
+| `千问4 35B A3B` / `通义千问4` | 中文搜索常用 |
+| `Qwen4 A3B` | 简称 |
+| `qwen4exp` | llama.cpp / Strata / Basalt 内部的架构代号 |
 
 > 模型：阿里 Qwen4-35B-A3B（2026-12-03 开源，Apache-2.0）
 > 架构：35B 总参 / 3B 激活 MoE + 20B n-gram 嵌入（Engram/PLE）+ 2B MTP，原生 1M 上下文，文本/图像/视频
@@ -162,13 +180,42 @@ Qwen4 支持进入 llama.cpp 主线自 [#33626](https://github.com/ggml-org/llam
   --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0.0 --presence-penalty 1.5
 ```
 
+一键脚本：[`run-24gb.sh`](run-24gb.sh) / [`run-24gb.ps1`](run-24gb.ps1)，参数可用环境变量覆盖。实测请按 [`benchmarks/README.md`](benchmarks/README.md) 的表格追加一行。
+
 坑位提醒：
 - 关思考要用顶层 `reasoning_effort` 或启动参数 `--reasoning off`，不要放进 `chat_template_kwargs`，会 500。
 - 专家溢出到内存时把 `--spec-draft-n-max` 从 2 改回 1。
 - 多轮 Agent 保持默认 high 思考档，low 单轮快但容易返工，总耗时更长。
 - 长视频把 `video_preprocessor_config.json` 的 `longest_edge` 调到 469762048（约 224K 视频 token）；不需要识图可加 `--no-mmproj` 省显存。
 
-## 8. 数据来源
+## 8. 常见问题 / FAQ
+
+**Q：`UD-IQ4_XS` 和 `UD-Q4_K_XL` 在 24GB 上选哪个？**
+A：选 `UD-IQ4_XS`。它驻留 20.5 GB，能留约 3 GB 给 KV Cache 和视觉编码器；`UD-Q4_K_XL` 驻留 24.7 GB，已经超了，会挤压上下文。
+
+**Q：传了 `{"chat_template_kwargs":{"reasoning_effort":"off"}}` 后 HTTP 500？**
+A：这是嵌套字段冲突。改用顶层 `{"reasoning_effort":"off"}`，或启动参数 `--reasoning off`。
+
+**Q：`verify: needs the profile-filled VRAM expert tier` / `no expert profile for qwen4exp-40x256` 是显存不够吗？**
+A：不是。这是缺 expert profile，报错文案有误导性。Basalt 用 `--expert-profile` 指定 profile 文件即可（见 Basalt [issue #1264](https://github.com/jesdga95/basalt/issues/1264)）。
+
+**Q：`fused_gr_read_multi: invalid arguments` 导致引擎退出？**
+A：Qwen4 的 2048 宽非 Flash 形状，batch window 超过 8 行会触发。临时用 `--max-running 1`，等 Basalt PR #1262 / #1263 合并。
+
+**Q：专家溢出到内存后 MTP 反而变慢？**
+A：把 `--spec-draft-n-max` 从 2 改回 1；depth 3/4 更慢，官方实测 depth 2 是甜点。
+
+**Q：24GB 能跑满 1M 上下文吗？**
+A：GGUF 路线要把 Engram 放 SSD 并用 int8 KV，能否跑满取决于 RAM 和 SSD。官方 1M 数据是在 128GB 内存或多卡上测的；16GB 单卡的实测配置见 Jfish123 的 128K / 256K 仓。
+
+**Q：RTX 3090 / 4090 能用 Basalt 吗？**
+A：不能。Basalt 只支持 Blackwell（sm_120，RTX 50 系）；3090 / 4090 请走 llama.cpp 或 Strata。
+
+## 9. 更新记录 / Changelog
+
+- 2026-12-04：初版。收录 Unsloth 21 档全量表、24GB 选档、MTP / Engram 说明、其他 24GB 量化来源、8 张 Unsloth 官方图表；仓库改名并加上中英切换、SEO 描述 / Topics / 别名表 / FAQ、基准记录模板与一键脚本。
+
+## 10. 数据来源
 
 - [Unsloth: Qwen4-35B-A3B 运行指南](https://unsloth.ai/docs/models/qwen4)（量化表、速度、MTP、Engram 换档、24GB 建议）
 - [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF)
