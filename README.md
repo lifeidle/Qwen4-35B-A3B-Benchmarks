@@ -1,2 +1,128 @@
-# qwen4-35b-a3b-5090-24gb
-Qwen4-35B-A3B ??????????????(RTX 5090 Laptop 24GB)
+# Qwen4-35B-A3B 量化速查（RTX 5090 Laptop 24GB）
+
+> 模型：阿里 Qwen4-35B-A3B（2026-12-03 开源，Apache-2.0）
+> 架构：35B 总参 / 3B 激活 MoE + 20B n-gram 嵌入（Engram/PLE）+ 2B MTP，原生 1M 上下文，文本/图像/视频
+> 本仓库只做一件事：把当前能查到的量化档位、体积和性能整理成一张能直接查的表。
+
+## 1. 先说 24GB 怎么选
+
+Unsloth 官方建议：**24GB 设备（RTX 4090 / RX 7900 XTX / 24GB 级显卡）从 `UD-IQ4_XS` 开始**。
+
+| 用途 | 推荐量化 | 权重驻留（Engram 放 SSD） | 下载体积 | 精度 |
+| --- | --- | ---: | ---: | --- |
+| 24GB 默认主力 | **UD-IQ4_XS** | 20.5 GB | 32.0 GB | 95.2%（BF16 95.3%） |
+| 想留更多 KV/视觉余量 | UD-IQ3_XXS | 17.2 GB | 28.7 GB | 94.8% |
+| 更长上下文/更高精度但对速度敏感 | UD-Q3_K_XL | 19.4 GB | 30.9 GB | 94.0% |
+| 32GB 卡才建议 | UD-Q4_K_XL | 24.7 GB | 36.2 GB | 95.0% |
+
+关键点：一张 24GB 卡**看的是「权重驻留」这一列，不是下载体积**。Engram 查表（11.5 GB，IQ4_NL）可以留在 SSD 按需读取，不占显存。UD-Q4_K_XL 的 24.7 GB 已经超过 24GB，会挤压 KV Cache，不适合作为 24GB 首选。
+
+Unsloth 给的整机内存档位（RAM+VRAM 或统一内存）：1-bit 10–11 GB / 2-bit 12–16 GB / 3-bit 17–19 GB / **4-bit 21–25 GB** / 5-bit 26–28 GB / 6-bit 29–31 GB / 8-bit 41 GB。
+
+## 2. Unsloth Dynamic v3.1 GGUF 全量对照
+
+精度：GSM8K、MATH-500、CRUXEval-O、MMLU-Pro 共 300 题，thinking on，BF16 = 95.3%。
+速度：llama-bench，单张 B200，`-fa on`、Engram 在 CPU，pp4096 = 预填充，tg128 = 解码（tok/s）。
+Mean KLD / Top-1 是对 BF16 的统计；越小/越大越好。
+
+| 量化 | Engram 表 | 下载体积 | 权重驻留 | 准确率 | Top-1 | KLD | pp4096 | tg128 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| UD-IQ1_S | IQ4_NL / 11.5 GB | 21.3 GB | 9.8 GB | 89.6% | 80.10% | 0.3008 | 6887 | 168.2 |
+| UD-IQ1_M | IQ4_NL / 11.5 GB | 22.3 GB | 10.8 GB | 93.4% | 81.99% | 0.2458 | 6697 | 165.9 |
+| UD-IQ2_XXS | IQ4_NL / 11.5 GB | 23.4 GB | 11.9 GB | 93.6% | 84.00% | 0.1935 | 6942 | 165.0 |
+| UD-IQ2_XS | IQ4_NL / 11.5 GB | 24.5 GB | 13.0 GB | 93.8% | 85.42% | 0.1616 | 6647 | 162.4 |
+| UD-IQ2_S | IQ4_NL / 11.5 GB | 25.5 GB | 14.0 GB | 94.7% | 86.80% | 0.1312 | 6431 | 157.3 |
+| UD-IQ2_M | IQ4_NL / 11.5 GB | 26.6 GB | 15.1 GB | 94.3% | 88.00% | 0.1084 | 6511 | 156.9 |
+| UD-Q2_K_XL | IQ4_NL / 11.5 GB | 27.7 GB | 16.2 GB | 94.8% | 88.98% | 0.0928 | 6588 | 159.0 |
+| UD-IQ3_XXS | IQ4_NL / 11.5 GB | 28.7 GB | 17.2 GB | 94.8% | 89.96% | 0.0760 | 6881 | 163.1 |
+| UD-IQ3_S | IQ4_NL / 11.5 GB | 29.8 GB | 18.3 GB | 94.7% | 90.66% | 0.0664 | 6561 | 168.0 |
+| UD-Q3_K_XL | IQ4_NL / 11.5 GB | 30.9 GB | 19.4 GB | 94.0% | 91.39% | 0.0569 | 6606 | 170.6 |
+| **UD-IQ4_XS** | IQ4_NL / 11.5 GB | 32.0 GB | **20.5 GB** | **95.2%** | 91.83% | 0.0532 | 6148 | 172.3 |
+| UD-IQ4_NL | IQ4_NL / 11.5 GB | 33.1 GB | 21.6 GB | 95.0% | 92.34% | 0.0474 | 7075 | 171.8 |
+| UD-Q4_K_S | IQ4_NL / 11.5 GB | 34.2 GB | 22.7 GB | 94.5% | 92.72% | 0.0429 | 6159 | 171.4 |
+| UD-Q4_K_M | IQ4_NL / 11.5 GB | 35.2 GB | 23.7 GB | 94.4% | 93.20% | 0.0387 | 7450 | 169.7 |
+| UD-Q4_K_XL | IQ4_NL / 11.5 GB | 36.2 GB | 24.7 GB | 95.0% | 93.20% | 0.0375 | 7533 | 167.3 |
+| UD-Q5_K_S | Q5_1 / 15.4 GB | 41.3 GB | 25.9 GB | 95.3% | 93.78% | 0.0319 | 6503 | 168.7 |
+| UD-Q5_K_M | Q5_1 / 15.4 GB | 42.4 GB | 27.0 GB | 95.2% | 94.00% | 0.0292 | 6849 | 169.1 |
+| UD-Q5_K_XL | Q5_1 / 15.4 GB | 43.2 GB | 27.8 GB | 95.0% | 94.20% | 0.0278 | 6698 | 168.7 |
+| UD-Q6_K | Q8_0 / 21.8 GB | 50.9 GB | 29.2 GB | 95.3% | 94.35% | 0.0259 | 6816 | 167.0 |
+| UD-Q6_K_XL | Q8_0 / 21.8 GB | 52.2 GB | 30.5 GB | 94.9% | 94.52% | 0.0247 | 7119 | 167.9 |
+| UD-Q8_K_XL | Q8_0 / 21.8 GB | 62.3 GB | 40.5 GB | 94.8% | 95.49% | 0.0171 | 7727 | 152.5 |
+
+结论：**4-bit 是甜点**。UD-IQ4_XS 只差 BF16 0.1 个百分点；再往上加比特，主指标基本不动，只是 KLD/Top-1 好看一些。RULER 32K/64K/128K 长文检索里，UD-IQ3_XXS、UD-IQ4_XS、UD-Q4_K_XL、UD-Q8_K_XL 都是 1.000。
+
+## 3. 速度：MTP 与 24GB 专家缓存
+
+**24GB 显存下的专家缓存**（Unsloth Desktop，`--moe-cache-mib`，4-bit 解码 tok/s）：
+
+| 显存 | 开缓存 | 不开缓存 |
+| --- | ---: | ---: |
+| 24 GB | **131–138**（约 2 倍） | 69–72 |
+| 16 GB | 127 | 70 |
+| 8 GB | 95 | 53 |
+
+**MTP 投机解码**（UD-Q4_K_XL，greedy、thinking off，解码 tok/s；官方只给了 32GB 5090 数据，24GB 卡可按比例参考）：
+
+| 设备 | 无 draft（code / prose） | n-max 1 | n-max 3 |
+| --- | --- | ---: | ---: |
+| RTX 5090 32GB | 174.9 / 168.6 | 224.0 / 205.3 | 221.2 / 174.9 |
+| Mac M5 Max 128GB | 91.2 / 91.2 | 118.5 / 111.1 | 118.8 / 95.9 |
+
+接受率：depth 1 ≈ 0.89，depth 2 ≈ 0.68，depth 3 ≈ 0.48–0.51。**depth 2 是推荐默认值**（`--spec-draft-n-max 2`），3/4 反而变慢。所有 GGUF 都内置 MTP 头，不需要单独 MTP 文件；头精度按量化档为 Q4_K/Q5_K/Q6_K/Q8_0/BF16（0.49–1.72 GB）。
+
+## 4. Engram 表可换档（mix & match）
+
+最后一个 GGUF 分片就是 Engram 表，`engram/` 目录里有其他精度的同名表，任意量化都能换：
+
+| 表 | 大小 | 相对 BF16 RMSE | KLD（配 UD-Q4_K_XL） |
+| --- | ---: | ---: | ---: |
+| BF16 | 40.96 GB | 0 | 0.0319 |
+| Q8_0 | 21.76 GB | 0.0053 | 0.0325 |
+| Q5_1 | 15.36 GB | 0.0377 | 0.0321 |
+| IQ4_NL | 11.52 GB | 0.0758 | 0.0334 |
+
+换表能拿「精度换显存/内存」。新版 llama.cpp 用 `--ple` 指定表；旧版可用 `engram/set_split.py` 把表 stamped 成 2/2 分片。注意先移走原表分片。
+
+## 5. 其他格式
+
+- **MLX 4-bit**（`unsloth/Qwen4-35B-A3B-MLX-4bit`）：34.0 GB，纯文本，无视觉、无 MTP。M5 Max 128GB 实测 512 token 提示词：预填充 2711 tok/s、解码 75 tok/s、峰值 35.0 GB；4096 token 提示词：3977 / 69 tok/s、峰值 36.2 GB。KLD 0.0432，比标准 MLX 4-bit（0.3356）好很多。
+- **Basalt / Strata**：两个引擎目前 main 分支都还没正式收录 Qwen4，只有 2026-12-04 当天新开、未合并的 PR（Strata [#7774](https://github.com/Niko1221/Strata/pull/7774)，Basalt [#1263](https://github.com/jesdga95/basalt/pull/1263)）。Basalt PR 实测 16GB RTX 5060 Ti 可跑（13.7 GiB 在卡 + 6.0 GiB 专家在内存，约 100–139 tok/s），但 Basalt 只支持 Blackwell；Strata PR 实测 1–3 张 V100 16GB。**24GB 当前最省事的路线仍是 GGUF + llama.cpp。**
+
+## 6. 24GB 启动示例（llama.cpp）
+
+Qwen4 支持进入 llama.cpp 主线自 [#33626](https://github.com/ggml-org/llama.cpp/pull/33626) 起，请编译最新 master。
+
+```bash
+# 思考模式（写代码 / Agent 推荐）
+./llama.cpp/build/bin/llama-server \
+  -hf unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS \
+  -ngl 999 -fa on --jinja -c 32768 \
+  --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU \
+  --spec-type draft-mtp --spec-draft-n-max 2 \
+  --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0
+```
+
+```bash
+# 非思考模式
+./llama.cpp/build/bin/llama-server \
+  -hf unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS \
+  -ngl 999 -fa on --jinja -c 32768 \
+  --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU \
+  --reasoning off \
+  --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0.0 --presence-penalty 1.5
+```
+
+坑位提醒：
+- 关思考要用顶层 `reasoning_effort` 或启动参数 `--reasoning off`，不要放进 `chat_template_kwargs`，会 500。
+- 专家溢出到内存时把 `--spec-draft-n-max` 从 2 改回 1。
+- 多轮 Agent 保持默认 high 思考档，low 单轮快但容易返工，总耗时更长。
+- 长视频把 `video_preprocessor_config.json` 的 `longest_edge` 调到 469762048（约 224K 视频 token）；不需要识图可加 `--no-mmproj` 省显存。
+
+## 7. 数据来源
+
+- [Unsloth: Qwen4-35B-A3B 运行指南](https://unsloth.ai/docs/models/qwen4)（量化表、速度、MTP、Engram 换档、24GB 建议）
+- [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF)
+- [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)
+- 骨架/引擎状态：见上面 Strata / Basalt 的 PR 链接
+
+> 数据核对时间：2026-12-04（模型发布次日）。引擎和量化档更新很快，引用数字请以链接原文为准。
