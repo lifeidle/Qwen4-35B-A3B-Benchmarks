@@ -1,10 +1,56 @@
 # Qwen4-35B-A3B 实测矩阵：量化 × 硬件 × 引擎
 
-![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square) ![Stars](https://img.shields.io/github/stars/lifeidle/Qwen4-35B-A3B-Benchmarks?style=flat-square) ![Last commit](https://img.shields.io/github/last-commit/lifeidle/Qwen4-35B-A3B-Benchmarks?style=flat-square)
+![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square) ![Stars](https://img.shields.io/github/stars/lifeidle/Qwen4-35B-A3B-Benchmarks?style=flat-square) ![Last commit](https://img.shields.io/github/last-commit/lifeidle/Qwen4-35B-A3B-Benchmarks?style=flat-square) ![18 data rows](https://img.shields.io/badge/18-data%20rows-blue?style=flat-square) ![9 engines](https://img.shields.io/badge/9-engines-purple?style=flat-square) ![9 charts](https://img.shields.io/badge/9-charts-orange?style=flat-square) ![21 quants](https://img.shields.io/badge/21-quants-green?style=flat-square)
 
 [English](README.en.md) · 简体中文
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+  <img src="assets/hero-light.svg" alt="Qwen4-35B-A3B benchmark matrix overview">
+</picture>
+
 **关键词 / Keywords:** Qwen4-35B-A3B benchmark, quantization matrix, speed and quality comparison, GGUF, Unsloth, llama.cpp, Basalt, Strata, vLLM, SGLang, TokenSpeed, FreeToken, RTX 3090, RTX 5090, RTX 5060 Ti, V100, Mac M5, MI355X, B200, MTP, Engram, 千问4 量化 速度 对比.
+
+> 本仓库只做一件事：把公开来源里 Qwen4-35B-A3B 的「量化档 × 硬件 × 推理引擎」实测，整理成一张能直接查的表。图表均提供**明暗两套**，跟随系统主题自动切换。
+
+## 一眼看懂
+
+| 你想知道 | 直接看这里 | 结论 |
+| --- | --- | --- |
+| 24GB 卡选哪个量化？ | [第 1 节](#1-先说-24gb-怎么选) | `UD-IQ4_XS`：驻留 20.5 GB，准确率 95.2% |
+| 同一张卡哪个引擎最快？ | [速度排行榜](#速度排行榜) | 3090 上 FreeToken fused 198.0 vs llama.cpp 109.6 tok/s |
+| 量化掉多少质量？ | [关键图表](#关键图表量化损失一览) | 4-bit 已在 BF16 ±1 点噪声带内 |
+| 全量数据在哪？ | [BENCHMARKS.md](BENCHMARKS.md) | 18 行、9 引擎、7 类硬件，逐条附来源 |
+| 我的配置能不能跑？ | [硬件档位表](#硬件档位速查) | 8GB / 16GB / 24GB / 32GB+ 都有实测 |
+
+## 快速导航
+
+| 章节 | 内容 |
+| --- | --- |
+| [1. 24GB 怎么选](#1-先说-24gb-怎么选) | 选档、显存预算、启动参数 |
+| [2. Unsloth 21 档全量表](#2-unsloth-dynamic-v31-gguf-全量对照) | 体积 / 驻留 / 准确率 / KLD / 速度 |
+| [3. 速度与 MTP](#3-速度mtp-与-24gb-专家缓存) | 专家缓存、投机解码、深度选择 |
+| [4. Engram 换档](#4-engram-表可换档mix--match) | SSD vs 内存，质量换显存 |
+| [5–6. 其他格式与量化来源](#5-其他格式) | ggml-org、Jfish123、Basalt NVFP4 |
+| [7. 一键脚本](#7-24gb-启动示例llamacpp) | `run-24gb.sh` / `run-24gb.ps1` |
+| [8. FAQ](#8-常见问题--faq) | 报错原文与排查 |
+| [BENCHMARKS.md](BENCHMARKS.md) | 完整跨硬件 / 跨引擎矩阵 |
+
+### 速度排行榜
+
+> 各来源的提示词、KV 精度、批处理不同，**不是同一基准**，只用于快速感受量级；严格对比请看 [BENCHMARKS.md](BENCHMARKS.md)。
+
+| 排名 | 硬件 | 引擎 | 量化 | 解码 tok/s | 条件 |
+| ---: | --- | --- | --- | ---: | --- |
+| 1 | MI355X | TokenSpeed | MXFP4 | 673 / user | c1，GSM8K 94.5% |
+| 2 | MI355X | SGLang | BF16 + EAGLE | 494.3（c1） | ISL 8192 / OSL 1024 |
+| 3 | RTX 5090 32GB | Basalt | NVFP4 + MTP | 439 结构化 | 262K 上下文 |
+| 4 | RTX 5090 32GB | Basalt | NVFP4 + MTP | 351 对话 | 262K 上下文 |
+| 5 | RTX 5090 32GB | llama.cpp | UD-Q4_K_XL + MTP | 224.0 code | 32GB 卡，depth 2 |
+| 6 | RTX 3090 24GB | FreeToken | UD-IQ4_XS + Q8_0 MTP | 198.0 fused | 57K 上下文 |
+| 7 | B200 | llama.cpp | UD-IQ4_XS | 172.3 | tg128，engram 在 CPU |
+| 8 | 3× V100 16GB | Strata | UD-Q4_K_M | 104.3 | q4_lite，32K |
 
 ## TL;DR
 
@@ -37,16 +83,32 @@
 
 图表来自 [Unsloth 官方 Qwen4 指南](https://unsloth.ai/docs/models/qwen4)，版权归 Unsloth。先看这四张，就能直观看出各档位的精度代价；更多图表见第 2 节。
 
-![准确率 vs 下载体积](assets/qwen4-accuracy-vs-size.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-accuracy-vs-size.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-accuracy-vs-size.png">
+  <img src="assets/qwen4-accuracy-vs-size.png" alt="准确率 vs 下载体积">
+</picture>
 *准确率：BF16 为 95.3%，UD-IQ4_XS 95.2% 已落在 ±1 点噪声带内。*
 
-![Mean KLD vs 下载体积](assets/qwen4-kld-vs-size.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-kld-vs-size.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-kld-vs-size.png">
+  <img src="assets/qwen4-kld-vs-size.png" alt="Mean KLD vs 下载体积">
+</picture>
 *平均 KL 散度（11 个评测集）：UD-IQ4_XS 0.0532，UD-Q4_K_XL 0.0375，越低越好。*
 
-![Mean KLD vs 权重体积（Engram 不计入）](assets/qwen4-kld-vs-size-no-engram.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-kld-vs-size-no-engram.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-kld-vs-size-no-engram.png">
+  <img src="assets/qwen4-kld-vs-size-no-engram.png" alt="Mean KLD vs 权重体积（Engram 不计入）">
+</picture>
 *去掉 Engram 后只算驻留权重——这才是 24GB 卡真正要装进显存的量。*
 
-![Top-1 一致率 vs 下载体积](assets/qwen4-top1-vs-size.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-top1-vs-size.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-top1-vs-size.png">
+  <img src="assets/qwen4-top1-vs-size.png" alt="Top-1 一致率 vs 下载体积">
+</picture>
 *与 BF16 逐 token 的 Top-1 一致率：4-bit 约 92%，8-bit 约 95.5%。*
 
 > 模型：阿里 Qwen4-35B-A3B（2026-12-03 开源，Apache-2.0）
@@ -67,6 +129,17 @@ Unsloth 官方建议：**24GB 设备（RTX 4090 / RX 7900 XTX / 24GB 级显卡�
 关键点：一张 24GB 卡**看的是「权重驻留」这一列，不是下载体积**。Engram 查表（11.5 GB，IQ4_NL）可以留在 SSD 按需读取，不占显存。UD-Q4_K_XL 的 24.7 GB 已经超过 24GB，会挤压 KV Cache，不适合作为 24GB 首选。
 
 Unsloth 给的整机内存档位（RAM+VRAM 或统一内存）：1-bit 10–11 GB / 2-bit 12–16 GB / 3-bit 17–19 GB / **4-bit 21–25 GB** / 5-bit 26–28 GB / 6-bit 29–31 GB / 8-bit 41 GB。
+
+### 硬件档位速查
+
+| 显存 / 内存 | 可用量化 | 实测参考 | 说明 |
+| --- | --- | --- | --- |
+| 8GB + 大内存 | Unsloth 4-bit + `--moe-cache-mib` | 95 tok/s（128GB 内存） | 专家缓存把溢出专家留在内存 |
+| 16GB | `UD-IQ2_XXS` / `UD-IQ1_M` | RTX 5080 约 120 / 89 tok/s；5060 Ti Basalt 104–139 | Jfish123 已有 128K / 256K 配置 |
+| 24GB | **`UD-IQ4_XS`** | 3090 FreeToken 198 tok/s；官方缓存 131–138 | 本仓库主力档位 |
+| 32GB+ | `UD-Q4_K_XL` + MTP | 5090 llama.cpp 224 tok/s；Basalt 351–439 | 全专家可驻留 |
+| 64GB+ 统一内存 | MLX 4-bit / `UD-Q6_K_XL` | M5 Max MLX 69–75 tok/s | Mac 路线 |
+| 服务器卡 | NVFP4 / MXFP4 / BF16 | MI355X 494–673 tok/s；B200 172–195 | 见 BENCHMARKS 矩阵 |
 
 ## 2. Unsloth Dynamic v3.1 GGUF 全量对照
 
@@ -104,16 +177,32 @@ Mean KLD / Top-1 是对 BF16 的统计；越小/越大越好。
 
 同样来自 [Unsloth 官方指南](https://unsloth.ai/docs/models/qwen4)，版权归 Unsloth；关键四张已放在页面顶部，这里补充其余对比。
 
-![分基准准确率 vs 下载体积](assets/qwen4-accuracy-per-benchmark-vs-size.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-accuracy-per-benchmark-vs-size.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-accuracy-per-benchmark-vs-size.png">
+  <img src="assets/qwen4-accuracy-per-benchmark-vs-size.png" alt="分基准准确率 vs 下载体积">
+</picture>
 *四个基准分别对比 BF16，4-bit 档已经非常接近。*
 
-![Top-1 一致率 vs 权重体积（Engram 不计入）](assets/qwen4-top1-vs-size-no-engram.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-top1-vs-size-no-engram.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-top1-vs-size-no-engram.png">
+  <img src="assets/qwen4-top1-vs-size-no-engram.png" alt="Top-1 一致率 vs 权重体积（Engram 不计入）">
+</picture>
 *Engram 放 SSD 后，Top-1 一致率对驻留权重的曲线。*
 
-![MLX 4-bit 与 GGUF 的 KLD 对比](assets/qwen4-mlx-kld-vs-gguf-r2.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-mlx-kld-vs-gguf-r2.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-mlx-kld-vs-gguf-r2.png">
+  <img src="assets/qwen4-mlx-kld-vs-gguf-r2.png" alt="MLX 4-bit 与 GGUF 的 KLD 对比">
+</picture>
 *Unsloth MLX 4-bit 的 KLD 明显低于标准 MLX 4-bit 转换，且与部分 GGUF 档位相当。*
 
-![官方 Benchmark 对比](assets/qwen4-35b-a3b-official-benchmarks.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-35b-a3b-official-benchmarks.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-35b-a3b-official-benchmarks.png">
+  <img src="assets/qwen4-35b-a3b-official-benchmarks.png" alt="官方 Benchmark 对比">
+</picture>
 *Qwen 官方基准：Qwen4-35B-A3B 与 Qwen3.8-Flash-Next、Qwen3.8-27B、Inkling2 Mini 的对比。*
 
 ## 3. 速度：MTP 与 24GB 专家缓存
