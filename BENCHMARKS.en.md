@@ -5,10 +5,90 @@
 > Method: every number is taken from a public GitHub / Hugging Face repo, official model card or community report and kept as reported - **no cross-source recalculation**. Higher tok/s is better. Quality columns keep each source's own metric (accuracy / KLD / Top-1 / agreement).
 > Prompt length, KV precision, reasoning effort and batch size differ between sources; check the "Context / conditions" column before comparing.
 
+## 0. Author's own run: RTX 5090 Laptop 24GB
+
+> **Measured by this repo's author**, source: [lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB](https://github.com/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB). llama.cpp b12973, Windows x64 CUDA 13.5, UD-IQ4_XS, MTP depth 1, Q8 KV, 32K context, engram/PLE table in host RAM. One run per scenario; the source repo estimates +/-5-10% error.
+
+| Scenario | Prompt tok | Completion tok | Prefill tok/s | Decode tok/s | Notes |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Short chat, cold | 38 | 99 | 126.6 | 89.8 | draft 40/59 accepted |
+| Short chat, warm | 30 | 31 | 50.6 | 84.2 | Too few output tokens, overhead dominates |
+| Prompt 2K | 2,127 | 127 | 3,390.8 | 112.9 | Unique prefix, no cache reuse |
+| Prompt 8K | 8,275 | 14 | 4,032.7 | 79.5 | Only 14 output tokens, decode value is low |
+| Prompt 16K | 16,438 | 128 | 4,008.7 | 90.9 | Prefill stays at 3.4-4.0k |
+| Prompt 29K | 30,059 | 128 | 3,765.7 | 96.3 | Long documents remain practical |
+| Code / reasoning off | 46 | 345 | 230.3 | 133.4 | - |
+| Code / reasoning low | 45 | 398 | 193.0 | 148.6 | MTP 193/204 accepted |
+| Code / reasoning high | 45 | 611 | 302.1 | **157.3** | Best: 611 tokens / 4.05 s |
+| Concurrency 1 / 2 / 4 | - | 158 / 283 / 444 | - | aggregate 122.7 / 146.5 / **156.3** | Per-request 139.6 / 95.0 / 55.3 tok/s |
+| MTP off -> on (code low) | 45 | 307 -> 398 | 82.5 -> 193.0 | 121.3 -> **148.6** | **+22.5%**, ~94.6% draft acceptance |
+| VRAM | - | - | - | - | **20,960 / 24,463 MiB (85.7%)** |
+
+Takeaway: on a 24GB laptop 5090 you do **not** need to fit all 30GB into VRAM - keep the 20B engram/PLE table in host RAM. UD-IQ4_XS uses ~20.5GB weights plus Q8 KV, occupying 20.96 GiB with 3.5 GiB left. Prefill is a stable 3.4-4.0k tok/s from 2K to 30K; code/reasoning decode is 133-157 tok/s; MTP adds +22.5% on the same task.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/author/dark/prefill-by-length.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/author/prefill-by-length.svg">
+  <img src="assets/author/prefill-by-length.svg" alt="Prefill by prompt length">
+</picture>
+*Prefill: 3.4-4.0k tok/s from 2K to 30K.*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/author/dark/decode-by-scenario.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/author/decode-by-scenario.svg">
+  <img src="assets/author/decode-by-scenario.svg" alt="Decode by scenario">
+</picture>
+*Decode: 133-157 tok/s on code/reasoning; short chat is lower because it emits few tokens.*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/author/dark/mtp-on-off.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/author/mtp-on-off.svg">
+  <img src="assets/author/mtp-on-off.svg" alt="MTP on vs off">
+</picture>
+*MTP on/off: 121.3 -> 148.6 tok/s on the same task (+22.5%).*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/author/dark/concurrency.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/author/concurrency.svg">
+  <img src="assets/author/concurrency.svg" alt="Concurrency scaling">
+</picture>
+*Concurrency: aggregate 123 -> 156 tok/s, but each request slows down.*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/author/dark/vram-budget.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/author/vram-budget.svg">
+  <img src="assets/author/vram-budget.svg" alt="VRAM budget">
+</picture>
+*VRAM: 20,960 / 24,463 MiB; engram table stays in host RAM.*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/author/dark/quant-accuracy-vram.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/author/quant-accuracy-vram.svg">
+  <img src="assets/author/quant-accuracy-vram.svg" alt="Quant accuracy vs VRAM">
+</picture>
+*Quant choice: UD-IQ4_XS at 95.2% accuracy and 20.5 GB weights.*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/author/dark/engine-decision.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/author/engine-decision.svg">
+  <img src="assets/author/engine-decision.svg" alt="Engine selection">
+</picture>
+*Engine selection: Strata pack had mismatched expert geometry, Basalt's Windows archive lacked the converter, so official llama.cpp nightly was used.*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/author/dark/public-benchmark-comparison.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/author/public-benchmark-comparison.svg">
+  <img src="assets/author/public-benchmark-comparison.svg" alt="Public benchmark comparison">
+</picture>
+*Comparison with public numbers (different hardware and methods - indicative only).*
+
+**Not tested**: partial expert offload with `--moe-cache-mib`, MTP depth 2/3, vision `mmproj`, 64K+ context, Q4 KV, multi-GPU, formal quality benchmarks (PPL / GSM8K / BFCL). Raw JSON and repro scripts: [source repo](https://github.com/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB/tree/main/benchmarks).
+
 ## 1. Matrix overview
 
 | # | Hardware | Engine | Quant / precision | Context | Decode tok/s | Prefill tok/s | Quality | VRAM / RAM | Source |
 | ---: | --- | --- | --- | ---: | --- | ---: | --- | --- | --- |
+| **★** | **RTX 5090 Laptop 24GB** | **llama.cpp b12973** | **UD-IQ4_XS + MTP depth 1, Q8 KV** | **32K** | **84-157 (code/reasoning 133-157)** | **3,391-4,033 @2K-16K; 3,766 @30K** | **MTP +22.5%, ~94.6% draft acceptance** | **20,960 / 24,463 MiB (85.7%)** | **[Author's own run](https://github.com/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB)** |
 | 1 | B200 | llama.cpp | Unsloth UD-IQ4_XS | - | 172.3 (tg128) | 6,148 (pp4096) | 95.2% accuracy, KLD 0.0532, Top-1 91.83% | 20.5 GB resident | [Unsloth guide](https://unsloth.ai/docs/models/qwen4) |
 | 2 | B200 | llama.cpp | Unsloth UD-Q4_K_XL | - | 167.3 | 7,533 | 95.0%, KLD 0.0375, Top-1 93.20% | 24.7 GB resident | [Unsloth guide](https://unsloth.ai/docs/models/qwen4) |
 | 3 | RTX 5090 32GB | llama.cpp | UD-Q4_K_XL + MTP | - | 224.0 code / 205.3 prose (no draft 174.9 / 168.6) | - | depth 2 acceptance 0.68 | 32 GB | [Unsloth guide](https://unsloth.ai/docs/models/qwen4) |
@@ -80,6 +160,7 @@ Use the template in [`benchmarks/README.md`](benchmarks/README.md): GPU / VRAM /
 
 ## 5. Sources
 
+- **[Author's own measurements: RTX 5090 Laptop 24GB](https://github.com/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB)** (raw `results.json`, repro scripts, 8 charts)
 - [Unsloth Qwen4 guide](https://unsloth.ai/docs/models/qwen4) and [model repo](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF)
 - [ggml-org official GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF)
 - [Strata PR #7774](https://github.com/Niko1221/Strata/pull/7774)
