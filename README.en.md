@@ -1,10 +1,56 @@
 # Qwen4-35B-A3B Benchmark Matrix: Quantization × Hardware × Engine
 
-![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square) ![Stars](https://img.shields.io/github/stars/lifeidle/Qwen4-35B-A3B-Benchmarks?style=flat-square) ![Last commit](https://img.shields.io/github/last-commit/lifeidle/Qwen4-35B-A3B-Benchmarks?style=flat-square)
+![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square) ![Stars](https://img.shields.io/github/stars/lifeidle/Qwen4-35B-A3B-Benchmarks?style=flat-square) ![Last commit](https://img.shields.io/github/last-commit/lifeidle/Qwen4-35B-A3B-Benchmarks?style=flat-square) ![18 data rows](https://img.shields.io/badge/18-data%20rows-blue?style=flat-square) ![9 engines](https://img.shields.io/badge/9-engines-purple?style=flat-square) ![9 charts](https://img.shields.io/badge/9-charts-orange?style=flat-square) ![21 quants](https://img.shields.io/badge/21-quants-green?style=flat-square)
 
 English · [简体中文](README.md)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+  <img src="assets/hero-light.svg" alt="Qwen4-35B-A3B benchmark matrix overview">
+</picture>
+
 **Keywords:** Qwen4-35B-A3B benchmark, quantization matrix, speed and quality comparison, GGUF, Unsloth, llama.cpp, Basalt, Strata, vLLM, SGLang, TokenSpeed, FreeToken, RTX 3090, RTX 5090, RTX 5060 Ti, V100, Mac M5, MI355X, B200, MTP, Engram, 千问4 量化 速度 对比.
+
+> One purpose: turn public Qwen4-35B-A3B measurements across the "quant × hardware × engine" axes into one lookup table. All charts ship in **light and dark variants** and follow your system theme.
+
+## At a glance
+
+| Question | Go to | Answer |
+| --- | --- | --- |
+| Which quant for 24GB? | [Section 1](#1-what-to-use-on-24gb) | `UD-IQ4_XS`: 20.5 GB resident, 95.2% accuracy |
+| Which engine is fastest on one card? | [Speed leaderboard](#speed-leaderboard) | RTX 3090: FreeToken fused 198.0 vs llama.cpp 109.6 tok/s |
+| How much quality does quantization cost? | [Key charts](#key-charts-quantization-loss-at-a-glance) | 4-bit is inside BF16's ±1 point noise band |
+| Where is the full data? | [BENCHMARKS.md](BENCHMARKS.md) | 18 rows, 9 engines, 7 hardware classes, all sourced |
+| Will my hardware run it? | [Hardware tiers](#hardware-tiers-at-a-glance) | 8GB / 16GB / 24GB / 32GB+ all have measurements |
+
+## Quick navigation
+
+| Section | What is inside |
+| --- | --- |
+| [1. What to use on 24GB](#1-what-to-use-on-24gb) | Quant choice, VRAM budget, launch flags |
+| [2. All 21 Unsloth quants](#2-all-unsloth-dynamic-v31-ggufs) | Size / resident / accuracy / KLD / speed |
+| [3. Speed and MTP](#3-speed-mtp-and-24gb-expert-cache) | Expert cache, speculative decoding, depth |
+| [4. Engram swapping](#4-engram-tables-swappable-mix--match) | SSD vs RAM, quality for memory |
+| [5-6. Other formats and quants](#5-other-formats) | ggml-org, Jfish123, Basalt NVFP4 |
+| [7. One-command scripts](#7-llamacpp-launch-example-for-24gb) | `run-24gb.sh` / `run-24gb.ps1` |
+| [8. FAQ](#8-faq) | Exact error strings and fixes |
+| [BENCHMARKS.md](BENCHMARKS.md) | Full cross-hardware / cross-engine matrix |
+
+### Speed leaderboard
+
+> Sources use different prompts, KV precision and batch sizes. **Not one benchmark** - use it for magnitude only; strict comparison is in [BENCHMARKS.md](BENCHMARKS.md).
+
+| # | Hardware | Engine | Quant | Decode tok/s | Conditions |
+| ---: | --- | --- | --- | ---: | --- |
+| 1 | MI355X | TokenSpeed | MXFP4 | 673 / user | c1, GSM8K 94.5% |
+| 2 | MI355X | SGLang | BF16 + EAGLE | 494.3 (c1) | ISL 8192 / OSL 1024 |
+| 3 | RTX 5090 32GB | Basalt | NVFP4 + MTP | 439 structured | 262K context |
+| 4 | RTX 5090 32GB | Basalt | NVFP4 + MTP | 351 chat | 262K context |
+| 5 | RTX 5090 32GB | llama.cpp | UD-Q4_K_XL + MTP | 224.0 code | 32GB card, depth 2 |
+| 6 | RTX 3090 24GB | FreeToken | UD-IQ4_XS + Q8_0 MTP | 198.0 fused | 57K context |
+| 7 | B200 | llama.cpp | UD-IQ4_XS | 172.3 | tg128, engram on CPU |
+| 8 | 3× V100 16GB | Strata | UD-Q4_K_M | 104.3 | q4_lite, 32K |
 
 ## TL;DR
 
@@ -37,16 +83,32 @@ English · [简体中文](README.md)
 
 Charts from the [official Unsloth Qwen4 guide](https://unsloth.ai/docs/models/qwen4); copyright stays with Unsloth. These four show the quality cost of each tier; more charts are in section 2.
 
-![Accuracy vs download size](assets/qwen4-accuracy-vs-size.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-accuracy-vs-size.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-accuracy-vs-size.png">
+  <img src="assets/qwen4-accuracy-vs-size.png" alt="Accuracy vs download size">
+</picture>
 *Accuracy: BF16 95.3%, UD-IQ4_XS 95.2% - already inside the ±1 point noise band.*
 
-![Mean KLD vs download size](assets/qwen4-kld-vs-size.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-kld-vs-size.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-kld-vs-size.png">
+  <img src="assets/qwen4-kld-vs-size.png" alt="Mean KLD vs download size">
+</picture>
 *Mean KL divergence over 11 evaluation sets: UD-IQ4_XS 0.0532, UD-Q4_K_XL 0.0375; lower is better.*
 
-![Mean KLD vs weight size without Engram](assets/qwen4-kld-vs-size-no-engram.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-kld-vs-size-no-engram.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-kld-vs-size-no-engram.png">
+  <img src="assets/qwen4-kld-vs-size-no-engram.png" alt="Mean KLD vs weight size without Engram">
+</picture>
 *With Engram on SSD, only resident weights are counted - what actually has to fit in 24GB VRAM.*
 
-![Top-1 agreement vs download size](assets/qwen4-top1-vs-size.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-top1-vs-size.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-top1-vs-size.png">
+  <img src="assets/qwen4-top1-vs-size.png" alt="Top-1 agreement vs download size">
+</picture>
 *Token-by-token Top-1 agreement with BF16: about 92% at 4-bit, 95.5% at 8-bit.*
 
 > Model: Alibaba Qwen4-35B-A3B (open-sourced 2026-12-03, Apache-2.0)
@@ -67,6 +129,17 @@ Unsloth's official recommendation: **start with `UD-IQ4_XS` on 24GB devices (RTX
 The column that matters on a 24GB card is **resident weights**, not download size. The Engram lookup table (11.5 GB, IQ4_NL) can stay on SSD and be read on demand, so it does not consume VRAM. UD-Q4_K_XL needs 24.7 GB of resident weights, already above 24GB, and squeezes the KV cache.
 
 Unsloth's total memory tiers (RAM+VRAM, or unified memory): 1-bit 10–11 GB / 2-bit 12–16 GB / 3-bit 17–19 GB / **4-bit 21–25 GB** / 5-bit 26–28 GB / 6-bit 29–31 GB / 8-bit 41 GB.
+
+### Hardware tiers at a glance
+
+| VRAM / memory | Usable quants | Measured reference | Notes |
+| --- | --- | --- | --- |
+| 8GB + big RAM | Unsloth 4-bit + `--moe-cache-mib` | 95 tok/s with 128GB RAM | Expert cache holds spilled experts in RAM |
+| 16GB | `UD-IQ2_XXS` / `UD-IQ1_M` | RTX 5080 ~120 / 89 tok/s; 5060 Ti Basalt 104-139 | Jfish123 has 128K / 256K configs |
+| 24GB | **`UD-IQ4_XS`** | RTX 3090 FreeToken 198 tok/s; official cache 131-138 | Main tier of this repo |
+| 32GB+ | `UD-Q4_K_XL` + MTP | RTX 5090 llama.cpp 224 tok/s; Basalt 351-439 | All experts can be resident |
+| 64GB+ unified | MLX 4-bit / `UD-Q6_K_XL` | M5 Max MLX 69-75 tok/s | Mac path |
+| Server GPUs | NVFP4 / MXFP4 / BF16 | MI355X 494-673 tok/s; B200 172-195 | See BENCHMARKS matrix |
 
 ## 2. All Unsloth Dynamic v3.1 GGUFs
 
@@ -104,16 +177,32 @@ Takeaway: **4-bit is the sweet spot.** UD-IQ4_XS is only 0.1 point below BF16; g
 
 Also from the [official Unsloth guide](https://unsloth.ai/docs/models/qwen4); copyright stays with Unsloth. The four key charts are at the top of this page; here are the remaining comparisons.
 
-![Per-benchmark accuracy vs download size](assets/qwen4-accuracy-per-benchmark-vs-size.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-accuracy-per-benchmark-vs-size.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-accuracy-per-benchmark-vs-size.png">
+  <img src="assets/qwen4-accuracy-per-benchmark-vs-size.png" alt="Per-benchmark accuracy vs download size">
+</picture>
 *Each benchmark against BF16; 4-bit is already very close.*
 
-![Top-1 agreement vs weight size without Engram](assets/qwen4-top1-vs-size-no-engram.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-top1-vs-size-no-engram.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-top1-vs-size-no-engram.png">
+  <img src="assets/qwen4-top1-vs-size-no-engram.png" alt="Top-1 agreement vs weight size without Engram">
+</picture>
 *With Engram on SSD: Top-1 agreement against resident weight size.*
 
-![MLX 4-bit vs GGUF KLD](assets/qwen4-mlx-kld-vs-gguf-r2.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-mlx-kld-vs-gguf-r2.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-mlx-kld-vs-gguf-r2.png">
+  <img src="assets/qwen4-mlx-kld-vs-gguf-r2.png" alt="MLX 4-bit vs GGUF KLD">
+</picture>
 *Unsloth's MLX 4-bit has much lower KLD than a standard MLX 4-bit conversion and matches several GGUF tiers.*
 
-![Official benchmarks](assets/qwen4-35b-a3b-official-benchmarks.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-35b-a3b-official-benchmarks.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-35b-a3b-official-benchmarks.png">
+  <img src="assets/qwen4-35b-a3b-official-benchmarks.png" alt="Official benchmarks">
+</picture>
 *Qwen's official benchmark comparison: Qwen4-35B-A3B vs Qwen3.8-Flash-Next, Qwen3.8-27B and Inkling2 Mini.*
 
 ## 3. Speed: MTP and 24GB expert cache
