@@ -12,62 +12,31 @@ English · [简体中文](README.md)
 
 **Keywords:** Qwen4-35B-A3B benchmark, quantization matrix, speed and quality comparison, GGUF, Unsloth, llama.cpp, Basalt, Strata, vLLM, SGLang, TokenSpeed, FreeToken, RTX 3090, RTX 5090, RTX 5060 Ti, V100, Mac M5, MI355X, B200, MTP, Engram, 千问4 量化 速度 对比.
 
-> One purpose: turn public Qwen4-35B-A3B measurements across the "quant × hardware × engine" axes into one lookup table. All charts ship in **light and dark variants** and follow your system theme.
+> Public measurements crossing "quant × hardware × engine". Charts follow light/dark themes. **Full data → [BENCHMARKS.md](BENCHMARKS.md)** ([中文](BENCHMARKS.md)).
 
-## At a glance
+### Hardware speed lookup
 
-| Question | Go to | Answer |
-| --- | --- | --- |
-| Which quant for 24GB? | [Section 1](#1-what-to-use-on-24gb) | `UD-IQ4_XS`: 20.5 GB resident, 95.2% accuracy |
-| Which engine is fastest on one card? | [Speed leaderboard](#speed-leaderboard) | RTX 3090: FreeToken fused 198.0 vs llama.cpp 109.6 tok/s |
-| How much quality does quantization cost? | [Key charts](#key-charts-quantization-loss-at-a-glance) | 4-bit is inside BF16's ±1 point noise band |
-| Where is the full data? | [BENCHMARKS.md](BENCHMARKS.md) | 18 rows, 9 engines, 7 hardware classes, all sourced |
-| Will my hardware run it? | [Hardware tiers](#hardware-tiers-at-a-glance) | 8GB / 16GB / 24GB / 32GB+ all have measurements |
+> Sources use different prompts, KV precision and batch sizes. **Not one benchmark** - magnitude only; strict comparison is in BENCHMARKS.
 
-## Quick navigation
-
-| Section | What is inside |
-| --- | --- |
-| [1. What to use on 24GB](#1-what-to-use-on-24gb) | Quant choice, VRAM budget, launch flags |
-| [2. All 21 Unsloth quants](#2-all-unsloth-dynamic-v31-ggufs) | Size / resident / accuracy / KLD / speed |
-| [3. Speed and MTP](#3-speed-mtp-and-24gb-expert-cache) | Expert cache, speculative decoding, depth |
-| [4. Engram swapping](#4-engram-tables-swappable-mix--match) | SSD vs RAM, quality for memory |
-| [5-6. Other formats and quants](#5-other-formats) | ggml-org, Jfish123, Basalt NVFP4 |
-| [7. One-command scripts](#7-llamacpp-launch-example-for-24gb) | `run-24gb.sh` / `run-24gb.ps1` |
-| [8. FAQ](#8-faq) | Exact error strings and fixes |
-| [BENCHMARKS.md](BENCHMARKS.md) | Full cross-hardware / cross-engine matrix |
-
-### Speed leaderboard
-
-> Sources use different prompts, KV precision and batch sizes. **Not one benchmark** - use it for magnitude only; strict comparison is in [BENCHMARKS.md](BENCHMARKS.md).
-
-| # | Hardware | Engine | Quant | Decode tok/s | Conditions |
-| ---: | --- | --- | --- | ---: | --- |
-| 1 | MI355X | TokenSpeed | MXFP4 | 673 / user | c1, GSM8K 94.5% |
-| 2 | MI355X | SGLang | BF16 + EAGLE | 494.3 (c1) | ISL 8192 / OSL 1024 |
-| 3 | RTX 5090 32GB | Basalt | NVFP4 + MTP | 439 structured | 262K context |
-| 4 | RTX 5090 32GB | Basalt | NVFP4 + MTP | 351 chat | 262K context |
-| 5 | RTX 5090 32GB | llama.cpp | UD-Q4_K_XL + MTP | 224.0 code | 32GB card, depth 2 |
-| 6 | RTX 3090 24GB | FreeToken | UD-IQ4_XS + Q8_0 MTP | 198.0 fused | 57K context |
-| 7 | B200 | llama.cpp | UD-IQ4_XS | 172.3 | tg128, engram on CPU |
-| 8 | 3× V100 16GB | Strata | UD-Q4_K_M | 104.3 | q4_lite, 32K |
+| Hardware | Engine | Quant | Decode tok/s | Quality / conditions | Source |
+| --- | --- | --- | ---: | --- | --- |
+| 8GB + big RAM | Unsloth Desktop | 4-bit + expert cache | 95 | 128GB RAM | [Unsloth](https://unsloth.ai/docs/models/qwen4) |
+| RTX 5060 Ti 16GB | Basalt | NVFP4 + MTP | 104 chat | 99.5% expert hit rate | [PR #1263](https://github.com/jesdga95/basalt/pull/1263) |
+| RTX 5080 16GB | llama.cpp | UD-IQ2_XXS | ~120 | 128K context | [Jfish123](https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF) |
+| RTX 3090 24GB | llama.cpp | UD-IQ4_XS | 109.6 | b12973 baseline, 57K | [repo](https://github.com/UnsignedChad/qwen4-freetoken-mtp) |
+| RTX 3090 24GB | FreeToken | UD-IQ4_XS + Q8_0 MTP | **198.0** | 96/96 greedy parity | [repo](https://github.com/UnsignedChad/qwen4-freetoken-mtp) |
+| Mac M5 Ultra 96GB | Strata Metal | UD-IQ4_XS | ~150, 147-230 with MTP | 200K passphrase found | [PR comment](https://github.com/Niko1221/Strata/pull/7774#issuecomment-7400735313) |
+| 3× V100 16GB | Strata | UD-Q4_K_M | 104.3 | q4_lite, 1M context | [PR #7774](https://github.com/Niko1221/Strata/pull/7774) |
+| RTX 5090 32GB | llama.cpp | UD-Q4_K_XL + MTP | 224.0 code | depth 2 | [Unsloth](https://unsloth.ai/docs/models/qwen4) |
+| RTX 5090 32GB | Basalt | NVFP4 + MTP | **351 chat / 439 structured** | KLD 0.0196-0.0230 | [PR #1263](https://github.com/jesdga95/basalt/pull/1263) |
+| B200 | llama.cpp | UD-IQ4_XS | 172.3 | 95.2% accuracy | [Unsloth](https://unsloth.ai/docs/models/qwen4) |
+| MI355X | TokenSpeed | MXFP4 | **673 / user** | GSM8K 94.5% | [PR #4173](https://github.com/lightseekorg/tokenspeed/pull/4173) |
+| MI355X | SGLang | BF16 + EAGLE | 494.3 (c1) | ISL 8192 / OSL 1024 | [PR #254](https://github.com/sgl-project/sgl-amd-mono/pull/254) |
 
 ## TL;DR
 
-- **This repo collects public measurements**: speed and quality of Qwen4-35B-A3B across quantizations, hardware and inference engines. Full matrix: **[BENCHMARKS.md](BENCHMARKS.md)** ([English](BENCHMARKS.en.md)).
-- For 24GB consumer cards, `UD-IQ4_XS` is still the default (20.5 GB resident, 95.2% accuracy, 131-138 tok/s with cache), but the matrix also covers RTX 3090 / 5090 / 5060 Ti, V100, Mac M5, MI355X and B200.
-- Speed varies widely: RTX 3090 llama.cpp baseline 109.6 tok/s vs FreeToken fused 198.0; RTX 5090 Basalt NVFP4 chat 351; MI355X TokenSpeed 673 tok/s/user.
-
-### Matrix at a glance
-
-| Hardware | Engine | Quant | Decode tok/s | Quality | Source |
-| --- | --- | --- | ---: | --- | --- |
-| RTX 3090 24GB | llama.cpp / FreeToken | UD-IQ4_XS | 109.6 -> 198.0 (fused) | 96/96 greedy parity | [repo](https://github.com/UnsignedChad/qwen4-freetoken-mtp) |
-| RTX 5090 32GB | Basalt | NVFP4 + MTP | 351 chat | KLD 0.0196-0.0230 | [PR #1263](https://github.com/jesdga95/basalt/pull/1263) |
-| RTX 5060 Ti 16GB | Basalt | NVFP4 + MTP | 104 chat | 99.5% expert hit rate | [PR #1263](https://github.com/jesdga95/basalt/pull/1263) |
-| 3× V100 16GB | Strata | UD-Q4_K_M | 100.6-104.3 | 1M needle correct | [PR #7774](https://github.com/Niko1221/Strata/pull/7774) |
-| Mac M5 Ultra 96GB | Strata Metal | UD-IQ4_XS | ~150, 147-230 with MTP | 200K passphrase found | [PR comment](https://github.com/Niko1221/Strata/pull/7774#issuecomment-7400735313) |
-| MI355X | TokenSpeed | MXFP4 | 673 / user | GSM8K 94.5% | [PR #4173](https://github.com/lightseekorg/tokenspeed/pull/4173) |
+- **On 24GB, pick `UD-IQ4_XS`**: 20.5 GB resident, 95.2% accuracy (BF16 95.3%), 131-138 tok/s with expert cache.
+- **Engine choice can double speed**: same RTX 3090, llama.cpp 109.6 -> FreeToken fused 198.0 tok/s; RTX 5090 Basalt NVFP4 351-439.
 
 **Aliases** (for search):
 
