@@ -1,5 +1,9 @@
 # Qwen4-35B-A3B 量化速查（RTX 5090 Laptop 24GB）
 
+[English](README.en.md) · 简体中文
+
+**关键词 / Keywords:** Qwen4-35B-A3B GGUF, Unsloth Dynamic v3.1, UD-IQ4_XS, UD-Q4_K_XL, RTX 5090 Laptop 24GB VRAM, llama.cpp, MTP speculative decoding, Engram SSD offload, quantization benchmark.
+
 > 模型：阿里 Qwen4-35B-A3B（2026-12-03 开源，Apache-2.0）
 > 架构：35B 总参 / 3B 激活 MoE + 20B n-gram 嵌入（Engram/PLE）+ 2B MTP，原生 1M 上下文，文本/图像/视频
 > 本仓库只做一件事：把当前能查到的量化档位、体积和性能整理成一张能直接查的表。
