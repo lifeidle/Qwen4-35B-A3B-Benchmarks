@@ -28,7 +28,11 @@
 | 17 | MI355X | SGLang | BF16 + EAGLE monokernel | ISL 8192 / OSL 1024 | c1 494.3（+41.6%），c4 1,007.8（+11.1%） | — | P90 交互性 +22–28% | 服务器级 | [sgl-amd PR #254](https://github.com/sgl-project/sgl-amd-mono/pull/254) |
 | 18 | 2× B200 | vLLM Dynamo | FP8 recipe | 1M | 未公开吞吐 | — | 文本/图像/视频/工具调用均通过 | 2×B200 | [Dynamo PR #20058](https://github.com/ai-dynamo/dynamo/pull/20058) |
 
-![RTX 3090 多引擎实测对比](assets/qwen4-rtx3090-freetoken.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-rtx3090-freetoken.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-rtx3090-freetoken.png">
+  <img src="assets/qwen4-rtx3090-freetoken.png" alt="RTX 3090 多引擎实测对比">
+</picture>
 *图：UnsignedChad 仓库的 RTX 3090 短提示解码 / 长提示耗时对比，来源见上表第 8–9 行。*
 
 ## 2. 量化质量基线（Unsloth 全 21 档）
