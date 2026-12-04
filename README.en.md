@@ -293,6 +293,7 @@ A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 shoul
 
 ## 10. Sources
 
+- Project docs: [Project summary](PROJECT_SUMMARY.en.md) · [AI handoff](HANDOFF.en.md)
 - [Unsloth: Qwen4-35B-A3B run guide](https://unsloth.ai/docs/models/qwen4) (quant table, speeds, MTP, Engram swapping, 24GB advice)
 - [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF)
 - [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)
