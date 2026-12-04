@@ -22,6 +22,22 @@
 | `Qwen4 A3B` | 简称 |
 | `qwen4exp` | llama.cpp / Strata / Basalt 内部的架构代号 |
 
+### 关键图表：量化损失一览
+
+图表来自 [Unsloth 官方 Qwen4 指南](https://unsloth.ai/docs/models/qwen4)，版权归 Unsloth。先看这四张，就能直观看出各档位的精度代价；更多图表见第 2 节。
+
+![准确率 vs 下载体积](assets/qwen4-accuracy-vs-size.png)
+*准确率：BF16 为 95.3%，UD-IQ4_XS 95.2% 已落在 ±1 点噪声带内。*
+
+![Mean KLD vs 下载体积](assets/qwen4-kld-vs-size.png)
+*平均 KL 散度（11 个评测集）：UD-IQ4_XS 0.0532，UD-Q4_K_XL 0.0375，越低越好。*
+
+![Mean KLD vs 权重体积（Engram 不计入）](assets/qwen4-kld-vs-size-no-engram.png)
+*去掉 Engram 后只算驻留权重——这才是 24GB 卡真正要装进显存的量。*
+
+![Top-1 一致率 vs 下载体积](assets/qwen4-top1-vs-size.png)
+*与 BF16 逐 token 的 Top-1 一致率：4-bit 约 92%，8-bit 约 95.5%。*
+
 > 模型：阿里 Qwen4-35B-A3B（2026-12-03 开源，Apache-2.0）
 > 架构：35B 总参 / 3B 激活 MoE + 20B n-gram 嵌入（Engram/PLE）+ 2B MTP，原生 1M 上下文，文本/图像/视频
 > 本仓库只做一件事：把当前能查到的量化档位、体积和性能整理成一张能直接查的表。
@@ -73,33 +89,21 @@ Mean KLD / Top-1 是对 BF16 的统计；越小/越大越好。
 
 结论：**4-bit 是甜点**。UD-IQ4_XS 只差 BF16 0.1 个百分点；再往上加比特，主指标基本不动，只是 KLD/Top-1 好看一些。RULER 32K/64K/128K 长文检索里，UD-IQ3_XXS、UD-IQ4_XS、UD-Q4_K_XL、UD-Q8_K_XL 都是 1.000。
 
-### 量化损失可视化
+### 更多量化图表
 
-以下图表来自 [Unsloth 官方 Qwen4 指南](https://unsloth.ai/docs/models/qwen4)，版权归 Unsloth；这里仅作引用，方便直观对比各档位的精度损失。横轴通常是下载体积（两个文件），越靠左越省空间。
-
-![准确率 vs 下载体积](assets/qwen4-accuracy-vs-size.png)
-*图 1：GSM8K / MATH-500 / CRUXEval-O / MMLU-Pro 平均准确率。虚线为 BF16 的 95.3%，灰带为 ±1 个百分点运行噪声。UD-IQ4_XS 已在灰带内。*
+同样来自 [Unsloth 官方指南](https://unsloth.ai/docs/models/qwen4)，版权归 Unsloth；关键四张已放在页面顶部，这里补充其余对比。
 
 ![分基准准确率 vs 下载体积](assets/qwen4-accuracy-per-benchmark-vs-size.png)
-*图 2：四个基准分别对比 BF16，4-bit 档已经非常接近。*
-
-![Top-1 一致率 vs 下载体积](assets/qwen4-top1-vs-size.png)
-*图 3：与 BF16 逐 token 的 Top-1 一致率；4-bit 约 92%，8-bit 约 95.5%。*
-
-![Mean KLD vs 下载体积](assets/qwen4-kld-vs-size.png)
-*图 4：11 个评测集的平均 KL 散度，越低越好；UD-IQ4_XS 为 0.0532，UD-Q4_K_XL 为 0.0375。*
-
-![Mean KLD vs 权重体积（Engram 不计入）](assets/qwen4-kld-vs-size-no-engram.png)
-*图 5：把 Engram 表放到 SSD 后，横轴只算真正驻留的权重体积——这才是 24GB 卡真正要装的量。*
+*四个基准分别对比 BF16，4-bit 档已经非常接近。*
 
 ![Top-1 一致率 vs 权重体积（Engram 不计入）](assets/qwen4-top1-vs-size-no-engram.png)
-*图 6：同上，Top-1 一致率对驻留权重的曲线。*
+*Engram 放 SSD 后，Top-1 一致率对驻留权重的曲线。*
 
 ![MLX 4-bit 与 GGUF 的 KLD 对比](assets/qwen4-mlx-kld-vs-gguf-r2.png)
-*图 7：Unsloth MLX 4-bit 的 KLD 明显低于标准 MLX 4-bit 转换，且与部分 GGUF 档位相当。*
+*Unsloth MLX 4-bit 的 KLD 明显低于标准 MLX 4-bit 转换，且与部分 GGUF 档位相当。*
 
 ![官方 Benchmark 对比](assets/qwen4-35b-a3b-official-benchmarks.png)
-*图 8：Qwen 官方基准，Qwen4-35B-A3B 与 Qwen3.8-Flash-Next、Qwen3.8-27B、Inkling2 Mini 的对比。*
+*Qwen 官方基准：Qwen4-35B-A3B 与 Qwen3.8-Flash-Next、Qwen3.8-27B、Inkling2 Mini 的对比。*
 
 ## 3. 速度：MTP 与 24GB 专家缓存
 
