@@ -2,7 +2,7 @@
 
 [English](README.en.md) · 简体中文
 
-**关键词 / Keywords:** Qwen4-35B-A3B GGUF, Unsloth Dynamic v3.1, UD-IQ4_XS, UD-Q4_K_XL, RTX 5090 Laptop 24GB VRAM, llama.cpp, MTP speculative decoding, Engram SSD offload, quantization benchmark.
+**关键词 / Keywords:** Qwen4-35B-A3B GGUF, Unsloth Dynamic v3.1, UD-IQ4_XS, UD-Q4_K_XL, ggml-org Q4_K_M, Jfish123 16GB, Basalt NVFP4, RTX 5090 Laptop 24GB VRAM, llama.cpp, MTP speculative decoding, Engram SSD offload, quantization benchmark.
 
 > 模型：阿里 Qwen4-35B-A3B（2026-12-03 开源，Apache-2.0）
 > 架构：35B 总参 / 3B 激活 MoE + 20B n-gram 嵌入（Engram/PLE）+ 2B MTP，原生 1M 上下文，文本/图像/视频
@@ -92,7 +92,25 @@ Mean KLD / Top-1 是对 BF16 的统计；越小/越大越好。
 - **MLX 4-bit**（`unsloth/Qwen4-35B-A3B-MLX-4bit`）：34.0 GB，纯文本，无视觉、无 MTP。M5 Max 128GB 实测 512 token 提示词：预填充 2711 tok/s、解码 75 tok/s、峰值 35.0 GB；4096 token 提示词：3977 / 69 tok/s、峰值 36.2 GB。KLD 0.0432，比标准 MLX 4-bit（0.3356）好很多。
 - **Basalt / Strata**：两个引擎目前 main 分支都还没正式收录 Qwen4，只有 2026-12-04 当天新开、未合并的 PR（Strata [#7774](https://github.com/Niko1221/Strata/pull/7774)，Basalt [#1263](https://github.com/jesdga95/basalt/pull/1263)）。Basalt PR 实测 16GB RTX 5060 Ti 可跑（13.7 GiB 在卡 + 6.0 GiB 专家在内存，约 100–139 tok/s），但 Basalt 只支持 Blackwell；Strata PR 实测 1–3 张 V100 16GB。**24GB 当前最省事的路线仍是 GGUF + llama.cpp。**
 
-## 6. 24GB 启动示例（llama.cpp）
+## 6. 24GB 还能跑的其他量化来源
+
+除上面的 Unsloth 全系 GGUF，2026-12-04 又查到这些能塞进 24GB 的档位，按可靠度排序：
+
+| 来源 | 档位 | 下载 / 驻留 | 24GB 可行性 | 备注 |
+| --- | --- | --- | --- | --- |
+| [ggml-org 官方 GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF) | Q4_K_M | 36.0 GB / **驻留 21.9 GB** | 能，但 KV 余量比 UD-IQ4_XS 少 | imatrix 校准；KLD 0.1252、top-token 87.9%，明显差于 UD-IQ4_XS 的 0.0532 / 91.83%；MTP 是单独 sidecar |
+| [Jfish123 Smart-16GB](https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF) | UD-IQ2_XXS + IQ4_NL Engram | 权重 11.9 GB + 表 11.5 GB（表留盘/RAM） | 能，余量很大 | 实测 RTX 5080 16GB、128K 上下文、约 120 tok/s；但 2-bit，质量下降；本质是 Unsloth 权重 + 调好的参数 |
+| [Jfish123 256K-16GB](https://huggingface.co/Jfish123/Qwen4-35B-A3B-256K-16GB-GGUF) | UD-IQ1_M + IQ4_NL Engram | 权重 10.8 GB + 表 11.5 GB | 能，余量很大 | 实测 16GB 卡 262K 上下文、约 89 tok/s、预填充约 3900 tok/s；1-bit 档，只适合要超长上下文 |
+| 社区单文件 GGUF（[Heretic](https://huggingface.co/synthetic0x/Qwen4-35B-A3B-Heretic-GGUF)、Uncensored 等） | IQ2_M / IQ3_M | 22.4–25.8 GB 单文件 | 22GB 档勉强，25GB 档不行 | 未做 Engram 拆分，KV 余量小；属于衍生权重，来源/质量自担 |
+| [Basalt NVFP4 pack](https://huggingface.co/kaushikvira/Qwen4-35B-A3B-nvfp4-basalt) | NVFP4 + 专家在 RAM | pack 42.2 GB，16GB 卡实测 13.7 GiB 驻留 | 5090 Laptop（Blackwell）理论可行，但要未合并 PR | 需 Basalt `qwen4-35b` 分支 + CUDA 13；16GB RTX 5060 Ti 实测 100–139 tok/s，24GB 应更宽松 |
+
+结论：
+- 想“能跑且质量最好”：仍是 **UD-IQ4_XS**。
+- 想用“官方 GGUF、不要 Unsloth 双文件”：**ggml-org Q4_K_M** 可跑，但质量指标明显差一档，24GB 上 KV 余量也小。
+- 想直接抄“超长上下文 / 16GB 配置”：Jfish123 两个仓是实测配置，代价是 1–2 bit。
+- 截至今天没找到 ISTA-DASLab 的 Qwen4 量化；Ollama 虽已 Day-0 适配，但没查到公开的体积/速度表。
+
+## 7. 24GB 启动示例（llama.cpp）
 
 Qwen4 支持进入 llama.cpp 主线自 [#33626](https://github.com/ggml-org/llama.cpp/pull/33626) 起，请编译最新 master。
 
@@ -122,11 +140,13 @@ Qwen4 支持进入 llama.cpp 主线自 [#33626](https://github.com/ggml-org/llam
 - 多轮 Agent 保持默认 high 思考档，low 单轮快但容易返工，总耗时更长。
 - 长视频把 `video_preprocessor_config.json` 的 `longest_edge` 调到 469762048（约 224K 视频 token）；不需要识图可加 `--no-mmproj` 省显存。
 
-## 7. 数据来源
+## 8. 数据来源
 
 - [Unsloth: Qwen4-35B-A3B 运行指南](https://unsloth.ai/docs/models/qwen4)（量化表、速度、MTP、Engram 换档、24GB 建议）
 - [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF)
 - [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)
+- [ggml-org/Qwen4-35B-A3B-GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF)（官方 Q4_K_M / Q6_K / Q8_0 与 KLD 数据）
+- [Jfish123 16GB 配置](https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF) / [256K 配置](https://huggingface.co/Jfish123/Qwen4-35B-A3B-256K-16GB-GGUF)（实测启动参数）
 - 骨架/引擎状态：见上面 Strata / Basalt 的 PR 链接
 
 > 数据核对时间：2026-12-04（模型发布次日）。引擎和量化档更新很快，引用数字请以链接原文为准。
