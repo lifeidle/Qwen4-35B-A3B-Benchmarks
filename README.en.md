@@ -2,7 +2,7 @@
 
 English · [简体中文](README.md)
 
-**Keywords:** Qwen4-35B-A3B GGUF, Unsloth Dynamic v3.1, UD-IQ4_XS, UD-Q4_K_XL, RTX 5090 Laptop 24GB VRAM, llama.cpp, MTP speculative decoding, Engram SSD offload, quantization benchmark.
+**Keywords:** Qwen4-35B-A3B GGUF, Unsloth Dynamic v3.1, UD-IQ4_XS, UD-Q4_K_XL, ggml-org Q4_K_M, Jfish123 16GB, Basalt NVFP4, RTX 5090 Laptop 24GB VRAM, llama.cpp, MTP speculative decoding, Engram SSD offload, quantization benchmark.
 
 > Model: Alibaba Qwen4-35B-A3B (open-sourced 2026-12-03, Apache-2.0)
 > Architecture: 35B total / 3B active MoE + 20B n-gram embedding (Engram/PLE) + 2B MTP, native 1M context, text / image / video
@@ -92,7 +92,25 @@ Swapping trades accuracy for memory. Recent llama.cpp uses `--ple`; older builds
 - **MLX 4-bit** (`unsloth/Qwen4-35B-A3B-MLX-4bit`): 34.0 GB, text only, no vision encoder and no MTP. On a MacBook Pro M5 Max (128GB), 512-token prompt: 2,711 tok/s prefill, 75 tok/s decode, 35.0 GB peak; 4,096-token prompt: 3,977 / 69 tok/s, 36.2 GB peak. KLD 0.0432, far better than a standard MLX 4-bit conversion (0.3356).
 - **Basalt / Strata**: neither engine lists Qwen4 on `main` yet; both have support PRs opened on 2026-12-04 that are still unmerged (Strata [#7774](https://github.com/Niko1221/Strata/pull/7774), Basalt [#1263](https://github.com/jesdga95/basalt/pull/1263)). The Basalt PR measured a 16GB RTX 5060 Ti (13.7 GiB on card + 6.0 GiB experts in RAM, ~100–139 tok/s), but Basalt requires Blackwell GPUs; the Strata PR measured 1–3 Tesla V100 16GB. **For 24GB today, GGUF + llama.cpp is still the least painful route.**
 
-## 6. llama.cpp launch example for 24GB
+## 6. Other quant sources that fit 24GB
+
+Besides the full Unsloth GGUF lineup above, these are the other 24GB-capable options found on 2026-12-04, ordered by reliability:
+
+| Source | Quant | Download / resident | 24GB verdict | Notes |
+| --- | --- | ---: | --- | --- |
+| [ggml-org official GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF) | Q4_K_M | 36.0 GB / **21.9 GB resident** | Fits, but less KV headroom than UD-IQ4_XS | imatrix-calibrated; KLD 0.1252, top-token 87.9%, clearly behind UD-IQ4_XS at 0.0532 / 91.83%; MTP is a separate sidecar |
+| [Jfish123 Smart-16GB](https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF) | UD-IQ2_XXS + IQ4_NL Engram | 11.9 GB weights + 11.5 GB table (disk/RAM) | Fits with lots of headroom | Measured on an RTX 5080 16GB, 128K context, ~120 tok/s; but 2-bit, so quality drops; Unsloth weights + tuned settings |
+| [Jfish123 256K-16GB](https://huggingface.co/Jfish123/Qwen4-35B-A3B-256K-16GB-GGUF) | UD-IQ1_M + IQ4_NL Engram | 10.8 GB weights + 11.5 GB table | Fits with lots of headroom | Measured on a 16GB card at 262K context, ~89 tok/s and ~3,900 tok/s prefill; 1-bit class, only for very long context |
+| Community single-file GGUFs ([Heretic](https://huggingface.co/synthetic0x/Qwen4-35B-A3B-Heretic-GGUF), Uncensored, etc.) | IQ2_M / IQ3_M | 22.4–25.8 GB single file | 22GB barely fits, 25GB does not | No Engram split, small KV headroom; derivative weights, verify provenance and quality yourself |
+| [Basalt NVFP4 pack](https://huggingface.co/kaushikvira/Qwen4-35B-A3B-nvfp4-basalt) | NVFP4 + experts in RAM | 42.2 GB pack, 13.7 GiB resident on a 16GB card | Theoretically works on a 5090 Laptop (Blackwell), but needs an unmerged PR | Requires the Basalt `qwen4-35b` branch + CUDA 13; 16GB RTX 5060 Ti measured at 100–139 tok/s, 24GB should be roomier |
+
+Takeaways:
+- Best "works and keeps quality": still **UD-IQ4_XS**.
+- Want an official GGUF without Unsloth's two-file layout: **ggml-org Q4_K_M** fits, but quality metrics are a clear tier lower and KV headroom on 24GB is tight.
+- Want a measured long-context / 16GB recipe to copy: the two Jfish123 repos work, at the cost of 1–2 bit quality.
+- No ISTA-DASLab Qwen4 quant found so far; Ollama has day-0 support, but no public size/speed table was found.
+
+## 7. llama.cpp launch example for 24GB
 
 Qwen4 support entered llama.cpp mainline in [#33626](https://github.com/ggml-org/llama.cpp/pull/33626); build the latest master.
 
@@ -122,11 +140,13 @@ Gotchas:
 - Keep the default `high` reasoning level for multi-turn agents; `low` is faster per turn but often needs more retries.
 - For long video, set `longest_edge` to 469762048 in `video_preprocessor_config.json` (about 224K video tokens); add `--no-mmproj` if you do not need vision.
 
-## 7. Sources
+## 8. Sources
 
 - [Unsloth: Qwen4-35B-A3B run guide](https://unsloth.ai/docs/models/qwen4) (quant table, speeds, MTP, Engram swapping, 24GB advice)
 - [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF)
 - [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)
+- [ggml-org/Qwen4-35B-A3B-GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF) (official Q4_K_M / Q6_K / Q8_0 and KLD numbers)
+- [Jfish123 16GB setup](https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF) / [256K setup](https://huggingface.co/Jfish123/Qwen4-35B-A3B-256K-16GB-GGUF) (measured launch configs)
 - Engine status: the Strata / Basalt PR links above
 
 > Checked 2026-12-04, the day after release. Engines and quants move fast; refer to the linked sources for the latest numbers.
