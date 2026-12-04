@@ -28,7 +28,11 @@
 | 17 | MI355X | SGLang | BF16 + EAGLE monokernel | ISL 8192 / OSL 1024 | c1 494.3 (+41.6%), c4 1,007.8 (+11.1%) | - | P90 interactivity +22-28% | server class | [sgl-amd PR #254](https://github.com/sgl-project/sgl-amd-mono/pull/254) |
 | 18 | 2× B200 | vLLM Dynamo | FP8 recipe | 1M | throughput not published | - | text/image/video/tool calls pass | 2×B200 | [Dynamo PR #20058](https://github.com/ai-dynamo/dynamo/pull/20058) |
 
-![RTX 3090 multi-engine comparison](assets/qwen4-rtx3090-freetoken.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-rtx3090-freetoken.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-rtx3090-freetoken.png">
+  <img src="assets/qwen4-rtx3090-freetoken.png" alt="RTX 3090 multi-engine comparison">
+</picture>
 *Chart from the UnsignedChad repo; see rows 8-9 above for the setup.*
 
 ## 2. Quantization quality baseline (Unsloth, all 21 tiers)
