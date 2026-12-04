@@ -25,6 +25,7 @@ English · [简体中文](README.md)
 | RTX 5080 16GB | llama.cpp | UD-IQ2_XXS | ~120 | 128K context | [Jfish123](https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF) |
 | RTX 3090 24GB | llama.cpp | UD-IQ4_XS | 109.6 | b12973 baseline, 57K | [repo](https://github.com/UnsignedChad/qwen4-freetoken-mtp) |
 | RTX 3090 24GB | FreeToken | UD-IQ4_XS + Q8_0 MTP | **198.0** | 96/96 greedy parity | [repo](https://github.com/UnsignedChad/qwen4-freetoken-mtp) |
+| **RTX 5090 Laptop 24GB** | **llama.cpp b12973 (author run)** | **UD-IQ4_XS + MTP depth 1** | **84-157 (code 133-157)** | 30K prefill 3,766 tok/s; MTP +22.5% | [own measurements](https://github.com/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB) |
 | Mac M5 Ultra 96GB | Strata Metal | UD-IQ4_XS | ~150, 147-230 with MTP | 200K passphrase found | [PR comment](https://github.com/Niko1221/Strata/pull/7774#issuecomment-7400735313) |
 | 3× V100 16GB | Strata | UD-Q4_K_M | 104.3 | q4_lite, 1M context | [PR #7774](https://github.com/Niko1221/Strata/pull/7774) |
 | RTX 5090 32GB | llama.cpp | UD-Q4_K_XL + MTP | 224.0 code | depth 2 | [Unsloth](https://unsloth.ai/docs/models/qwen4) |
@@ -36,7 +37,7 @@ English · [简体中文](README.md)
 ## TL;DR
 
 - **On 24GB, pick `UD-IQ4_XS`**: 20.5 GB resident, 95.2% accuracy (BF16 95.3%), 131-138 tok/s with expert cache.
-- **Engine choice can double speed**: same RTX 3090, llama.cpp 109.6 -> FreeToken fused 198.0 tok/s; RTX 5090 Basalt NVFP4 351-439.
+- **Engine choice can double speed**: same RTX 3090, llama.cpp 109.6 -> FreeToken fused 198.0 tok/s; author's RTX 5090 Laptop 24GB run peaks at **157.3 tok/s** with +22.5% from MTP.
 
 **Aliases** (for search):
 
@@ -288,6 +289,7 @@ A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 shoul
 
 - 2026-12-04: Initial version. Full Unsloth 21-quant table, 24GB recommendations, MTP / Engram notes, other 24GB quant sources, 8 official Unsloth charts; repo renamed and given bilingual READMEs, SEO description / topics / aliases / FAQ, benchmark template and one-command scripts.
 - 2026-12-04: Rebuilt as a quantization × hardware × engine benchmark library. Added [BENCHMARKS.md](BENCHMARKS.md) / [BENCHMARKS.en.md](BENCHMARKS.en.md) with public measurements on RTX 3090 / 5090 / 5060 Ti, V100, Mac M5, MI355X and B200 across llama.cpp / Basalt / Strata / FreeToken / TokenSpeed / SGLang / vLLM; repo renamed to `Qwen4-35B-A3B-Benchmarks`.
+- 2026-12-04: Added author's own RTX 5090 Laptop 24GB run (llama.cpp b12973 + UD-IQ4_XS + MTP depth 1): 3,391-4,033 tok/s prefill, up to 157.3 tok/s decode, +22.5% from MTP, 20,960/24,463 MiB VRAM; 8 theme-aware charts and raw data link.
 
 ## 10. Sources
 
