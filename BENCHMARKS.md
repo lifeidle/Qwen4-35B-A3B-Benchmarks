@@ -142,6 +142,8 @@ B200 上的 llama-bench 同一口径，完整表格见 [README 第 2 节](README
 
 BF16 参考准确率 95.3%。4-bit 已在 1 个百分点噪声内。
 
+> **跨模型质量对比**：Qwen4 / Qwen3.8-27B / Inkling-2-Mini / Flash-Next 的 Top-1、KLD、基准保持率曲线（Artificial Analysis 风格）见 [QUALITY_COMPARISON.md](QUALITY_COMPARISON.md) 与离线交互探索器 [quality-explorer.html](quality-explorer.html)。⚠️ 跨发布方协议不同，只比曲线形状不比绝对高度。
+
 ## 3. 按引擎细分
 
 **llama.cpp**
