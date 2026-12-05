@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B Benchmark Matrix: Quantization × Hardware × Engine
 
-![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square) ![Stars](https://img.shields.io/github/stars/lifeidle/Qwen4-35B-A3B-Benchmarks?style=flat-square) ![Last commit](https://img.shields.io/github/last-commit/lifeidle/Qwen4-35B-A3B-Benchmarks?style=flat-square) ![18 data rows](https://img.shields.io/badge/18-data%20rows-blue?style=flat-square) ![9 engines](https://img.shields.io/badge/9-engines-purple?style=flat-square) ![9 charts](https://img.shields.io/badge/9-charts-orange?style=flat-square) ![21 quants](https://img.shields.io/badge/21-quants-green?style=flat-square)
+![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square) ![Stars](https://img.shields.io/github/stars/lifeidle/Qwen4-35B-A3B-Benchmarks?style=flat-square) ![Last commit](https://img.shields.io/github/last-commit/lifeidle/Qwen4-35B-A3B-Benchmarks?style=flat-square) ![31 data rows](https://img.shields.io/badge/18-data%20rows-blue?style=flat-square) ![12 engines](https://img.shields.io/badge/12-engines-purple?style=flat-square) ![9 charts](https://img.shields.io/badge/9-charts-orange?style=flat-square) ![21 quants](https://img.shields.io/badge/21-quants-green?style=flat-square)
 
 English · [简体中文](README.md)
 
@@ -21,15 +21,25 @@ English · [简体中文](README.md)
 | Hardware | Engine | Quant | Decode tok/s | Quality / conditions | Source |
 | --- | --- | --- | ---: | --- | --- |
 | 8GB + big RAM | Unsloth Desktop | 4-bit + expert cache | 95 | 128GB RAM | [Unsloth](https://unsloth.ai/docs/models/qwen4) |
+| RX 7600 8GB + 60GB RAM | llama.cpp HIP | Q4_K_XL + q4_0 KV | 24-31 | all experts on CPU, 64K; prefill 394 | [llamaperf](https://llamaperf.com/report/443fac61-2aa9-4480-8975-6ae88be0daa5) |
+| RTX 4070 12GB (2014 Xeon) | Strata 0.2.26 | ggml-org Q4_K_M | **104** | llama.cpp on the same card: 46.5; 90.9% expert hit | [test](https://wpnews.pro/news/qwen4-on-a-2014-xeon-reaches-104-tokens-per-second-strata-against-llama-cpp) |
 | RTX 5060 Ti 16GB | Basalt | NVFP4 + MTP | 104 chat | 99.5% expert hit rate | [PR #1263](https://github.com/jesdga95/basalt/pull/1263) |
+| RTX 5070 Ti 16GB | Strata fork | UD-IQ3_XXS + MTP | 180.2 median | 128K, 8h33m agent run, 3.87M tokens | [llamaperf](https://llamaperf.com/report/93582c93-a393-4de3-b35c-5099193a74f0) |
 | RTX 5080 16GB | llama.cpp | UD-IQ2_XXS | ~120 | 128K context | [Jfish123](https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF) |
 | RTX 3090 24GB | llama.cpp | UD-IQ4_XS | 109.6 | b12973 baseline, 57K | [repo](https://github.com/UnsignedChad/qwen4-freetoken-mtp) |
 | RTX 3090 24GB | FreeToken | UD-IQ4_XS + Q8_0 MTP | **198.0** | 96/96 greedy parity | [repo](https://github.com/UnsignedChad/qwen4-freetoken-mtp) |
+| RTX 3090 24GB | inference.rs | UD-IQ4_XS | 141 -> MTP2 189 -> DFlash2 **265** | 128K context | [llamaperf](https://llamaperf.com/report/94929935-5e8d-4b59-9d07-98228a99f368) |
+| RTX 3090 24GiB | seppia | UD-IQ4_XS + seal2 + DFlash2 | peak 598.3 | 1M ctx in 22.4 GiB, needle 2/2 | [repo](https://github.com/sfumato-ai/seppia) |
+| RTX 4090D 24GB | Strata 0.2.27 | Balanced + MTP | 132-143, **167.7 sustained** | MTP +27.6-62.3%; 25.45/25.76 GB VRAM | [test](https://mp.weixin.qq.com/s?__biz=MzAxNDMyODIzNA==&mid=2453330553&idx=1&sn=0d2a00ebe72030090615618856dbce3b) |
+| RTX 4090 24GB | llama.cpp b12973 | UD-Q4_K_XL + MTP1 | 149.6 | prefill 5,233 @32K | [llamaperf](https://llamaperf.com/report/5e26a1ef-0321-4e6a-b057-3aef937a5cdf) |
+| RTX 4090 24GiB | seppia | UD-IQ4_XS + seal2 + DFlash2 | peak **854.3** | 1M ctx in 23.0 GiB; HumanEval short-prompt peak | [repo](https://github.com/sfumato-ai/seppia) |
 | **RTX 5090 Laptop 24GB** | **llama.cpp b12973 (author run)** | **UD-IQ4_XS + MTP depth 1** | **84-157 (code 133-157)** | 30K prefill 3,766 tok/s; MTP +22.5% | [own measurements](https://github.com/lifeidle/Qwen4-35B-A3B-5090-Laptop-24GB) |
 | Mac M5 Ultra 96GB | Strata Metal | UD-IQ4_XS | ~150, 147-230 with MTP | 200K passphrase found | [PR comment](https://github.com/Niko1221/Strata/pull/7774#issuecomment-7400735313) |
 | 3× V100 16GB | Strata | UD-Q4_K_M | 104.3 | q4_lite, 1M context | [PR #7774](https://github.com/Niko1221/Strata/pull/7774) |
 | RTX 5090 32GB | llama.cpp | UD-Q4_K_XL + MTP | 224.0 code | depth 2 | [Unsloth](https://unsloth.ai/docs/models/qwen4) |
+| RTX 5090 32GB | Strata 0.2.26 Ultra | `.strata` Ultra | 157/133 @44K/176K | 2.3-2.5× tuned llama.cpp; prefill 1.8× slower | [test](https://www.mykolaaleksandrov.dev/posts/2026/12/strata-vs-llamacpp-qwen4) |
 | RTX 5090 32GB | Basalt | NVFP4 + MTP | **351 chat / 439 structured** | KLD 0.0196-0.0230 | [PR #1263](https://github.com/jesdga95/basalt/pull/1263) |
+| 2× RTX 3090 48GB | vLLM FP8 TP2 | FP8 + FP8 KV + MTP3 | **202.8** | prefill 6,903 @262K; DFlash2 code 329.4 | [llamaperf](https://llamaperf.com/report/ff85ada4-b70f-41a4-8570-09ee351b8923) |
 | B200 | llama.cpp | UD-IQ4_XS | 172.3 | 95.2% accuracy | [Unsloth](https://unsloth.ai/docs/models/qwen4) |
 | MI355X | TokenSpeed | MXFP4 | **673 / user** | GSM8K 94.5% | [PR #4173](https://github.com/lightseekorg/tokenspeed/pull/4173) |
 | MI355X | SGLang | BF16 + EAGLE | 494.3 (c1) | ISL 8192 / OSL 1024 | [PR #254](https://github.com/sgl-project/sgl-amd-mono/pull/254) |
@@ -38,6 +48,9 @@ English · [简体中文](README.md)
 
 - **On 24GB, pick `UD-IQ4_XS`**: 20.5 GB resident, 95.2% accuracy (BF16 95.3%), 131-138 tok/s with expert cache.
 - **Engine choice can double speed**: same RTX 3090, llama.cpp 109.6 -> FreeToken fused 198.0 tok/s; author's RTX 5090 Laptop 24GB run peaks at **157.3 tok/s** with +22.5% from MTP.
+- **Switching engines on the same box helps more**: Strata 0.2.26 hits 167.7 tok/s on a 4090D where llama.cpp makes 53-63; on a 2014 Xeon + RTX 4070 it is 104 vs 46.5. **Use llama.cpp for prefill-bound work (RAG / long documents)** - crossover is around 50K tokens.
+- **Strata officially supports Qwen4 since 0.2.26** (no longer a PR): Compact 11.49GB / Balanced 22.64GB / Ultra 28.08GB packs, with the PLE table kept in RAM.
+- **1M context now runs on a single 24GB card**: [seppia](https://github.com/sfumato-ai/seppia) with UD-IQ4_XS + seal2 KV uses 23.0 GiB on a 4090 / 22.4 GiB on a 3090, needle 2/2. ⚠️ Its 854/598 tok/s figures are HumanEval short-prompt peaks with DFlash2 block diffusion, not conversational speed.
 
 **Aliases** (for search):
 
@@ -194,6 +207,28 @@ Also from the [official Unsloth guide](https://unsloth.ai/docs/models/qwen4); co
 
 Acceptance rate: about 0.89 at depth 1, 0.68 at depth 2, 0.48–0.51 at depth 3. **Depth 2 is the recommended default** (`--spec-draft-n-max 2`); depth 3 and 4 are slower. Every GGUF includes the MTP head, so there is no separate MTP file; the head is Q4_K / Q5_K / Q6_K / Q8_0 / BF16 (0.49–1.72 GB) depending on the quant.
 
+### Find a recipe for your hardware (community measurements, 2026-12-06)
+
+> Each row is one **same-box, same-config** measured recipe: hardware -> engine -> quant/precision -> key flags -> result. Do not compare numbers across rows; match your hardware, then reproduce the settings. Full conditions are in [BENCHMARKS section 1](BENCHMARKS.en.md#1-matrix-overview).
+
+| Your hardware | Engine | Quant / precision | Key flags & method | Measured result | Best for |
+| --- | --- | --- | --- | --- | --- |
+| 8-12GB + 32-60GB RAM | llama.cpp HIP | Q4_K_XL, q4_0 KV | `--n-cpu-moe 99`, MTP2, micro-batch 2048 | 24-31 tok/s, prefill 394 (RX 7600 8GB) | entry level |
+| 12GB laptop | Strata / llama.cpp | UD-IQ4_XS | Strata expert cache vs llama.cpp `-ncmoe`, 1.9-2.2× | 104 tok/s (4070 12GB, 2014 Xeon) | reviving old cards |
+| 16GB + 32GB RAM | Strata fork | UD-IQ3_XXS, int8 KV | 128K ctx + MTP, suffix drafting | 180.2 tok/s median, 66.5% MTP acceptance | coding agents |
+| 16GB + 64GB RAM | llama.cpp | UD-Q4_K_XL + MTP | 256K ctx, q8 KV; MTP gives nothing at 12GB | 45 tok/s (Cline, no hallucination in repo) | long context |
+| 24GB (3090/4090) | llama.cpp | **UD-IQ4_XS**, Q8 KV | `--moe-cache-mib`, `--load-mode none`, MTP depth 2 | 131-170 tok/s, cache ~2× | daily driver |
+| 24GB (4090D) | **Strata 0.2.27 q4_lite** | Balanced 22.64GB + PLE-Q4 | `--kv int8 --mtp on --context 32k`, ~97% experts resident | 132-143 chat, 167.7 sustained decode | maximum speed |
+| 24GB + big RAM | **seppia** | UD-IQ4_XS + seal2 KV | `--embed-host --quant kv=seal2 --ctx 1048576` + DFlash2 | **1M ctx in 23.0 GiB**, needle 2/2 | very long context |
+| 32GB (5090) | llama.cpp | UD-Q4_K_XL + MTP | depth 2, all experts resident | 224 code tok/s | best quality |
+| 32GB (5090) | Strata 0.2.26 Ultra | `.strata` Ultra + Q8_0 PLE | single `launch` command, int8 KV | 157/133 tok/s; 2.3-2.5× tuned llama.cpp | zero tuning |
+| 32GB (5090) | Basalt | NVFP4 pack + MTP | Blackwell sm_120 only | 351 chat / 439 structured | peak throughput |
+| 2× 3090 48GB | vLLM qwen4 image | W4A16 INT4 + FP8 PLE + DFlash2 | TP2 + NVLink, MTP1 / DFlash2 k=7 | 163.8-329.4 tok/s, 4 streams 499-855 | multi-GPU concurrency |
+| 36-64GB Mac | oMLX v0.8.5 | oQ4e + MTP | SSD n-gram offload, Lightning MTP | 127 @1K, peak 149.5 @16K (M5 Max 36GB) | Mac first choice |
+| 16GB Mac mini M4 | llama.cpp | UD-IQ2_XXS | `-ot per_layer_token_embd=CPU`, 16K ctx | 31 tok/s, prefill 335, 20/20 requests clean | Mac floor |
+
+**Three tuning rules**: (1) keep the 20B Engram/PLE table in RAM or on SSD, never in VRAM; (2) pick KV precision by free VRAM - q4_0 sometimes beats q8_0 because it does not evict experts; (3) start with MTP depth 2, drop to 1 as soon as experts spill to CPU. **Use llama.cpp for prefill-bound work (RAG / document ingestion) and Strata or DFlash2 for decode-bound work (chat / agents).**
+
 ## 4. Swappable Engram tables (mix & match)
 
 The last GGUF shard is the Engram table; the `engram/` folder has the same table at other precisions, and any quant can swap it in:
@@ -210,7 +245,7 @@ Swapping trades accuracy for memory. Recent llama.cpp uses `--ple`; older builds
 ## 5. Other formats
 
 - **MLX 4-bit** (`unsloth/Qwen4-35B-A3B-MLX-4bit`): 34.0 GB, text only, no vision encoder and no MTP. On a MacBook Pro M5 Max (128GB), 512-token prompt: 2,711 tok/s prefill, 75 tok/s decode, 35.0 GB peak; 4,096-token prompt: 3,977 / 69 tok/s, 36.2 GB peak. KLD 0.0432, far better than a standard MLX 4-bit conversion (0.3356).
-- **Basalt / Strata**: neither engine lists Qwen4 on `main` yet; both have support PRs opened on 2026-12-04 that are still unmerged (Strata [#7774](https://github.com/Niko1221/Strata/pull/7774), Basalt [#1263](https://github.com/jesdga95/basalt/pull/1263)). The Basalt PR measured a 16GB RTX 5060 Ti (13.7 GiB on card + 6.0 GiB experts in RAM, ~100–139 tok/s), but Basalt requires Blackwell GPUs; the Strata PR measured 1–3 Tesla V100 16GB. **For 24GB today, GGUF + llama.cpp is still the least painful route.**
+- **Basalt / Strata**: **Strata supports Qwen4 officially since 0.2.26** (the `qwen4-35b-a3b` family, CLI 0.1.74+; see the recipe table above) - no PR needed. Basalt still has only an unmerged PR [#1263](https://github.com/jesdga95/basalt/pull/1263): a 16GB RTX 5060 Ti measured 13.7 GiB on card + 6.0 GiB experts in RAM, ~100-139 tok/s, but Basalt is Blackwell-only (sm_120). **On 24GB, GGUF + llama.cpp is still the least painful route; switch to Strata for decode speed.**
 
 ## 6. Other quant sources that fit 24GB
 
@@ -290,6 +325,7 @@ A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 shoul
 - 2026-12-04: Initial version. Full Unsloth 21-quant table, 24GB recommendations, MTP / Engram notes, other 24GB quant sources, 8 official Unsloth charts; repo renamed and given bilingual READMEs, SEO description / topics / aliases / FAQ, benchmark template and one-command scripts.
 - 2026-12-04: Rebuilt as a quantization × hardware × engine benchmark library. Added [BENCHMARKS.md](BENCHMARKS.md) / [BENCHMARKS.en.md](BENCHMARKS.en.md) with public measurements on RTX 3090 / 5090 / 5060 Ti, V100, Mac M5, MI355X and B200 across llama.cpp / Basalt / Strata / FreeToken / TokenSpeed / SGLang / vLLM; repo renamed to `Qwen4-35B-A3B-Benchmarks`.
 - 2026-12-04: Added author's own RTX 5090 Laptop 24GB run (llama.cpp b12973 + UD-IQ4_XS + MTP depth 1): 3,391-4,033 tok/s prefill, up to 157.3 tok/s decode, +22.5% from MTP, 20,960/24,463 MiB VRAM; 8 theme-aware charts and raw data link.
+- 2026-12-06: Added 13 measurements from a cross-source sweep (matrix 18 -> 31 rows): official Strata support (0.2.26+), seppia 1M context on one card, three-engine comparison on 2×3090, a 2014 Xeon old-card test, plus oMLX / LM Studio / RX 7600 personal reports. Added the "Find a recipe for your hardware" table and corrected the stale claim that Strata support was still a PR.
 
 ## 10. Sources
 
@@ -299,6 +335,8 @@ A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 shoul
 - [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)
 - [ggml-org/Qwen4-35B-A3B-GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF) (official Q4_K_M / Q6_K / Q8_0 and KLD numbers)
 - [Jfish123 16GB setup](https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF) / [256K setup](https://huggingface.co/Jfish123/Qwen4-35B-A3B-256K-16GB-GGUF) (measured launch configs)
-- Engine status: the Strata / Basalt PR links above
+- [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia) (bare-metal C++, 1M context on one 24GiB card) · [tonyd2wild](https://github.com/tonyd2wild/Qwen4-35B-A3B-RTX3090) (W4A16 + DFlash2)
+- [llamaperf Qwen4 model page](https://llamaperf.com/model/qwen4) · [Mykola Aleksandrov 5090 engine comparison](https://www.mykolaaleksandrov.dev/posts/2026/12/strata-vs-llamacpp-qwen4) · [2014 Xeon Strata vs llama.cpp](https://wpnews.pro/news/qwen4-on-a-2014-xeon-reaches-104-tokens-per-second-strata-against-llama-cpp)
+- Engine status: Strata officially supported since 0.2.26; Basalt is still [PR #1263](https://github.com/jesdga95/basalt/pull/1263)
 
-> Checked 2026-12-04, the day after release. Engines and quants move fast; refer to the linked sources for the latest numbers.
+> Checked 2026-12-04, extended 2026-12-06. Engines and quants move fast; refer to the linked sources. ⚠️ Short-prompt peaks with block-diffusion drafting are not the same as sustained decode.
