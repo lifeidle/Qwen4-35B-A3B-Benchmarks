@@ -90,3 +90,12 @@ For the next AI taking over: goals, current state, writing rules, technical work
 - When the author's repo produces more 24GB results (MTP depth 2/3, vision, 64K+), append them to BENCHMARKS section 0.
 - Add formal quality baselines (PPL / GSM8K / BFCL); current quality data mostly comes from Unsloth's 21-tier evaluation.
 - If local benchmarking is needed, finish the CUDA build at `D:\llama.cpp-master` and use `run-24gb.ps1` as the launch-parameter baseline.
+- Track Strata 0.2.27+, seppia and oMLX releases; all three are moving fast and their numbers go stale quickly.
+- The candidate list `NEW_BENCHMARKS_2026-12-06.md` still has unimported data points (remaining llamaperf reports, DGX Spark, H100/B300); filter by "original source link + complete conditions" before adding.
+
+## 11. Update log 2026-12-06
+
+- Cross-source sweep added 13 measurements, matrix 18 -> 31 rows; README gained a "find a recipe for your hardware" table so readers can match hardware x engine x quant x flags.
+- **Strata officially supports Qwen4 since 0.2.26**; all stale "unmerged PR" claims were corrected. Basalt is still a PR.
+- New personal-repo measurements: `sfumato-ai/seppia` (1M context on one 24GiB card), `tonyd2wild` (2×3090 W4A16 + DFlash2), Mykola Aleksandrov (5090 engine comparison), Gian Luca Bailo (2014 Xeon old card).
+- Metric red line: seppia's 854/598 tok/s and Tech2wild's 329 tok/s are short-prompt peaks with block-diffusion drafting; **never** mix them with llama.cpp long-context decode. llamaperf's 5090 512.9 t/s leaderboard value is a single outlier, not a baseline.
