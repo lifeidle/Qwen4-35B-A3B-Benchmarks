@@ -1,0 +1,253 @@
+{
+  "meta": {
+    "collected": "2026-12-06",
+    "title": "量化模型同测试绝对分数矩阵",
+    "principle": "每个面板 = 一个发布方的同一测试协议；面板内绝对分数可直接横比，面板间不可比。连线图的纵轴为「相对基线 %」：100 = 追平原模型/参考，>100 = 反超。",
+    "normalization": "better=high: score/base*100; better=low: base/score*100",
+    "caveats": [
+      "Qwen4-35B-A3B 官方只发布 4 项汇总准确率（GSM8K/MATH-500/CRUXEval-O/MMLU-Pro, 300题×4采样），没有分项，因此不能与 AIME25/GPQA-D 等单项测试拼在同一行。",
+      "ISTA 面板中的 UD 行是 ISTA 在自家协议下复测的 Unsloth 文件，不是 Unsloth 原始数字；Unsloth 公开反驳：AIME25 单次 100% 在其 14 次重复中只有 93–96%，LCB 用 96K 上下文预算（UD 用 128K）。",
+      "Inkling QUASAR 面板的参考是 Q8_0 而非 BF16；LookAtMyQuant 面板 reasoning off、贪心、GSM8K 仅 200 题，噪声大。",
+      "KLX 面板测试是 AIME 2025+2026 合并集与 MATH-500，与 ISTA 的 AIME25 不是同一子集，不可跨面板比。",
+      "Qwen4 官方四模型表是 BF16 原权重（非量化），作为「原模型参照」列，用于回答「哪个模型在哪个测试上有优势」。"
+    ]
+  },
+  "panels": [
+    {
+      "id": "q27-gsq",
+      "name": "Qwen3.8-27B · ISTA GSQ-RCO",
+      "nameEn": "Qwen3.8-27B · ISTA GSQ-RCO",
+      "group": "Qwen3.8-27B",
+      "color": "#1c7ed6",
+      "provider": "ISTA-DASLab",
+      "protocol": "发布方自评：3 项推理基准 AIME25 / GPQA-Diamond / LiveCodeBench v6，加 Wikitext2/C4/FineWeb-Edu PPL 与 5 项 zero-shot 均分。基线为同卡 BF16（53.8GB）。UD 三档为 ISTA 同协议复测对照。",
+      "source": "https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
+      "source2": "https://unsloth.ai/docs/models/qwen3.8.md",
+      "caveat": "UD 行数字来自 ISTA 协议，Unsloth 对 AIME25/LCB 结论有异议（见 caveats）。",
+      "baselineLabel": "BF16",
+      "tests": [
+        {"key": "aime25", "name": "AIME25", "unit": "分", "better": "high", "base": 100.0},
+        {"key": "gpqa", "name": "GPQA-Diamond", "unit": "分", "better": "high", "base": 89.90},
+        {"key": "lcb", "name": "LiveCodeBench v6", "unit": "分", "better": "high", "base": 85.71},
+        {"key": "zs", "name": "Zero-shot 5项均分", "unit": "分", "better": "high", "base": 74.34},
+        {"key": "wiki2", "name": "WikiText-2 PPL", "unit": "PPL↓", "better": "low", "base": 7.05},
+        {"key": "c4", "name": "C4 PPL", "unit": "PPL↓", "better": "low", "base": 11.45},
+        {"key": "fwe", "name": "FineWeb-Edu PPL", "unit": "PPL↓", "better": "low", "base": 8.14}
+      ],
+      "rows": [
+        {"name": "BF16 原模型", "tag": "基线", "size": 53.8, "bpw": 16.0, "scores": {"aime25": 100.0, "gpqa": 89.90, "lcb": 85.71, "zs": 74.34, "wiki2": 7.05, "c4": 11.45, "fwe": 8.14}},
+        {"name": "GSQ IQ2_XS", "tag": "ISTA", "size": 8.4, "bpw": 2.50, "scores": {"aime25": 96.67, "gpqa": 84.85, "lcb": 76.57, "zs": 74.54, "wiki2": 7.69, "c4": 12.98, "fwe": 9.19}},
+        {"name": "GSQ IQ2_S", "tag": "ISTA", "size": 9.3, "bpw": 2.75, "scores": {"aime25": 100.0, "gpqa": 86.36, "lcb": 82.29, "zs": 75.70, "wiki2": 7.39, "c4": 12.40, "fwe": 8.80}},
+        {"name": "GSQ IQ3_XXS", "tag": "ISTA", "size": 10.1, "bpw": 3.00, "scores": {"aime25": 100.0, "gpqa": 88.89, "lcb": 84.57, "zs": 74.81, "wiki2": 7.20, "c4": 12.13, "fwe": 8.59}},
+        {"name": "GSQ IQ3_S", "tag": "ISTA 推荐", "size": 11.8, "bpw": 3.50, "scores": {"aime25": 100.0, "gpqa": 89.39, "lcb": 85.71, "zs": 74.47, "wiki2": 7.07, "c4": 11.76, "fwe": 8.34}},
+        {"name": "UD-IQ2_S", "tag": "Unsloth@ISTA", "size": 8.4, "bpw": 2.49, "scores": {"aime25": 86.67, "gpqa": 76.26, "lcb": 72.00, "zs": 73.80, "wiki2": 8.02, "c4": 12.78, "fwe": 9.08}},
+        {"name": "UD-Q2_K_XL", "tag": "Unsloth@ISTA", "size": 9.8, "bpw": 2.88, "scores": {"aime25": 100.0, "gpqa": 86.87, "lcb": 82.28, "zs": 74.37, "wiki2": 7.54, "c4": 12.25, "fwe": 8.69}},
+        {"name": "UD-IQ3_S", "tag": "Unsloth@ISTA", "size": 12.0, "bpw": 3.52, "scores": {"aime25": 96.67, "gpqa": 89.90, "lcb": 84.00, "zs": 75.49, "wiki2": 7.16, "c4": 11.75, "fwe": 8.34}}
+      ]
+    },
+    {
+      "id": "flash-gsq",
+      "name": "Qwen3.8-Flash-Next · ISTA GSQ-RCO",
+      "nameEn": "Qwen3.8-Flash-Next · ISTA GSQ-RCO",
+      "group": "Qwen3.8-Flash-Next",
+      "color": "#7048e8",
+      "provider": "ISTA-DASLab",
+      "protocol": "同 27B 面板：AIME25 / GPQA-Diamond / LiveCodeBench v6 + 三项任务均值 + 5 项 zero-shot 均分。基线 BF16（354GB，含 n-gram 分片）。xhigh 推理强度。",
+      "source": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "caveat": "IQ3_S 的 zero-shot 未评测；ZS/任务均值略超 100% 属一个标准误内方差，应读作追平。",
+      "baselineLabel": "BF16",
+      "tests": [
+        {"key": "aime25", "name": "AIME25", "unit": "分", "better": "high", "base": 100.0},
+        {"key": "gpqa", "name": "GPQA-Diamond", "unit": "分", "better": "high", "base": 91.92},
+        {"key": "lcb", "name": "LiveCodeBench v6", "unit": "分", "better": "high", "base": 87.43},
+        {"key": "taskavg", "name": "三项任务均值", "unit": "分", "better": "high", "base": 93.12},
+        {"key": "zs", "name": "Zero-shot 5项均分", "unit": "分", "better": "high", "base": 76.94}
+      ],
+      "rows": [
+        {"name": "BF16 原模型", "tag": "基线", "size": 354.0, "bpw": 16.0, "scores": {"aime25": 100.0, "gpqa": 91.92, "lcb": 87.43, "taskavg": 93.12, "zs": 76.94}},
+        {"name": "GSQ Q2_0", "tag": "吞吐优先", "size": 66.4, "bpw": 2.40, "scores": {"aime25": 96.67, "gpqa": 89.39, "lcb": 81.14, "taskavg": 89.07, "zs": 78.00}},
+        {"name": "GSQ IQ2_XS", "tag": "ISTA", "size": 68.0, "bpw": 2.50, "scores": {"aime25": 96.67, "gpqa": 87.37, "lcb": 83.43, "taskavg": 89.16, "zs": 77.16}},
+        {"name": "GSQ IQ3_XXS", "tag": "ISTA", "size": 75.8, "bpw": 3.00, "scores": {"aime25": 100.0, "gpqa": 91.41, "lcb": 86.29, "taskavg": 92.57, "zs": 77.23}},
+        {"name": "GSQ IQ3_S", "tag": "ISTA 推荐", "size": 83.6, "bpw": 3.50, "scores": {"aime25": 100.0, "gpqa": 92.93, "lcb": 86.86, "taskavg": 93.26, "zs": null}}
+      ]
+    },
+    {
+      "id": "qwen4-ud",
+      "name": "Qwen4-35B-A3B · Unsloth UD v3.1",
+      "nameEn": "Qwen4-35B-A3B · Unsloth UD v3.1",
+      "group": "Qwen4-35B-A3B",
+      "color": "#e8590c",
+      "provider": "Unsloth",
+      "protocol": "三类测试同协议（A100/B200, thinking on）：① 4-Bench 准确率 = GSM8K+MATH-500+CRUXEval-O+MMLU-Pro 汇总 300题×4采样，BF16=95.3；② BFCL v3 AST 工具调用 200题×2；③ 视觉 ChartQA/DocVQA/TextVQA 各100题。后两项参考为 UD-Q8_K_XL。",
+      "source": "https://unsloth.ai/docs/models/qwen4",
+      "caveat": "Qwen4 官方未发布 AIME25/GPQA 等分项量化分，只有 4 项汇总；故不能与 ISTA 单项面板拼接。BFCL/视觉基线为 UD-Q8_K_XL 非 BF16。",
+      "baselineLabel": "BF16 / UD-Q8_K_XL",
+      "tests": [
+        {"key": "acc", "name": "4-Bench 准确率", "unit": "%", "better": "high", "base": 95.3},
+        {"key": "bfcl", "name": "BFCL v3 工具调用", "unit": "分", "better": "high", "base": 0.870},
+        {"key": "vis", "name": "视觉3项总分", "unit": "分", "better": "high", "base": 0.873},
+        {"key": "top1", "name": "Top-1 一致率", "unit": "%", "better": "high", "base": 100.0}
+      ],
+      "rows": [
+        {"name": "BF16 原模型", "tag": "acc 基线", "size": 70.1, "bpw": 16.0, "scores": {"acc": 95.3, "bfcl": null, "vis": null, "top1": 100.0}},
+        {"name": "UD-IQ1_S", "tag": "", "size": 9.8, "bpw": 2.0, "scores": {"acc": 89.6, "bfcl": 0.818, "vis": null, "top1": 80.10}},
+        {"name": "UD-IQ1_M", "tag": "", "size": 10.8, "bpw": 2.0, "scores": {"acc": 93.4, "bfcl": 0.840, "vis": null, "top1": 81.99}},
+        {"name": "UD-IQ2_XXS", "tag": "", "size": 11.9, "bpw": 2.0, "scores": {"acc": 93.6, "bfcl": 0.860, "vis": null, "top1": 84.00}},
+        {"name": "UD-IQ2_XS", "tag": "", "size": 13.0, "bpw": 2.0, "scores": {"acc": 93.8, "bfcl": 0.875, "vis": null, "top1": 85.42}},
+        {"name": "UD-IQ2_S", "tag": "", "size": 14.0, "bpw": 2.0, "scores": {"acc": 94.7, "bfcl": 0.873, "vis": null, "top1": 86.80}},
+        {"name": "UD-IQ2_M", "tag": "", "size": 15.1, "bpw": 2.0, "scores": {"acc": 94.3, "bfcl": 0.868, "vis": null, "top1": 88.00}},
+        {"name": "UD-Q2_K_XL", "tag": "", "size": 16.2, "bpw": 2.0, "scores": {"acc": 94.8, "bfcl": 0.873, "vis": null, "top1": 88.98}},
+        {"name": "UD-IQ3_XXS", "tag": "", "size": 17.2, "bpw": 3.0, "scores": {"acc": 94.8, "bfcl": 0.868, "vis": null, "top1": 89.96}},
+        {"name": "UD-IQ3_S", "tag": "", "size": 18.3, "bpw": 3.0, "scores": {"acc": 94.7, "bfcl": 0.863, "vis": null, "top1": 90.66}},
+        {"name": "UD-Q3_K_XL", "tag": "", "size": 19.4, "bpw": 3.0, "scores": {"acc": 94.0, "bfcl": 0.868, "vis": null, "top1": 91.39}},
+        {"name": "UD-IQ4_XS", "tag": "24GB 首选", "size": 20.5, "bpw": 4.0, "scores": {"acc": 95.2, "bfcl": 0.868, "vis": null, "top1": 91.83}},
+        {"name": "UD-IQ4_NL", "tag": "", "size": 21.6, "bpw": 4.0, "scores": {"acc": 95.0, "bfcl": 0.885, "vis": null, "top1": 92.34}},
+        {"name": "UD-Q4_K_S", "tag": "", "size": 22.7, "bpw": 4.0, "scores": {"acc": 94.5, "bfcl": null, "vis": null, "top1": 92.72}},
+        {"name": "UD-Q4_K_M", "tag": "", "size": 23.7, "bpw": 4.0, "scores": {"acc": 94.4, "bfcl": null, "vis": 0.880, "top1": 93.20}},
+        {"name": "UD-Q4_K_XL", "tag": "", "size": 24.7, "bpw": 4.0, "scores": {"acc": 95.0, "bfcl": 0.863, "vis": 0.880, "top1": 93.20}},
+        {"name": "UD-Q5_K_S", "tag": "", "size": 25.9, "bpw": 5.0, "scores": {"acc": 95.3, "bfcl": null, "vis": 0.877, "top1": 93.78}},
+        {"name": "UD-Q5_K_M", "tag": "视觉最高", "size": 27.0, "bpw": 5.0, "scores": {"acc": 95.2, "bfcl": null, "vis": 0.888, "top1": 94.00}},
+        {"name": "UD-Q5_K_XL", "tag": "", "size": 27.8, "bpw": 5.0, "scores": {"acc": 95.0, "bfcl": null, "vis": 0.868, "top1": 94.20}},
+        {"name": "UD-Q6_K", "tag": "", "size": 29.2, "bpw": 6.0, "scores": {"acc": 95.3, "bfcl": null, "vis": 0.883, "top1": 94.35}},
+        {"name": "UD-Q6_K_XL", "tag": "", "size": 30.5, "bpw": 6.0, "scores": {"acc": 94.9, "bfcl": null, "vis": 0.874, "top1": 94.52}},
+        {"name": "UD-Q8_K_XL", "tag": "参考", "size": 40.5, "bpw": 8.0, "scores": {"acc": 94.8, "bfcl": 0.870, "vis": 0.873, "top1": 95.49}}
+      ]
+    },
+    {
+      "id": "qwen4-official",
+      "name": "四大模型原权重 · Qwen 官方基准",
+      "nameEn": "Four models, original weights · Qwen official benchmarks",
+      "group": "原模型参照",
+      "color": "#0ca678",
+      "provider": "Qwen 官方",
+      "protocol": "四个模型的 BF16 原权重，同一套 agentic / 通用基准（Qwen 官方发布，Unsloth 整理）。这是「原模型参照」面板，回答「哪个模型在哪个测试上有优势」。",
+      "source": "https://unsloth.ai/docs/models/qwen4",
+      "caveat": "这些是 BF16 原模型分数，不是量化版；AA-Briefcase 是 Elo 分（量纲不同，连线图中单独归一化）。",
+      "baselineLabel": "Qwen4-35B-A3B",
+      "tests": [
+        {"key": "tb", "name": "Terminal Bench 4.1", "unit": "分", "better": "high", "base": 21.2},
+        {"key": "ds", "name": "DeepSWE v1.1", "unit": "分", "better": "high", "base": 61.8},
+        {"key": "fc", "name": "FrontierCode 2.0", "unit": "分", "better": "high", "base": 16.1},
+        {"key": "nl", "name": "NL2Repo", "unit": "分", "better": "high", "base": 51.7},
+        {"key": "apex", "name": "APEX Agents 1.1", "unit": "分", "better": "high", "base": 59.0},
+        {"key": "work", "name": "Work360", "unit": "分", "better": "high", "base": 42.9},
+        {"key": "brief", "name": "AA-Briefcase (Elo)", "unit": "Elo", "better": "high", "base": 1486},
+        {"key": "auto", "name": "AutomationBench-AA", "unit": "分", "better": "high", "base": 57.9},
+        {"key": "health", "name": "HealthBench Pro", "unit": "分", "better": "high", "base": 47.4},
+        {"key": "gpqa", "name": "GPQA", "unit": "分", "better": "high", "base": 86.9},
+        {"key": "chart", "name": "Chartography", "unit": "分", "better": "high", "base": 27.8},
+        {"key": "video", "name": "VideoIndex", "unit": "分", "better": "high", "base": 52.9}
+      ],
+      "rows": [
+        {"name": "Qwen4-35B-A3B", "tag": "基线", "size": null, "bpw": 16.0, "scores": {"tb": 21.2, "ds": 61.8, "fc": 16.1, "nl": 51.7, "apex": 59.0, "work": 42.9, "brief": 1486, "auto": 57.9, "health": 47.4, "gpqa": 86.9, "chart": 27.8, "video": 52.9}},
+        {"name": "Qwen3.8-Flash-Next", "tag": "", "size": null, "bpw": 16.0, "scores": {"tb": 24.2, "ds": 58.7, "fc": 27.1, "nl": 48.1, "apex": 61.0, "work": 43.7, "brief": 1567, "auto": 55.9, "health": 34.8, "gpqa": 91.7, "chart": 24.6, "video": 51.4}},
+        {"name": "Qwen3.8-27B", "tag": "", "size": null, "bpw": 16.0, "scores": {"tb": 5.6, "ds": 42.2, "fc": 14.9, "nl": 42.3, "apex": 47.5, "work": 37.1, "brief": 1391, "auto": 48.2, "health": 29.8, "gpqa": 89.2, "chart": 27.8, "video": 51.9}},
+        {"name": "Inkling2 Mini", "tag": "", "size": null, "bpw": 16.0, "scores": {"tb": 5.6, "ds": 48.2, "fc": 15.1, "nl": 41.8, "apex": 50.9, "work": 30.4, "brief": 1263, "auto": 41.8, "health": 45.7, "gpqa": 86.9, "chart": 22.1, "video": 44.0}}
+      ]
+    },
+    {
+      "id": "ink-quasar",
+      "name": "Inkling-2-Mini · QUASAR-QAT",
+      "nameEn": "Inkling-2-Mini · QUASAR-QAT",
+      "group": "Inkling-2-Mini",
+      "color": "#2f9e44",
+      "provider": "QUASAR-QAT",
+      "protocol": "6 项通用基准：GSM8K / MMLU-Pro / IFEval / HumanEval+ / MBPP+ / GPQA-Diamond。参考为 Q8_0（27.82GB），非 BF16。",
+      "source": "https://huggingface.co/QUASAR-QAT/Inkling-2-Mini-GGUF",
+      "caveat": "参考是 Q8_0；IQ4_XS 在 6 项上与 Q8_0 差异在误差范围内，但 IFEval 略低（91.7 vs 93.5）。",
+      "baselineLabel": "Q8_0",
+      "tests": [
+        {"key": "gsm", "name": "GSM8K", "unit": "分", "better": "high", "base": 96.9},
+        {"key": "mmlu", "name": "MMLU-Pro", "unit": "分", "better": "high", "base": 82.4},
+        {"key": "ifeval", "name": "IFEval", "unit": "分", "better": "high", "base": 93.5},
+        {"key": "he", "name": "HumanEval+", "unit": "分", "better": "high", "base": 94.5},
+        {"key": "mbpp", "name": "MBPP+", "unit": "分", "better": "high", "base": 81.7},
+        {"key": "gpqa", "name": "GPQA-Diamond", "unit": "分", "better": "high", "base": 80.3}
+      ],
+      "rows": [
+        {"name": "IQ3_XXS", "tag": "", "size": 11.66, "bpw": 3.0, "scores": {"gsm": 96.8, "mmlu": 81.5, "ifeval": 93.0, "he": 91.5, "mbpp": 82.5, "gpqa": 79.3}},
+        {"name": "Q3_K_M", "tag": "", "size": 13.63, "bpw": 3.0, "scores": {"gsm": 97.0, "mmlu": 81.8, "ifeval": 93.2, "he": 93.3, "mbpp": 81.7, "gpqa": 79.7}},
+        {"name": "IQ4_XS", "tag": "甜点", "size": 15.68, "bpw": 4.0, "scores": {"gsm": 97.3, "mmlu": 82.8, "ifeval": 91.7, "he": 93.3, "mbpp": 81.2, "gpqa": 80.5}},
+        {"name": "Q8_0", "tag": "参考", "size": 27.82, "bpw": 8.0, "scores": {"gsm": 96.9, "mmlu": 82.4, "ifeval": 93.5, "he": 94.5, "mbpp": 81.7, "gpqa": 80.3}}
+      ]
+    },
+    {
+      "id": "ink-lamq",
+      "name": "Inkling-2-Mini · LookAtMyQuant（个人仓库）",
+      "nameEn": "Inkling-2-Mini · LookAtMyQuant (personal repo)",
+      "group": "Inkling-2-Mini",
+      "color": "#2f9e44",
+      "provider": "ShinMegamiBoson",
+      "protocol": "同一 harness：GSM8K test[:200] 与 HumanEval 164 题，贪心，reasoning off。对比 LAMQ 自研 5.4/8.9GB 与 Unsloth UD 三档，基线为 BF16 教师 18.89GB。",
+      "source": "https://huggingface.co/shinmegamiboson/Inkling-2-Mini-LookAtMyQuant-5.4GB",
+      "caveat": "作者单人自测，样本仅 200/164 题，噪声大；HF 模型卡另称 92.5% GSM8K 是不同 thinking token 上限口径，不可混用。",
+      "baselineLabel": "BF16 教师",
+      "tests": [
+        {"key": "gsm", "name": "GSM8K (200)", "unit": "%", "better": "high", "base": 73.5},
+        {"key": "he", "name": "HumanEval (164)", "unit": "%", "better": "high", "base": 40.2}
+      ],
+      "rows": [
+        {"name": "BF16 教师", "tag": "基线", "size": 18.89, "bpw": 16.0, "scores": {"gsm": 73.5, "he": 40.2}},
+        {"name": "LAMQ 5.4GB", "tag": "SQYFR", "size": 5.38, "bpw": 1.63, "scores": {"gsm": 67.0, "he": 36.6}},
+        {"name": "UD-IQ1_S", "tag": "Unsloth", "size": 7.76, "bpw": 2.0, "scores": {"gsm": 63.5, "he": 28.0}},
+        {"name": "LAMQ 8.9GB", "tag": "SQYFR", "size": 8.87, "bpw": 2.69, "scores": {"gsm": 74.0, "he": 35.4}},
+        {"name": "UD-Q2_K_XL", "tag": "Unsloth", "size": 9.14, "bpw": 2.0, "scores": {"gsm": 66.0, "he": 29.9}},
+        {"name": "UD-IQ3_XXS", "tag": "Unsloth", "size": 11.66, "bpw": 3.0, "scores": {"gsm": 74.0, "he": 41.5}}
+      ]
+    },
+    {
+      "id": "q27-klx",
+      "name": "Qwen3.8-27B · KLX GGUF（个人仓库）",
+      "nameEn": "Qwen3.8-27B · KLX GGUF (personal repo)",
+      "group": "Qwen3.8-27B",
+      "color": "#1c7ed6",
+      "provider": "KarLexAI",
+      "protocol": "同一 harness：AIME 2025+2026 合并集 / IFEval / MATH-500，thinking on。KLX 五档 + BF16（约54GB）。同表附与 Unsloth/ISTA 同尺寸文件的配对差值（±1 SE）。",
+      "source": "https://huggingface.co/KarLexAI/Qwen3.8-27B-GGUF",
+      "caveat": "AIME 是 2025+2026 合并集，与 ISTA 的 AIME25 不同子集；与 Unsloth 的配对在 10–11 月 UD3.1 更新后，三档旧文件对比尚未重跑。",
+      "baselineLabel": "BF16",
+      "tests": [
+        {"key": "aime", "name": "AIME 25+26", "unit": "分", "better": "high", "base": 96.0},
+        {"key": "ifeval", "name": "IFEval", "unit": "分", "better": "high", "base": 93.4},
+        {"key": "math", "name": "MATH-500", "unit": "分", "better": "high", "base": 99.2}
+      ],
+      "rows": [
+        {"name": "BF16 原模型", "tag": "基线", "size": 54.0, "bpw": 16.0, "scores": {"aime": 96.0, "ifeval": 93.4, "math": 99.2}},
+        {"name": "KLX IQ1_S", "tag": "", "size": 6.19, "bpw": 1.0, "scores": {"aime": 53.8, "ifeval": 50.5, "math": 87.8}},
+        {"name": "KLX IQ2_XXS", "tag": "", "size": 7.21, "bpw": 2.0, "scores": {"aime": 82.7, "ifeval": 88.5, "math": 98.4}},
+        {"name": "KLX IQ2_XS", "tag": "", "size": 8.00, "bpw": 2.0, "scores": {"aime": 89.4, "ifeval": 93.5, "math": 97.8}},
+        {"name": "KLX IQ3_XXS", "tag": "近满血", "size": 10.93, "bpw": 3.0, "scores": {"aime": 94.2, "ifeval": 94.3, "math": 99.0}},
+        {"name": "KLX IQ4_XS", "tag": "最接近", "size": 14.25, "bpw": 4.0, "scores": {"aime": 95.2, "ifeval": 94.3, "math": 98.8}}
+      ]
+    },
+    {
+      "id": "q27-superalesha",
+      "name": "Qwen3.8-27B · 300任务 + Agentic 阶梯（个人评测）",
+      "nameEn": "Qwen3.8-27B · 300-task + Agentic ladder (community)",
+      "group": "Qwen3.8-27B",
+      "color": "#1c7ed6",
+      "provider": "@superalesha",
+      "protocol": "300 冻结任务通过率（maximum thinking, 配对 BF16）+ 独立 240 任务 agentic 阶梯（满分720，噪声底约3分）。",
+      "source": "https://vramcalculator.com/qwen-3-8-27b-quantization",
+      "caveat": "agentic 阶梯 BF16 未跑；通过率中三档空缺（未跑该集合）。p 值显示 4bit 以上与 BF16 差异无统计显著性。",
+      "baselineLabel": "BF16 / 阶梯最高档",
+      "tests": [
+        {"key": "pass", "name": "300任务通过率", "unit": "%", "better": "high", "base": 80.3},
+        {"key": "agent", "name": "Agentic /720", "unit": "分", "better": "high", "base": 660}
+      ],
+      "rows": [
+        {"name": "BF16 原模型", "tag": "基线", "size": 54.7, "bpw": 16.0, "scores": {"pass": 80.3, "agent": null}},
+        {"name": "FP8", "tag": "", "size": 30.9, "bpw": 8.0, "scores": {"pass": 81.3, "agent": 647}},
+        {"name": "UD-Q6_K_M", "tag": "", "size": 23.1, "bpw": 6.0, "scores": {"pass": 80.8, "agent": null}},
+        {"name": "UD-Q4_K_XL", "tag": "阶梯最高", "size": 17.6, "bpw": 4.0, "scores": {"pass": 79.6, "agent": 660}},
+        {"name": "UD-Q4_K_M", "tag": "", "size": 16.5, "bpw": 4.0, "scores": {"pass": null, "agent": 652}},
+        {"name": "UD-IQ4_XS", "tag": "", "size": 14.3, "bpw": 4.0, "scores": {"pass": null, "agent": 650}},
+        {"name": "UD-Q3_K_XL", "tag": "", "size": 13.1, "bpw": 3.0, "scores": {"pass": 79.9, "agent": 643}},
+        {"name": "UD-Q2_K_XL", "tag": "", "size": 9.8, "bpw": 2.0, "scores": {"pass": 79.4, "agent": 629}},
+        {"name": "UD-IQ2_S", "tag": "", "size": 8.4, "bpw": 2.0, "scores": {"pass": null, "agent": null}},
+        {"name": "UD-IQ2_XXS", "tag": "avoid", "size": 7.3, "bpw": 2.0, "scores": {"pass": null, "agent": null}},
+        {"name": "UD-IQ1_M", "tag": "非压缩模型", "size": 6.7, "bpw": 1.0, "scores": {"pass": 43.0, "agent": null}}
+      ]
+    }
+  ]
+}
