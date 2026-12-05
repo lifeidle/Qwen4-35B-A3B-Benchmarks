@@ -188,6 +188,42 @@ Also from the [official Unsloth guide](https://unsloth.ai/docs/models/qwen4); co
 </picture>
 *Qwen's official benchmark comparison: Qwen4-35B-A3B vs Qwen3.8-Flash-Next, Qwen3.8-27B and Inkling2 Mini.*
 
+### Cross-model quantization quality comparison (new)
+
+Beyond Qwen4's own tiers, here four locally-runnable popular models are placed on the same "size × quality" chart, Artificial-Analysis-style. The **caveat first**: each curve comes from a single publisher's single protocol — reference baseline, corpus and context differ — so **compare curve shape and knee position, not absolute height across curves**.
+
+**Interactive explorer** (offline, switch metrics, toggle curves, hover each point): [quality-explorer.html](quality-explorer.html) · [source data data.json](assets/quality/data.json)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/quality/quality-top1-vs-size-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/quality/quality-top1-vs-size.svg">
+  <img src="assets/quality/quality-top1-vs-size.svg" alt="Top-1 agreement vs size across models">
+</picture>
+*Top-1 agreement vs size. Dashed = a second quant recipe for the same model; vertical line = 24GB VRAM ceiling.*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/quality/quality-kld-vs-size-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/quality/quality-kld-vs-size.svg">
+  <img src="assets/quality/quality-kld-vs-size.svg" alt="Mean KLD vs size across models">
+</picture>
+*Mean KL divergence vs size, lower is better. KLD is dominated by rare spike tokens; compare within a curve.*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/quality/quality-qwen4-21tiers-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/quality/quality-qwen4-21tiers.svg">
+  <img src="assets/quality/quality-qwen4-21tiers.svg" alt="All 21 Qwen4 tiers">
+</picture>
+*All 21 Qwen4 tiers: Top-1 and 300-question accuracy on one chart, BF16 = 95.3%. Sweet spot at IQ4_XS (20.5GB / 95.2%).*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/quality/quality-retention-vs-size-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/quality/quality-retention-vs-size.svg">
+  <img src="assets/quality/quality-retention-vs-size.svg" alt="Benchmark retention vs size">
+</picture>
+*Benchmark score retained vs BF16 — the closest view to Artificial Analysis. Few publishers report absolute scores, so points are sparse; the Inkling row uses Q8_0 rather than BF16.*
+
+How to read: ① where the curve flattens = sweet spot; ② only points left of the 24GB line fit fully in VRAM; ③ of a model's solid/dashed lines, the higher one is the better quant recipe; ④ Top-1 ceilings differ per publisher (Flash-Next reaches only 94.1% even at Q8_0 because its n-gram table is fixed at ≥4bit), so don't rank by height. Full data table and caveats: [QUALITY_COMPARISON.md](QUALITY_COMPARISON.en.md).
+
 ## 3. Speed: MTP and 24GB expert cache
 
 **Expert cache on 24GB VRAM** (Unsloth Desktop, `--moe-cache-mib`, 4-bit decode tok/s):
@@ -326,6 +362,7 @@ A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 shoul
 - 2026-12-04: Rebuilt as a quantization × hardware × engine benchmark library. Added [BENCHMARKS.md](BENCHMARKS.md) / [BENCHMARKS.en.md](BENCHMARKS.en.md) with public measurements on RTX 3090 / 5090 / 5060 Ti, V100, Mac M5, MI355X and B200 across llama.cpp / Basalt / Strata / FreeToken / TokenSpeed / SGLang / vLLM; repo renamed to `Qwen4-35B-A3B-Benchmarks`.
 - 2026-12-04: Added author's own RTX 5090 Laptop 24GB run (llama.cpp b12973 + UD-IQ4_XS + MTP depth 1): 3,391-4,033 tok/s prefill, up to 157.3 tok/s decode, +22.5% from MTP, 20,960/24,463 MiB VRAM; 8 theme-aware charts and raw data link.
 - 2026-12-06: Added 13 measurements from a cross-source sweep (matrix 18 -> 31 rows): official Strata support (0.2.26+), seppia 1M context on one card, three-engine comparison on 2×3090, a 2014 Xeon old-card test, plus oMLX / LM Studio / RX 7600 personal reports. Added the "Find a recipe for your hardware" table and corrected the stale claim that Strata support was still a PR.
+- 2026-12-06: Added cross-model quantization quality comparison — Top-1 / KLD / benchmark-retention curves (Artificial Analysis style) for Qwen4-35B-A3B / Qwen3.8-27B / Inkling-2-Mini / Qwen3.8-Flash-Next, with 4 theme-aware SVGs, an offline interactive explorer `quality-explorer.html` and bilingual `QUALITY_COMPARISON.md`; cross-publisher protocols are explicitly marked non-comparable.
 
 ## 10. Sources
 
@@ -337,6 +374,7 @@ A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 shoul
 - [Jfish123 16GB setup](https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF) / [256K setup](https://huggingface.co/Jfish123/Qwen4-35B-A3B-256K-16GB-GGUF) (measured launch configs)
 - [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia) (bare-metal C++, 1M context on one 24GiB card) · [tonyd2wild](https://github.com/tonyd2wild/Qwen4-35B-A3B-RTX3090) (W4A16 + DFlash2)
 - [llamaperf Qwen4 model page](https://llamaperf.com/model/qwen4) · [Mykola Aleksandrov 5090 engine comparison](https://www.mykolaaleksandrov.dev/posts/2026/12/strata-vs-llamacpp-qwen4) · [2014 Xeon Strata vs llama.cpp](https://wpnews.pro/news/qwen4-on-a-2014-xeon-reaches-104-tokens-per-second-strata-against-llama-cpp)
+- Quality comparison sources: [AtomicChat 27B](https://huggingface.co/AtomicChat/Qwen3.8-27B-GGUF) · [Bartowski+SINQ 27B](https://huggingface.co/Anbeeld/Qwen3.8-27B-GGUF-Bartowski-SINQ) · [QUASAR-QAT Inkling-2-Mini](https://huggingface.co/QUASAR-QAT/Inkling-2-Mini-GGUF) · [AtomicChat Inkling-2-Mini](https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF) · [Unsloth Flash-Next D3.1](https://www.unsloth.ai/docs/zh/ji-chu/dynamic-3.0-ggufs) · [ISTA GSQ-RCO](https://huggingface.co/pfeifferj/Qwen3.8-Flash-Next-GSQ-RCO-GGUF)
 - Engine status: Strata officially supported since 0.2.26; Basalt is still [PR #1263](https://github.com/jesdga95/basalt/pull/1263)
 
 > Checked 2026-12-04, extended 2026-12-06. Engines and quants move fast; refer to the linked sources. ⚠️ Short-prompt peaks with block-diffusion drafting are not the same as sustained decode.
