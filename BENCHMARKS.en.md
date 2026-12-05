@@ -107,6 +107,19 @@ Takeaway: on a 24GB laptop 5090 you do **not** need to fit all 30GB into VRAM - 
 | 16 | MI355X (gfx950) | TokenSpeed | AMD Quark MXFP4 + monokernel | 8K/1K | 673 / user (c1), TTFT 0.115 s | - | GSM8K 94.5%, batch16 TPOT 5.0->3.2 ms | server class | [TokenSpeed PR #4173](https://github.com/lightseekorg/tokenspeed/pull/4173) |
 | 17 | MI355X | SGLang | BF16 + EAGLE monokernel | ISL 8192 / OSL 1024 | c1 494.3 (+41.6%), c4 1,007.8 (+11.1%) | - | P90 interactivity +22-28% | server class | [sgl-amd PR #254](https://github.com/sgl-project/sgl-amd-mono/pull/254) |
 | 18 | 2× B200 | vLLM Dynamo | FP8 recipe | 1M | throughput not published | - | text/image/video/tool calls pass | 2×B200 | [Dynamo PR #20058](https://github.com/ai-dynamo/dynamo/pull/20058) |
+| 19 | RTX 4090D 24GB | Strata 0.2.27 q4_lite | Balanced 22.64GB + PLE-Q4 + MTP | 32K / int8 KV | 132-143 chat, **167.7 sustained decode** | 1,572 / 1,581 / 1,490 @512/4K/16K | ~97% experts resident; MTP +27.6-62.3%; 3/3 needle | 25.45 / 25.76 GB | [CN community test](https://mp.weixin.qq.com/s?__biz=MzAxNDMyODIzNA==&mid=2453330553&idx=1&sn=0d2a00ebe72030090615618856dbce3b) |
+| 20 | RTX 5090 32GB | Strata 0.2.26 Ultra vs llama.cpp b12977 | `.strata` Ultra vs UD-Q4_K_XL | 256K | **157/133 (Strata)** vs 62.8/57.7 (llama) | 3,520/3,488 (llama) vs 3,120/1,920 (Strata) | same box/prompts, engine experience; different quant packs | 128 GB RAM | [Mykola Aleksandrov](https://www.mykolaaleksandrov.dev/posts/2026/12/strata-vs-llamacpp-qwen4) |
+| 21 | 2× RTX 3090 48GB | vLLM FP8 TP=2 + MTP3 | FP8 + FP8 KV | 262K | **202.8** @48K, 192.7 @262K | **6,903** @48K, 6,621 @262K | no MTP drops to ~113; 4 slots | 46 GiB VRAM + 42 GiB RAM | [llamaperf](https://llamaperf.com/report/ff85ada4-b70f-41a4-8570-09ee351b8923) |
+| 22 | 2× RTX 3090 48GB | exllamav3/TabbyAPI | EXL3 5.13 bpw | 262K | 150.0 @48K, 138.5 full depth | **7,333 / 6,975** | same-box comparison with row 21 | - | [same](https://llamaperf.com/report/ff85ada4-b70f-41a4-8570-09ee351b8923) |
+| 23 | 2× RTX 3090 48GB | vLLM qwen4 + DFlash2 | Tech2wild W4A16 + FP8 PLE | 262K / 491K | 329.4 code / 152.2 prose | - | NLL 0.979 vs FP8 ref 0.987; top-1 92.7% | 12 GiB/card | [tonyd2wild](https://github.com/tonyd2wild/Qwen4-35B-A3B-RTX3090) |
+| 24 | RTX 3090 24GB | inference.rs | UD-IQ4_XS | 128K | **141** -> MTP2 189 -> DFlash2 **265** | - | KLD 0.0652 (custom R1 recipe 0.0610) | 128 GB DDR4 | [llamaperf](https://llamaperf.com/report/94929935-5e8d-4b59-9d07-98228a99f368) |
+| 25 | RTX 4090 24GB | llama.cpp b12973 | UD-Q4_K_XL + MTP1 | 32K | 149.6 (127.6 without MTP) | 5,233 | agent 12/12; MTP gives nothing on 12GB RTX 5070 | 24 GB + 11.5GB engram in RAM | [llamaperf](https://llamaperf.com/report/5e26a1ef-0321-4e6a-b057-3aef937a5cdf) |
+| 26 | RTX 4090 / 3090 24GiB | seppia v0.5.0 | UD-IQ4_XS + DFlash2 + seal2 KV | 32K / 512K / **1M** | peak **854.3** (4090 HumanEval) / 598.3 (3090); 470.0 live chat | 18,891 @4K (4090 fp8); 12,733 @512K (seal2) | 1M ctx fits in 23.0/22.4 GiB; needle 2/2; 854 is a short-prompt peak, not comparable to long ctx | 23.0 GiB | [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia) |
+| 27 | RTX 4070 12GB / 4070+3060 | Strata 0.2.26 vs llama.cpp b12974 | ggml-org Q4_K_M | 64K / 256K | **104** (Strata single) vs 46.5 (llama); dual 75 vs 21 | 248K prompt: Strata 93 s vs llama 4:49 | 2014 Xeon X99 + 128GB DDR3; Strata 2.9 J/token vs llama 4.5 | 40-52 GB RAM | [Gian Luca Bailo](https://wpnews.pro/news/qwen4-on-a-2014-xeon-reaches-104-tokens-per-second-strata-against-llama-cpp) |
+| 28 | M5 Max 36GB | oMLX v0.8.5 | oQ4e + MTP | 1K / 16K | 127.0 @1K, peak 149.5 @16K | 3,138 @4K | MTP off 64.6; oQ3e 58.5 | 21.9-27.3 GB | [RigBase/oMLX](https://getrigbase.com/builds/omlx-m5-max-32c-36gb-qwen4-35b-a3b-oq4e-mtp) |
+| 29 | 2× RTX 3060 12GB | llama.cpp master | UD-IQ4_XS + q4_0 KV | 8K / 128K | 89.9 / 58.5 | 1,190 | tensor split 85.9; 4/40-layer offload drops 77 -> 12 | 24 GB + 64 GB | [llamaperf](https://llamaperf.com/report/6b8ef608-7fde-4a10-8a79-381994724334) |
+| 30 | RTX 4090 24GB + 32GB RAM | LM Studio | UD-IQ4_XS, q8_0 KV, `--n-cpu-moe 6` | 165,888 | 67-84 (median 76) | - | 252K input (incl. image) TTFT 76.8 s; MTP code 74->93 | 24 GB | [llamaperf](https://llamaperf.com/report/c556d1bd-8f4a-486a-b8d0-8a9dac0b9224) |
+| 31 | RX 7600 8GB + 60GB RAM | llama.cpp HIP | Q4_K_XL, q8_0 KV, `--n-cpu-moe 99` | 64K | 24-31 | 394 (batch 2048) | 16K/33K/61K/130K recall 4/4; TurboQuant KV costs ~20% | 8 GB | [llamaperf](https://llamaperf.com/report/443fac61-2aa9-4480-8975-6ae88be0daa5) |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-rtx3090-freetoken.png">
@@ -136,19 +149,32 @@ BF16 reference accuracy: 95.3%. 4-bit is already inside the 1-point noise band.
 - MTP depth 2 is fastest (`--spec-draft-n-max 2`); depth 3/4 are slower. Drop to 1 when experts spill to CPU RAM.
 - RTX 3090 with UD-IQ4_XS: baseline 109.6 -> native MTP 147.6 -> FreeToken fused 198.0 tok/s.
 - RTX 3090 with UD-Q4_K_XL + `-cmoe` + draft-MTP: 60 tok/s at 35K context (single community report).
+- `--load-mode none` nearly doubles prefill vs default mmap; needs a build after PR #33626 (first build B12969).
+- KV precision is not "higher is better": on a 2080 Ti q4_0 KV gives 72.6 tok/s vs 54.5 for q8_0 (the latter evicts experts from VRAM).
+- 14GB expert cache + no mmap: 3090 at 256K with Q8 KV improves 32.7 -> **109.7 tok/s**; 22.1 GB VRAM / 38 GB RAM / zero swap.
+- On Windows 8-12GB cards, avoid spilling into Shared GPU Memory; leave ~1.5 GB headroom or speed collapses to 7-15 tok/s.
 
 **Basalt**
 - NVFP4 pack: 5090 32GB 351 tok/s chat; 16GB RTX 5060 Ti 104 tok/s, expert hit rate 99.5%.
 - Can run Unsloth GGUFs directly (UD-Q4_K_M), but PR #1258 is unmerged; a missing profile reports misleading VRAM errors, see FAQ.
-- Blackwell only (sm_120).
+- Blackwell only (sm_120); on Windows + CUDA 13.1 use the VS2022 toolchain (VS2026 crashes); defaults eat nearly all 32GB system RAM.
 
-**Strata**
+**Strata (officially released, Qwen4 family built in since 0.2.26; CLI 0.1.74+)**
 - q4_lite geometry + UD-Q4_K_M: 1-3× V100 16GB measured 77.8-104.3 tok/s; Mac Metal UD-IQ4_XS ~150 tok/s, 147-230 with MTP.
-- 1M-context needle correct, 3.09 GiB pinned KV; MTP sidecar not ported yet.
+- 1M-context needle correct, 3.09 GiB pinned KV; MTP ships as a 0.38 GB sidecar.
+- Three packs: `Compact 11.49GB/89.3%`, `Balanced 22.64GB/96.788%`, `Ultra 28.08GB/97.6%` (official next-token agreement, 36 prompts); PLE table is a separate GGUF (Q4 11.52GB / Q8_0 21.76GB).
+- **Engine profile: decode 2.3-2.5× llama.cpp, but long prefill ~1.8× slower**, crossover around 50K tokens; gains come from a VRAM-resident expert cache (95-99%) + streamed 8-bit KV, suffix drafting is only worth 3-6%.
+- Gotchas: Qwen4 family only in 0.2.26+; stale standalone CLI hides the model; `.strata` packs need `strata-q4-lite.exe` while GGUFs use `strata.exe`; 128GB-RAM boxes auto-select Q8_0 PLE (download grows ~40GB -> ~50GB); `drafts_offered` metric is unreliable, check the engine log.
+
+**seppia / tqllm (bare-metal C++)**
+- seppia v0.5.0: UD-IQ4_XS + seal2 KV + DFlash2, 1M context on a single 24GiB card, needle 2/2; on the same 3090 + UD-IQ4_XS, code 598.3 tok/s vs tqllm 278.0 and llama.cpp cold prefill 4,085.
+- 12/16 GiB via per-expert GPU LRU: 16 GiB plain 149 -> DFlash2 470.9; 12 GiB plain 125.3 -> DFlash2 280.9 tok/s, top-1 18/18 identical, KL=0.
+- ⚠️ 854/598 tok/s are HumanEval short-prompt peaks with block-diffusion drafting; do not compare them directly with long-context decode.
 
 **Server engines (not consumer GPUs)**
 - TokenSpeed MI355X MXFP4: 673 tok/s/user, GSM8K 94.5%.
-- SGLang MI355X BF16 EAGLE monokernel: +41.6% throughput at c1, +11.1% at c4.
+- SGLang MI355X BF16 EAGLE monokernel: +41.6% throughput at c1, +11.1% at c4; 5090 NVFP4 official 248.7 tok/s.
+- 2×3090 vLLM FP8: 202.8 tok/s, 6,903 prefill; DFlash2 beats MTP by 76% on code.
 - vLLM Dynamo 2×B200 FP8: functional validation passed, throughput not published.
 
 ## 4. How to contribute a row
@@ -167,7 +193,16 @@ Use the template in [`benchmarks/README.md`](benchmarks/README.md): GPU / VRAM /
 - [Basalt PR #1263](https://github.com/jesdga95/basalt/pull/1263) · [PR #1258](https://github.com/jesdga95/basalt/pull/1258) · [issue #1256](https://github.com/jesdga95/basalt/issues/1256)
 - [UnsignedChad/qwen4-freetoken-mtp](https://github.com/UnsignedChad/qwen4-freetoken-mtp)
 - [Jfish123 16GB](https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF) · [256K](https://huggingface.co/Jfish123/Qwen4-35B-A3B-256K-16GB-GGUF)
-- [llamaperf RTX 3090 report](https://llamaperf.com/report/61a14a43-e42d-4358-9f70-664768f3463a)
+- [llamaperf RTX 3090 report](https://llamaperf.com/report/61a14a43-e42d-4358-9f70-664768f3463a) · [llamaperf Qwen4 model page](https://llamaperf.com/model/qwen4) (110+ community reports)
 - [TokenSpeed PR #4173](https://github.com/lightseekorg/tokenspeed/pull/4173) · [sgl-amd PR #254](https://github.com/sgl-project/sgl-amd-mono/pull/254) · [Dynamo PR #20058](https://github.com/ai-dynamo/dynamo/pull/20058)
 
-> Collected 2026-12-04. Engines and quants change fast; refer to the linked sources for the latest numbers.
+**Added 2026-12-06 (personal repos / community measurements)**
+- [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia) (C++20/CUDA, 1M context on one 24GiB card)
+- [tonyd2wild/Qwen4-35B-A3B-RTX3090](https://github.com/tonyd2wild/Qwen4-35B-A3B-RTX3090) · [Tech2wild W4A16-FP8PLE](https://huggingface.co/Tech2wild/Qwen4-35B-A3B-W4A16-FP8PLE)
+- [Mykola Aleksandrov: 5090 Strata vs llama.cpp](https://www.mykolaaleksandrov.dev/posts/2026/12/strata-vs-llamacpp-qwen4)
+- [Gian Luca Bailo: 2014 Xeon, Strata vs llama.cpp](https://wpnews.pro/news/qwen4-on-a-2014-xeon-reaches-104-tokens-per-second-strata-against-llama-cpp)
+- [Strata on RTX 4090D 24G (CN)](https://mp.weixin.qq.com/s?__biz=MzAxNDMyODIzNA==&mid=2453330553&idx=1&sn=0d2a00ebe72030090615618856dbce3b)
+- [oMLX community M5 Max / M3 Ultra / M4 Pro](https://getrigbase.com/models/qwen4-35b-a3b/) · [QDNA deployment review](https://qdna.fr/en/blog/qwen4-27b-qwen4-max)
+- [AtomicChat Uncensored GGUF quality metrics](https://huggingface.co/datasets/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF-public-metrics) (edited model; KLD not comparable to stock Unsloth quants)
+
+> Collected 2026-12-04, extended 2026-12-06. Engines and quants change fast; refer to the linked sources. ⚠️ Never mix numbers across sources; short-prompt peaks with block-diffusion drafting are not the same metric as long-context decode.
