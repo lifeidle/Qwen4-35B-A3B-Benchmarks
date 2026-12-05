@@ -224,6 +224,23 @@ Beyond Qwen4's own tiers, here four locally-runnable popular models are placed o
 
 How to read: ① where the curve flattens = sweet spot; ② only points left of the 24GB line fit fully in VRAM; ③ of a model's solid/dashed lines, the higher one is the better quant recipe; ④ Top-1 ceilings differ per publisher (Flash-Next reaches only 94.1% even at Q8_0 because its n-gram table is fixed at ≥4bit), so don't rank by height. Full data table and caveats: [QUALITY_COMPARISON.md](QUALITY_COMPARISON.en.md).
 
+### Same-benchmark absolute score matrix (new)
+
+The curves above compare quality by **size**. This switches to a stricter axis: **lock the benchmark set**, put tests on the x-axis and one quant variant per line, and read off who scores higher on which test.
+
+- **Offline interactive explorer**: [`benchmark-matrix.html`](benchmark-matrix.html) — 8 switchable panels, three views (profile chart / absolute scores / relative baseline), toggle lines via legend, hover for raw values.
+- **Bilingual detail**: [`BENCHMARK_MATRIX.en.md`](BENCHMARK_MATRIX.en.md) — two tables per panel (raw + relative %) plus chart and all caveats.
+- **8 same-protocol panels**: 27B/ISTA GSQ-RCO (7 tests × 8 variants), Flash-Next/ISTA (5×5), Qwen4/Unsloth UD v3.1 (4×22 incl. BFCL & vision), four original-weight models (12×4), Inkling/QUASAR (6×4), Inkling/LookAtMyQuant (2×6), 27B/KLX (3×6), 27B/300-task + agentic ladder (2×11) — **66 quant variants** total.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/bench_matrix/bm-q27-gsq-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/bench_matrix/bm-q27-gsq.svg">
+  <img src="assets/bench_matrix/bm-q27-gsq.svg" alt="27B quant variants scored on one test suite">
+</picture>
+*Qwen3.8-27B / ISTA panel: 7 tests under one protocol; GSQ IQ3_S (3.5bpw / 11.8GB) matches BF16 on AIME25 and LCB.*
+
+> **Protocol boundary**: no publisher has tested every model × every quant with one harness. Compare strictly **within** a panel; **across** panels only compare shape, not absolute height. Chart y-axis = relative-to-baseline % (100 = parity), so points / PPL / Elo share one axis. Key dispute: UD rows in the ISTA panel are ISTA's re-measurement — Unsloth publicly contests the single-run AIME25 100% and the 96K LCB context budget.
+
 ## 3. Speed: MTP and 24GB expert cache
 
 **Expert cache on 24GB VRAM** (Unsloth Desktop, `--moe-cache-mib`, 4-bit decode tok/s):
@@ -363,6 +380,7 @@ A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 shoul
 - 2026-12-04: Added author's own RTX 5090 Laptop 24GB run (llama.cpp b12973 + UD-IQ4_XS + MTP depth 1): 3,391-4,033 tok/s prefill, up to 157.3 tok/s decode, +22.5% from MTP, 20,960/24,463 MiB VRAM; 8 theme-aware charts and raw data link.
 - 2026-12-06: Added 13 measurements from a cross-source sweep (matrix 18 -> 31 rows): official Strata support (0.2.26+), seppia 1M context on one card, three-engine comparison on 2×3090, a 2014 Xeon old-card test, plus oMLX / LM Studio / RX 7600 personal reports. Added the "Find a recipe for your hardware" table and corrected the stale claim that Strata support was still a PR.
 - 2026-12-06: Added cross-model quantization quality comparison — Top-1 / KLD / benchmark-retention curves (Artificial Analysis style) for Qwen4-35B-A3B / Qwen3.8-27B / Inkling-2-Mini / Qwen3.8-Flash-Next, with 4 theme-aware SVGs, an offline interactive explorer `quality-explorer.html` and bilingual `QUALITY_COMPARISON.md`; cross-publisher protocols are explicitly marked non-comparable.
+- 2026-12-06: Added the "same-benchmark absolute score matrix" — 8 same-protocol panels / 66 quant variants, tests on the x-axis with one line per variant; includes an offline explorer `benchmark-matrix.html`, bilingual `BENCHMARK_MATRIX.md` and 16 theme-aware SVGs. Sources include ISTA GSQ-RCO's absolute reasoning scores, Qwen4's official four-model table, and KLX / LAMQ personal-repo paired evaluations; every protocol and dispute is annotated.
 
 ## 10. Sources
 
@@ -375,6 +393,7 @@ A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 shoul
 - [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia) (bare-metal C++, 1M context on one 24GiB card) · [tonyd2wild](https://github.com/tonyd2wild/Qwen4-35B-A3B-RTX3090) (W4A16 + DFlash2)
 - [llamaperf Qwen4 model page](https://llamaperf.com/model/qwen4) · [Mykola Aleksandrov 5090 engine comparison](https://www.mykolaaleksandrov.dev/posts/2026/12/strata-vs-llamacpp-qwen4) · [2014 Xeon Strata vs llama.cpp](https://wpnews.pro/news/qwen4-on-a-2014-xeon-reaches-104-tokens-per-second-strata-against-llama-cpp)
 - Quality comparison sources: [AtomicChat 27B](https://huggingface.co/AtomicChat/Qwen3.8-27B-GGUF) · [Bartowski+SINQ 27B](https://huggingface.co/Anbeeld/Qwen3.8-27B-GGUF-Bartowski-SINQ) · [QUASAR-QAT Inkling-2-Mini](https://huggingface.co/QUASAR-QAT/Inkling-2-Mini-GGUF) · [AtomicChat Inkling-2-Mini](https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF) · [Unsloth Flash-Next D3.1](https://www.unsloth.ai/docs/zh/ji-chu/dynamic-3.0-ggufs) · [ISTA GSQ-RCO](https://huggingface.co/pfeifferj/Qwen3.8-Flash-Next-GSQ-RCO-GGUF)
+- Same-benchmark matrix sources: [ISTA 27B GSQ-RCO](https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF) · [ISTA Flash-Next GSQ-RCO](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF) · [Unsloth's rebuttal of ISTA](https://unsloth.ai/docs/models/qwen3.8.md) · [KLX 27B (personal repo)](https://huggingface.co/KarLexAI/Qwen3.8-27B-GGUF) · [LAMQ Inkling 5.4GB (personal repo)](https://huggingface.co/shinmegamiboson/Inkling-2-Mini-LookAtMyQuant-5.4GB) · [27B 300-task + agentic](https://vramcalculator.com/qwen-3-8-27b-quantization) · [GSQ-RCO table mirror](https://eogee.com/article/226)
 - Engine status: Strata officially supported since 0.2.26; Basalt is still [PR #1263](https://github.com/jesdga95/basalt/pull/1263)
 
 > Checked 2026-12-04, extended 2026-12-06. Engines and quants move fast; refer to the linked sources. ⚠️ Short-prompt peaks with block-diffusion drafting are not the same as sustained decode.
