@@ -107,6 +107,19 @@
 | 16 | MI355X (gfx950) | TokenSpeed | AMD Quark MXFP4 + monokernel | 8K/1K | 673 / user（c1），TTFT 0.115 s | — | GSM8K 94.5%，batch16 TPOT 5.0→3.2 ms | 服务器级 | [TokenSpeed PR #4173](https://github.com/lightseekorg/tokenspeed/pull/4173) |
 | 17 | MI355X | SGLang | BF16 + EAGLE monokernel | ISL 8192 / OSL 1024 | c1 494.3（+41.6%），c4 1,007.8（+11.1%） | — | P90 交互性 +22–28% | 服务器级 | [sgl-amd PR #254](https://github.com/sgl-project/sgl-amd-mono/pull/254) |
 | 18 | 2× B200 | vLLM Dynamo | FP8 recipe | 1M | 未公开吞吐 | — | 文本/图像/视频/工具调用均通过 | 2×B200 | [Dynamo PR #20058](https://github.com/ai-dynamo/dynamo/pull/20058) |
+| 19 | RTX 4090D 24GB | Strata 0.2.27 q4_lite | Balanced 22.64GB + PLE-Q4 + MTP | 32K / int8 KV | 132–143 对话，**167.7 持续解码** | 1,572 / 1,581 / 1,490 @512/4K/16K | 专家驻留 ~97%；MTP +27.6–62.3%；3/3 needle | 25.45 / 25.76 GB | [中文社区实测](https://mp.weixin.qq.com/s?__biz=MzAxNDMyODIzNA==&mid=2453330553&idx=1&sn=0d2a00ebe72030090615618856dbce3b) |
+| 20 | RTX 5090 32GB | Strata 0.2.26 Ultra vs llama.cpp b12977 | `.strata` Ultra vs UD-Q4_K_XL | 256K | **157/133（Strata）** vs 62.8/57.7（llama） | 3,520/3,488（llama） vs 3,120/1,920（Strata） | 同机同 prompt，引擎体验对比；量化方案不同 | 128 GB RAM | [Mykola Aleksandrov](https://www.mykolaaleksandrov.dev/posts/2026/12/strata-vs-llamacpp-qwen4) |
+| 21 | 2× RTX 3090 48GB | vLLM FP8 TP=2 + MTP3 | FP8 + FP8 KV | 262K | **202.8**（48K），192.7 @262K | **6,903**（48K），6,621 @262K | 无 MTP 掉到 ~113；4 slot | 46 GiB VRAM + 42 GiB RAM | [llamaperf](https://llamaperf.com/report/ff85ada4-b70f-41a4-8570-09ee351b8923) |
+| 22 | 2× RTX 3090 48GB | exllamav3/TabbyAPI | EXL3 5.13 bpw | 262K | 150.0（48K），138.5 全深度 | **7,333 / 6,975** | 同机对照第 21 行 | — | [同上](https://llamaperf.com/report/ff85ada4-b70f-41a4-8570-09ee351b8923) |
+| 23 | 2× RTX 3090 48GB | vLLM qwen4 + DFlash2 | Tech2wild W4A16 + FP8 PLE | 262K / 491K | 329.4 代码 / 152.2 散文 | — | NLL 0.979 vs FP8 参考 0.987；Top-1 92.7% | 12 GiB/卡 | [tonyd2wild](https://github.com/tonyd2wild/Qwen4-35B-A3B-RTX3090) |
+| 24 | RTX 3090 24GB | inference.rs | UD-IQ4_XS | 128K | **141** → MTP2 189 → DFlash2 **265** | — | KLD 0.0652（R1 recipe 0.0610） | 128 GB DDR4 | [llamaperf](https://llamaperf.com/report/94929935-5e8d-4b59-9d07-98228a99f368) |
+| 25 | RTX 4090 24GB | llama.cpp b12973 | UD-Q4_K_XL + MTP1 | 32K | 149.6（无 MTP 127.6） | 5,233 | agent 12/12；MTP 在 12GB 5070 上无收益 | 24 GB + 11.5GB engram RAM | [llamaperf](https://llamaperf.com/report/5e26a1ef-0321-4e6a-b057-3aef937a5cdf) |
+| 26 | RTX 4090 / 3090 24GiB | seppia v0.5.0 | UD-IQ4_XS + DFlash2 + seal2 KV | 32K / 512K / **1M** | 峰值 **854.3**（4090 HumanEval）/ 598.3（3090）；470.0 实时对话 | 18,891 @4K（4090 fp8）；12,733 @512K（seal2） | 1M 上下文 23.0/22.4 GiB 装下；needle 2/2；854 是短提示峰值，不可与长上下文比 | 23.0 GiB | [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia) |
+| 27 | RTX 4070 12GB / 4070+3060 | Strata 0.2.26 vs llama.cpp b12974 | ggml-org Q4_K_M | 64K / 256K | **104**（Strata 单卡）vs 46.5（llama）；双卡 75 vs 21 | 248K prompt：Strata 93 s vs llama 4:49 | 2014 Xeon X99 + 128GB DDR3；Strata 2.9 J/token vs llama 4.5 | 40–52 GB RAM | [Gian Luca Bailo](https://wpnews.pro/news/qwen4-on-a-2014-xeon-reaches-104-tokens-per-second-strata-against-llama-cpp) |
+| 28 | M5 Max 36GB | oMLX v0.8.5 | oQ4e + MTP | 1K / 16K | 127.0 @1K，峰值 149.5 @16K | 3,138 @4K | MTP 关 64.6；oQ3e 58.5 | 21.9–27.3 GB | [RigBase/oMLX](https://getrigbase.com/builds/omlx-m5-max-32c-36gb-qwen4-35b-a3b-oq4e-mtp) |
+| 29 | 2× RTX 3060 12GB | llama.cpp master | UD-IQ4_XS + q4_0 KV | 8K / 128K | 89.9 / 58.5 | 1,190 | 张量切分 85.9；4/40 层 offload 从 77 崩到 12 | 24 GB + 64 GB | [llamaperf](https://llamaperf.com/report/6b8ef608-7fde-4a10-8a79-381994724334) |
+| 30 | RTX 4090 24GB + 32GB RAM | LM Studio | UD-IQ4_XS，q8_0 KV，`--n-cpu-moe 6` | 165,888 | 67–84（中位 76） | — | 252K 输入（含图）TTFT 76.8 s；MTP 代码 74→93 | 24 GB | [llamaperf](https://llamaperf.com/report/c556d1bd-8f4a-486a-b8d0-8a9dac0b9224) |
+| 31 | RX 7600 8GB + 60GB RAM | llama.cpp HIP | Q4_K_XL，q8_0 KV，`--n-cpu-moe 99` | 64K | 24–31 | 394（batch 2048） | 16K/33K/61K/130K 召回 4/4；TurboQuant KV 反慢 20% | 8 GB | [llamaperf](https://llamaperf.com/report/443fac61-2aa9-4480-8975-6ae88be0daa5) |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-rtx3090-freetoken.png">
@@ -136,19 +149,32 @@ BF16 参考准确率 95.3%。4-bit 已在 1 个百分点噪声内。
 - MTP 深度 2 最快（`--spec-draft-n-max 2`），深度 3/4 变慢；专家溢出到 CPU 时改回 1。
 - 3090 上 UD-IQ4_XS：基线 109.6 → 原生 MTP 147.6 → FreeToken fused 198.0 tok/s。
 - 3090 上 UD-Q4_K_XL + `-cmoe` + draft-MTP：60 tok/s @35K 上下文（社区单例）。
+- **`--load-mode none` 几乎翻倍 prefill**（对比默认 mmap 加载）；源码编译需 PR #33626 之后，首个构建 B12969。
+- KV 精度不是越高越好：2080 Ti 上 q4_0 KV 72.6 tok/s，q8_0 只有 54.5（后者挤掉专家权重）。
+- 14GB expert cache + 不用 mmap：3090 256K + Q8 KV 从 32.7 → **109.7 tok/s**；22.1 GB 显存 / 38 GB RAM / 零 swap。
+- Windows 8–12GB 卡避免溢出到 Shared GPU Memory，留 ~1.5 GB 余量，否则掉到 7–15 tok/s。
 
 **Basalt**
 - NVFP4 pack：5090 32GB 对话 351 tok/s；16GB 5060 Ti 104 tok/s，专家命中率 99.5%。
 - 能直接跑 Unsloth GGUF（UD-Q4_K_M），但 PR #1258 未合并；缺 profile 会误报显存不足，见 FAQ。
-- 仅支持 Blackwell（sm_120）。
+- 仅支持 Blackwell（sm_120）；Windows + CUDA 13.1 编译需 VS2022 工具集（VS2026 会崩），默认设置会吃满 32GB 内存。
 
-**Strata**
+**Strata（已正式发布，0.2.26 起内置 Qwen4 family；CLI 0.1.74+）**
 - q4_lite 几何 + UD-Q4_K_M：1–3× V100 16GB 实测 77.8–104.3 tok/s；Mac Metal UD-IQ4_XS ~150 tok/s，MTP 後 147–230。
-- 1M 上下文 needle 召回正确，KV 固定 3.09 GiB；MTP sidecar 尚未移植。
+- 1M 上下文 needle 召回正确，KV 固定 3.09 GiB；MTP 作为 0.38 GB sidecar 随包提供。
+- 三种包：`Compact 11.49GB/89.3%`、`Balanced 22.64GB/96.788%`、`Ultra 28.08GB/97.6%`（next-token 一致率，官方 36 提示口径）；PLE 查表独立 GGUF（Q4 11.52GB / Q8_0 21.76GB）。
+- **引擎特性：decode 2.3–2.5× llama.cpp，但长 prefill 慢 1.8×**，交叉点约 50K token；优势来自显存专家缓存（95–99%）+ 8-bit KV 流式驻留，suffix drafting 只值 3–6%。
+- 坑：Qwen4 family 仅 0.2.26+；旧独立 CLI 看不到模型；`.strata` 包走 `strata-q4-lite.exe`，GGUF 走 `strata.exe`；128GB RAM 机器自动选 Q8_0 PLE（下载从 ~40GB 涨到 ~50GB）；`drafts_offered` 指标不可靠，看引擎日志。
+
+**seppia / tqllm（C++ 裸引擎）**
+- seppia v0.5.0：UD-IQ4_XS + seal2 KV + DFlash2，单张 24GiB 卡 1M 上下文，needle 2/2；3090 同 UD-IQ4_XS 下 code 598.3 tok/s 对比 tqllm 278.0、llama.cpp 冷 prefill 4,085。
+- 12/16 GiB 低显存 via per-expert GPU LRU：16 GiB plain 149 → DFlash2 470.9；12 GiB plain 125.3 → DFlash2 280.9 tok/s，top-1 18/18 一致、KL=0。
+- ⚠️ 854/598 tok/s 是 HumanEval 短提示 + 块扩散草稿峰值，不与常规 decode 直接比较。
 
 **服务端引擎（非消费卡）**
 - TokenSpeed MI355X MXFP4：673 tok/s/user，GSM8K 94.5%。
-- SGLang MI355X BF16 EAGLE monokernel：c1 吞吐 +41.6%，c4 +11.1%。
+- SGLang MI355X BF16 EAGLE monokernel：c1 吞吐 +41.6%，c4 +11.1%；5090 NVFP4 官方 248.7 tok/s。
+- 2×3090 vLLM FP8：202.8 tok/s、6,903 prefill；DFlash2 比 MTP 快 76%（代码）。
 - vLLM Dynamo 2×B200 FP8：功能验证通过，未公开吞吐。
 
 ## 4. 如何贡献一行数据
@@ -167,7 +193,16 @@ BF16 参考准确率 95.3%。4-bit 已在 1 个百分点噪声内。
 - [Basalt PR #1263](https://github.com/jesdga95/basalt/pull/1263) · [PR #1258](https://github.com/jesdga95/basalt/pull/1258) · [issue #1256](https://github.com/jesdga95/basalt/issues/1256)
 - [UnsignedChad/qwen4-freetoken-mtp](https://github.com/UnsignedChad/qwen4-freetoken-mtp)
 - [Jfish123 16GB](https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF) · [256K](https://huggingface.co/Jfish123/Qwen4-35B-A3B-256K-16GB-GGUF)
-- [llamaperf RTX 3090 报告](https://llamaperf.com/report/61a14a43-e42d-4358-9f70-664768f3463a)
+- [llamaperf RTX 3090 报告](https://llamaperf.com/report/61a14a43-e42d-4358-9f70-664768f3463a) · [llamaperf Qwen4 模型页](https://llamaperf.com/model/qwen4)（110+ 社区报告）
 - [TokenSpeed PR #4173](https://github.com/lightseekorg/tokenspeed/pull/4173) · [sgl-amd PR #254](https://github.com/sgl-project/sgl-amd-mono/pull/254) · [Dynamo PR #20058](https://github.com/ai-dynamo/dynamo/pull/20058)
 
-> 采集日期：2026-12-04。引擎和量化更新很快，引用数字请以链接原文为准。
+**2026-12-06 新增来源（个人仓库 / 社区实测）**
+- [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia)（C++20/CUDA，24GiB 单卡 1M 上下文）
+- [tonyd2wild/Qwen4-35B-A3B-RTX3090](https://github.com/tonyd2wild/Qwen4-35B-A3B-RTX3090) · [Tech2wild W4A16-FP8PLE](https://huggingface.co/Tech2wild/Qwen4-35B-A3B-W4A16-FP8PLE)
+- [Mykola Aleksandrov：5090 Strata vs llama.cpp](https://www.mykolaaleksandrov.dev/posts/2026/12/strata-vs-llamacpp-qwen4)
+- [Gian Luca Bailo：2014 Xeon + Strata vs llama.cpp](https://wpnews.pro/news/qwen4-on-a-2014-xeon-reaches-104-tokens-per-second-strata-against-llama-cpp)
+- [Strata 4090D 24G 中文实测](https://mp.weixin.qq.com/s?__biz=MzAxNDMyODIzNA==&mid=2453330553&idx=1&sn=0d2a00ebe72030090615618856dbce3b)
+- [oMLX 社区 M5 Max / M3 Ultra / M4 Pro](https://getrigbase.com/models/qwen4-35b-a3b/) · [QDNA 部署综述](https://qdna.fr/en/blog/qwen4-27b-qwen4-max)
+- [AtomicChat Uncensored GGUF 质量数据](https://huggingface.co/datasets/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF-public-metrics)（编辑版，KLD 不与 Unsloth 原版混算）
+
+> 采集日期：2026-12-04，2026-12-06 增补。引擎和量化更新很快，引用数字请以链接原文为准。⚠️ 跨来源数字不可混算；峰值（短提示+块扩散草稿）与常规长上下文 decode 不是同一口径。
