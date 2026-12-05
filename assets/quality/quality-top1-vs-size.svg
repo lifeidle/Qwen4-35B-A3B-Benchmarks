@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="100%" role="img" aria-label="Quantization quality frontier - Top-1 agreement">
+<rect width="960" height="560" fill="#ffffff"/>
+<text x="78" y="30" font-size="19" font-weight="700" fill="#1f2328">Quantization quality frontier - Top-1 agreement</text>
+<text x="78" y="52" font-size="12" fill="#656d76">Each curve = one publisher, one protocol. Compare curve shape / knee, not absolute height. Dotted = 24GB VRAM ceiling.</text>
+<line x1="78" y1="482.0" x2="710" y2="482.0" stroke="#d8dee4" stroke-width="1"/>
+<text x="68" y="486.0" font-size="12" fill="#656d76" text-anchor="end">75</text>
+<line x1="78" y1="400.4" x2="710" y2="400.4" stroke="#d8dee4" stroke-width="1"/>
+<text x="68" y="404.4" font-size="12" fill="#656d76" text-anchor="end">80</text>
+<line x1="78" y1="318.8" x2="710" y2="318.8" stroke="#d8dee4" stroke-width="1"/>
+<text x="68" y="322.8" font-size="12" fill="#656d76" text-anchor="end">85</text>
+<line x1="78" y1="237.2" x2="710" y2="237.2" stroke="#d8dee4" stroke-width="1"/>
+<text x="68" y="241.2" font-size="12" fill="#656d76" text-anchor="end">90</text>
+<line x1="78" y1="155.6" x2="710" y2="155.6" stroke="#d8dee4" stroke-width="1"/>
+<text x="68" y="159.6" font-size="12" fill="#656d76" text-anchor="end">95</text>
+<line x1="78" y1="74.0" x2="710" y2="74.0" stroke="#d8dee4" stroke-width="1"/>
+<text x="68" y="78.0" font-size="12" fill="#656d76" text-anchor="end">100</text>
+<line x1="168.8" y1="74" x2="168.8" y2="482" stroke="#d8dee4" stroke-width="1" stroke-dasharray="2,4"/>
+<text x="168.8" y="502" font-size="12" fill="#656d76" text-anchor="middle">10</text>
+<line x1="292.0" y1="74" x2="292.0" y2="482" stroke="#d8dee4" stroke-width="1" stroke-dasharray="2,4"/>
+<text x="292.0" y="502" font-size="12" fill="#656d76" text-anchor="middle">20</text>
+<line x1="454.9" y1="74" x2="454.9" y2="482" stroke="#d8dee4" stroke-width="1" stroke-dasharray="2,4"/>
+<text x="454.9" y="502" font-size="12" fill="#656d76" text-anchor="middle">50</text>
+<line x1="578.1" y1="74" x2="578.1" y2="482" stroke="#d8dee4" stroke-width="1" stroke-dasharray="2,4"/>
+<text x="578.1" y="502" font-size="12" fill="#656d76" text-anchor="middle">100</text>
+<line x1="701.3" y1="74" x2="701.3" y2="482" stroke="#d8dee4" stroke-width="1" stroke-dasharray="2,4"/>
+<text x="701.3" y="502" font-size="12" fill="#656d76" text-anchor="middle">200</text>
+<line x1="324.4" y1="74" x2="324.4" y2="482" stroke="#d29922" stroke-width="1.5" stroke-dasharray="5,4"/>
+<text x="329.4" y="87" font-size="11" fill="#d29922">24GB VRAM</text>
+<line x1="78" y1="482" x2="710" y2="482" stroke="#57606a" stroke-width="1.5"/>
+<line x1="78" y1="74" x2="78" y2="482" stroke="#57606a" stroke-width="1.5"/>
+<text x="394.0" y="534" font-size="13" fill="#1f2328" text-anchor="middle">Model size (GB, log scale)</text>
+<text x="20" y="278.0" font-size="13" fill="#1f2328" text-anchor="middle" transform="rotate(-90 20 278.0)">Top-1 agreement vs reference</text>
+<line x1="78" y1="74.0" x2="710" y2="74.0" stroke="#57606a" stroke-width="1" stroke-dasharray="6,3"/>
+<text x="706" y="68.0" font-size="11" fill="#656d76" text-anchor="end">BF16 = 100%</text>
+<path d="M 165.2,398.8 L 182.5,367.9 L 199.7,335.1 L 215.4,311.9 L 228.6,289.4 L 242.1,269.8 L 254.6,253.8 L 265.2,237.9 L 276.2,226.4 L 286.6,214.5 L 296.4,207.3 L 305.7,199.0 L 314.5,192.8 L 322.2,185.0 L 329.5,185.0 L 338.0,175.5 L 345.4,171.9 L 350.6,168.7 L 359.3,166.2 L 367.0,163.4 L 417.4,147.6" fill="none" stroke="#e8590c" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="165.2" cy="398.8" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / IQ1_S / 9.8 GB / top1=80.1</title></circle>
+<circle cx="182.5" cy="367.9" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / IQ1_M / 10.8 GB / top1=81.99</title></circle>
+<circle cx="199.7" cy="335.1" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / IQ2_XXS / 11.9 GB / top1=84.0</title></circle>
+<circle cx="215.4" cy="311.9" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / IQ2_XS / 13.0 GB / top1=85.42</title></circle>
+<circle cx="228.6" cy="289.4" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / IQ2_S / 14.0 GB / top1=86.8</title></circle>
+<circle cx="242.1" cy="269.8" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / IQ2_M / 15.1 GB / top1=88.0</title></circle>
+<circle cx="254.6" cy="253.8" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / Q2_K_XL / 16.2 GB / top1=88.98</title></circle>
+<circle cx="265.2" cy="237.9" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / IQ3_XXS / 17.2 GB / top1=89.96</title></circle>
+<circle cx="276.2" cy="226.4" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / IQ3_S / 18.3 GB / top1=90.66</title></circle>
+<circle cx="286.6" cy="214.5" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / Q3_K_XL / 19.4 GB / top1=91.39</title></circle>
+<circle cx="296.4" cy="207.3" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / IQ4_XS / 20.5 GB / top1=91.83</title></circle>
+<circle cx="305.7" cy="199.0" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / IQ4_NL / 21.6 GB / top1=92.34</title></circle>
+<circle cx="314.5" cy="192.8" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / Q4_K_S / 22.7 GB / top1=92.72</title></circle>
+<circle cx="322.2" cy="185.0" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / Q4_K_M / 23.7 GB / top1=93.2</title></circle>
+<circle cx="329.5" cy="185.0" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / Q4_K_XL / 24.7 GB / top1=93.2</title></circle>
+<circle cx="338.0" cy="175.5" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / Q5_K_S / 25.9 GB / top1=93.78</title></circle>
+<circle cx="345.4" cy="171.9" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / Q5_K_M / 27.0 GB / top1=94.0</title></circle>
+<circle cx="350.6" cy="168.7" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / Q5_K_XL / 27.8 GB / top1=94.2</title></circle>
+<circle cx="359.3" cy="166.2" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / Q6_K / 29.2 GB / top1=94.35</title></circle>
+<circle cx="367.0" cy="163.4" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / Q6_K_XL / 30.5 GB / top1=94.52</title></circle>
+<circle cx="417.4" cy="147.6" r="3.2" fill="#e8590c"><title>Qwen4-35B-A3B / Unsloth UD v3.1 / Q8_K_XL / 40.5 GB / top1=95.49</title></circle>
+<path d="M 150.1,409.5 L 187.4,283.2 L 202.7,251.4 L 226.1,197.9 L 257.8,149.2 L 264.2,146.0 L 279.1,132.3 L 293.8,117.4 L 331.7,95.7 L 357.5,91.6" fill="none" stroke="#1c7ed6" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="150.1" cy="409.5" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / AtomicChat AD / IQ2_XXS / 9.0 GB / top1=79.44</title></circle>
+<circle cx="187.4" cy="283.2" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / AtomicChat AD / IQ2_S / 11.1 GB / top1=87.18</title></circle>
+<circle cx="202.7" cy="251.4" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / AtomicChat AD / IQ3_XXS / 12.1 GB / top1=89.13</title></circle>
+<circle cx="226.1" cy="197.9" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / AtomicChat AD / IQ3_S / 13.8 GB / top1=92.41</title></circle>
+<circle cx="257.8" cy="149.2" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / AtomicChat AD / IQ4_XS / 16.5 GB / top1=95.39</title></circle>
+<circle cx="264.2" cy="146.0" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / AtomicChat AD / Q4_K_M / 17.1 GB / top1=95.59</title></circle>
+<circle cx="279.1" cy="132.3" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / AtomicChat AD / Q5/Q4 / 18.6 GB / top1=96.43</title></circle>
+<circle cx="293.8" cy="117.4" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / AtomicChat AD / Q5_K_M / 20.2 GB / top1=97.34</title></circle>
+<circle cx="331.7" cy="95.7" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / AtomicChat AD / Q6_K / 25.0 GB / top1=98.67</title></circle>
+<circle cx="357.5" cy="91.6" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / AtomicChat AD / Q8_0 / 28.9 GB / top1=98.92</title></circle>
+<path d="M 147.8,404.8 L 151.9,380.2 L 163.2,358.9 L 178.0,319.6 L 182.9,321.4 L 206.0,246.7 L 211.9,233.8 L 221.0,220.7 L 230.2,206.5 L 246.5,156.9" fill="none" stroke="#1c7ed6" stroke-width="2.2" stroke-dasharray="6,4" stroke-linejoin="round"/>
+<circle cx="147.8" cy="404.8" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / Bartowski + SINQ / IQ2_XXS / 8.887 GB / top1=79.73</title></circle>
+<circle cx="151.9" cy="380.2" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / Bartowski + SINQ / IQ2_XS / 9.094 GB / top1=81.24</title></circle>
+<circle cx="163.2" cy="358.9" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / Bartowski + SINQ / IQ2_S / 9.69 GB / top1=82.54</title></circle>
+<circle cx="178.0" cy="319.6" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / Bartowski + SINQ / IQ2_M / 10.528 GB / top1=84.95</title></circle>
+<circle cx="182.9" cy="321.4" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / Bartowski + SINQ / Q2_K / 10.827 GB / top1=84.84</title></circle>
+<circle cx="206.0" cy="246.7" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / Bartowski + SINQ / IQ3_XXS / 12.326 GB / top1=89.42</title></circle>
+<circle cx="211.9" cy="233.8" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / Bartowski + SINQ / Q3_K_S / 12.746 GB / top1=90.21</title></circle>
+<circle cx="221.0" cy="220.7" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / Bartowski + SINQ / Q3_K_M / 13.41 GB / top1=91.01</title></circle>
+<circle cx="230.2" cy="206.5" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / Bartowski + SINQ / Q3_K_L / 14.129 GB / top1=91.88</title></circle>
+<circle cx="246.5" cy="156.9" r="3.2" fill="#1c7ed6"><title>Qwen3.8-27B / Bartowski + SINQ / IQ4_XS / 15.482 GB / top1=94.92</title></circle>
+<path d="M 102.3,408.6 L 111.9,382.4 L 143.4,307.4 L 220.0,168.7 L 240.9,142.5 L 258.1,134.4 L 283.6,121.3 L 322.9,113.2 L 350.2,111.5" fill="none" stroke="#2f9e44" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="102.3" cy="408.6" r="3.2" fill="#2f9e44"><title>Inkling-2-Mini / AtomicChat AD / IQ1_S / 6.88 GB / top1=79.5</title></circle>
+<circle cx="111.9" cy="382.4" r="3.2" fill="#2f9e44"><title>Inkling-2-Mini / AtomicChat AD / IQ1_M / 7.26 GB / top1=81.1</title></circle>
+<circle cx="143.4" cy="307.4" r="3.2" fill="#2f9e44"><title>Inkling-2-Mini / AtomicChat AD / IQ2_M / 8.67 GB / top1=85.7</title></circle>
+<circle cx="220.0" cy="168.7" r="3.2" fill="#2f9e44"><title>Inkling-2-Mini / AtomicChat AD / IQ3_S / 13.34 GB / top1=94.2</title></circle>
+<circle cx="240.9" cy="142.5" r="3.2" fill="#2f9e44"><title>Inkling-2-Mini / AtomicChat AD / IQ4_XS / 15.0 GB / top1=95.8</title></circle>
+<circle cx="258.1" cy="134.4" r="3.2" fill="#2f9e44"><title>Inkling-2-Mini / AtomicChat AD / Q4_K / 16.53 GB / top1=96.3</title></circle>
+<circle cx="283.6" cy="121.3" r="3.2" fill="#2f9e44"><title>Inkling-2-Mini / AtomicChat AD / Q5_K / 19.07 GB / top1=97.1</title></circle>
+<circle cx="322.9" cy="113.2" r="3.2" fill="#2f9e44"><title>Inkling-2-Mini / AtomicChat AD / Q6_K / 23.79 GB / top1=97.6</title></circle>
+<circle cx="350.2" cy="111.5" r="3.2" fill="#2f9e44"><title>Inkling-2-Mini / AtomicChat AD / Q8_0 / 27.74 GB / top1=97.7</title></circle>
+<path d="M 520.9,444.0 L 525.8,405.5 L 536.0,356.0 L 542.8,312.1 L 559.4,264.6 L 566.5,244.5 L 597.1,200.3 L 659.8,177.1 L 671.6,170.5 L 690.5,170.0" fill="none" stroke="#7048e8" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="520.9" cy="444.0" r="3.2" fill="#7048e8"><title>Qwen3.8-Flash-Next / Unsloth D3.1 / IQ1_S / 72.5 GB / top1=77.33</title></circle>
+<circle cx="525.8" cy="405.5" r="3.2" fill="#7048e8"><title>Qwen3.8-Flash-Next / Unsloth D3.1 / IQ1_M / 74.5 GB / top1=79.69</title></circle>
+<circle cx="536.0" cy="356.0" r="3.2" fill="#7048e8"><title>Qwen3.8-Flash-Next / Unsloth D3.1 / Q2_K_XL / 78.9 GB / top1=82.72</title></circle>
+<circle cx="542.8" cy="312.1" r="3.2" fill="#7048e8"><title>Qwen3.8-Flash-Next / Unsloth D3.1 / IQ3_XXS / 82.0 GB / top1=85.41</title></circle>
+<circle cx="559.4" cy="264.6" r="3.2" fill="#7048e8"><title>Qwen3.8-Flash-Next / Unsloth D3.1 / Q3_K_XL / 90.0 GB / top1=88.32</title></circle>
+<circle cx="566.5" cy="244.5" r="3.2" fill="#7048e8"><title>Qwen3.8-Flash-Next / Unsloth D3.1 / IQ4_XS / 93.7 GB / top1=89.55</title></circle>
+<circle cx="597.1" cy="200.3" r="3.2" fill="#7048e8"><title>Qwen3.8-Flash-Next / Unsloth D3.1 / Q4_K_XL / 111.3 GB / top1=92.26</title></circle>
+<circle cx="659.8" cy="177.1" r="3.2" fill="#7048e8"><title>Qwen3.8-Flash-Next / Unsloth D3.1 / Q5_K_XL / 158.3 GB / top1=93.68</title></circle>
+<circle cx="671.6" cy="170.5" r="3.2" fill="#7048e8"><title>Qwen3.8-Flash-Next / Unsloth D3.1 / Q6_K_XL / 169.2 GB / top1=94.09</title></circle>
+<circle cx="690.5" cy="170.0" r="3.2" fill="#7048e8"><title>Qwen3.8-Flash-Next / Unsloth D3.1 / Q8_0 / 188.2 GB / top1=94.12</title></circle>
+<text x="726" y="80" font-size="12" font-weight="700" fill="#1f2328">Curves</text>
+<line x1="726" y1="94" x2="752" y2="94" stroke="#e8590c" stroke-width="2.4"/>
+<text x="758" y="98" font-size="11.5" fill="#1f2328">Qwen4-35B-A3B / Unsloth UD v3.1</text>
+<line x1="726" y1="114" x2="752" y2="114" stroke="#1c7ed6" stroke-width="2.4"/>
+<text x="758" y="118" font-size="11.5" fill="#1f2328">Qwen3.8-27B / AtomicChat AD</text>
+<line x1="726" y1="134" x2="752" y2="134" stroke="#1c7ed6" stroke-width="2.4" stroke-dasharray="6,4"/>
+<text x="758" y="138" font-size="11.5" fill="#1f2328">Qwen3.8-27B / Bartowski + SINQ</text>
+<line x1="726" y1="154" x2="752" y2="154" stroke="#2f9e44" stroke-width="2.4"/>
+<text x="758" y="158" font-size="11.5" fill="#1f2328">Inkling-2-Mini / AtomicChat AD</text>
+<line x1="726" y1="174" x2="752" y2="174" stroke="#7048e8" stroke-width="2.4"/>
+<text x="758" y="178" font-size="11.5" fill="#1f2328">Qwen3.8-Flash-Next / Unsloth D3.1</text>
+<text x="726" y="208" font-size="10.5" fill="#656d76">Cross-protocol caveat: reference</text>
+<text x="726" y="222" font-size="10.5" fill="#656d76">corpus, context and baseline differ</text>
+<text x="726" y="236" font-size="10.5" fill="#656d76">per publisher.</text>
+</svg>
