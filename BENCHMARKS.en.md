@@ -143,6 +143,8 @@ Same llama-bench setup on a B200; full table in [README section 2](README.en.md#
 BF16 reference accuracy: 95.3%. 4-bit is already inside the 1-point noise band.
 
 > **Cross-model quality comparison**: Top-1, KLD and benchmark-retention curves (Artificial Analysis style) for Qwen4 / Qwen3.8-27B / Inkling-2-Mini / Flash-Next are in [QUALITY_COMPARISON.en.md](QUALITY_COMPARISON.en.md) and the offline explorer [quality-explorer.html](quality-explorer.html). ⚠️ Cross-publisher protocols differ — compare curve shape, not absolute height.
+>
+> **Same-benchmark absolute score matrix**: with the benchmark set locked, 8 same-protocol panels / 66 quant variants report raw scores and relative-to-baseline % on AIME25, GPQA-D, LCB v6, BFCL v3, GSM8K, MATH-500 and more — see [BENCHMARK_MATRIX.en.md](BENCHMARK_MATRIX.en.md) and the offline explorer [benchmark-matrix.html](benchmark-matrix.html) (tests on x-axis, one line per variant). ⚠️ Compare strictly within a panel; across panels compare shape only.
 
 ## 3. Detail by engine
 
