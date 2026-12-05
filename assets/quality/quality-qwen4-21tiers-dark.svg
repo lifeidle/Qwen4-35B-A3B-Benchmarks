@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="100%" role="img" aria-label="Qwen4-35B-A3B: all 21 Unsloth UD v3.1 tiers">
+<rect width="960" height="560" fill="#0d1117"/>
+<text x="78" y="30" font-size="19" font-weight="700" fill="#e6edf3">Qwen4-35B-A3B: all 21 Unsloth UD v3.1 tiers</text>
+<text x="78" y="52" font-size="12" fill="#8b949e">Same B200 llama-bench run. Orange = Top-1 agreement vs BF16; blue = 300-question accuracy (BF16 = 95.3%).</text>
+<line x1="78" y1="482.0" x2="710" y2="482.0" stroke="#30363d" stroke-width="1"/>
+<text x="68" y="486.0" font-size="12" fill="#8b949e" text-anchor="end">76</text>
+<line x1="78" y1="400.4" x2="710" y2="400.4" stroke="#30363d" stroke-width="1"/>
+<text x="68" y="404.4" font-size="12" fill="#8b949e" text-anchor="end">80.2</text>
+<line x1="78" y1="318.8" x2="710" y2="318.8" stroke="#30363d" stroke-width="1"/>
+<text x="68" y="322.8" font-size="12" fill="#8b949e" text-anchor="end">84.4</text>
+<line x1="78" y1="237.2" x2="710" y2="237.2" stroke="#30363d" stroke-width="1"/>
+<text x="68" y="241.2" font-size="12" fill="#8b949e" text-anchor="end">88.6</text>
+<line x1="78" y1="155.6" x2="710" y2="155.6" stroke="#30363d" stroke-width="1"/>
+<text x="68" y="159.6" font-size="12" fill="#8b949e" text-anchor="end">92.8</text>
+<line x1="78" y1="74.0" x2="710" y2="74.0" stroke="#30363d" stroke-width="1"/>
+<text x="68" y="78.0" font-size="12" fill="#8b949e" text-anchor="end">97</text>
+<line x1="156.7" y1="74" x2="156.7" y2="482" stroke="#30363d" stroke-width="1" stroke-dasharray="2,4"/>
+<text x="156.7" y="502" font-size="12" fill="#8b949e" text-anchor="middle">10</text>
+<line x1="401.2" y1="74" x2="401.2" y2="482" stroke="#30363d" stroke-width="1" stroke-dasharray="2,4"/>
+<text x="401.2" y="502" font-size="12" fill="#8b949e" text-anchor="middle">20</text>
+<line x1="465.5" y1="74" x2="465.5" y2="482" stroke="#d29922" stroke-width="1.5" stroke-dasharray="5,4"/>
+<text x="470.5" y="87" font-size="11" fill="#d29922">24GB VRAM</text>
+<line x1="78" y1="482" x2="710" y2="482" stroke="#8b949e" stroke-width="1.5"/>
+<line x1="78" y1="74" x2="78" y2="482" stroke="#8b949e" stroke-width="1.5"/>
+<text x="394.0" y="534" font-size="13" fill="#e6edf3" text-anchor="middle">Model size (GB, log scale)</text>
+<text x="20" y="278.0" font-size="13" fill="#e6edf3" text-anchor="middle" transform="rotate(-90 20 278.0)">Top-1 agreement vs reference</text>
+<line x1="78" y1="107.0" x2="710" y2="107.0" stroke="#8b949e" stroke-width="1" stroke-dasharray="6,3"/>
+<text x="706" y="101.0" font-size="11" fill="#8b949e" text-anchor="end">BF16 accuracy 95.3%</text>
+<path d="M 149.6,402.3 L 183.9,365.6 L 218.1,326.6 L 249.3,299.0 L 275.4,272.2 L 302.1,248.9 L 326.9,229.8 L 348.0,210.8 L 369.9,197.2 L 390.5,183.0 L 409.9,174.4 L 428.3,164.5 L 445.9,157.2 L 461.1,147.8 L 475.6,147.8 L 492.4,136.6 L 507.1,132.3 L 517.4,128.4 L 534.7,125.5 L 550.0,122.2 L 650.1,103.3" fill="none" stroke="#888" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="149.6" cy="402.3" r="3.2" fill="#888"><title>Unsloth UD v3.1 / IQ1_S / 9.8 GB / top1=80.1</title></circle>
+<circle cx="183.9" cy="365.6" r="3.2" fill="#888"><title>Unsloth UD v3.1 / IQ1_M / 10.8 GB / top1=81.99</title></circle>
+<circle cx="218.1" cy="326.6" r="3.2" fill="#888"><title>Unsloth UD v3.1 / IQ2_XXS / 11.9 GB / top1=84.0</title></circle>
+<circle cx="249.3" cy="299.0" r="3.2" fill="#888"><title>Unsloth UD v3.1 / IQ2_XS / 13.0 GB / top1=85.42</title></circle>
+<circle cx="275.4" cy="272.2" r="3.2" fill="#888"><title>Unsloth UD v3.1 / IQ2_S / 14.0 GB / top1=86.8</title></circle>
+<circle cx="302.1" cy="248.9" r="3.2" fill="#888"><title>Unsloth UD v3.1 / IQ2_M / 15.1 GB / top1=88.0</title></circle>
+<circle cx="326.9" cy="229.8" r="3.2" fill="#888"><title>Unsloth UD v3.1 / Q2_K_XL / 16.2 GB / top1=88.98</title></circle>
+<circle cx="348.0" cy="210.8" r="3.2" fill="#888"><title>Unsloth UD v3.1 / IQ3_XXS / 17.2 GB / top1=89.96</title></circle>
+<circle cx="369.9" cy="197.2" r="3.2" fill="#888"><title>Unsloth UD v3.1 / IQ3_S / 18.3 GB / top1=90.66</title></circle>
+<circle cx="390.5" cy="183.0" r="3.2" fill="#888"><title>Unsloth UD v3.1 / Q3_K_XL / 19.4 GB / top1=91.39</title></circle>
+<circle cx="409.9" cy="174.4" r="3.2" fill="#888"><title>Unsloth UD v3.1 / IQ4_XS / 20.5 GB / top1=91.83</title></circle>
+<circle cx="428.3" cy="164.5" r="3.2" fill="#888"><title>Unsloth UD v3.1 / IQ4_NL / 21.6 GB / top1=92.34</title></circle>
+<circle cx="445.9" cy="157.2" r="3.2" fill="#888"><title>Unsloth UD v3.1 / Q4_K_S / 22.7 GB / top1=92.72</title></circle>
+<circle cx="461.1" cy="147.8" r="3.2" fill="#888"><title>Unsloth UD v3.1 / Q4_K_M / 23.7 GB / top1=93.2</title></circle>
+<circle cx="475.6" cy="147.8" r="3.2" fill="#888"><title>Unsloth UD v3.1 / Q4_K_XL / 24.7 GB / top1=93.2</title></circle>
+<circle cx="492.4" cy="136.6" r="3.2" fill="#888"><title>Unsloth UD v3.1 / Q5_K_S / 25.9 GB / top1=93.78</title></circle>
+<circle cx="507.1" cy="132.3" r="3.2" fill="#888"><title>Unsloth UD v3.1 / Q5_K_M / 27.0 GB / top1=94.0</title></circle>
+<circle cx="517.4" cy="128.4" r="3.2" fill="#888"><title>Unsloth UD v3.1 / Q5_K_XL / 27.8 GB / top1=94.2</title></circle>
+<circle cx="534.7" cy="125.5" r="3.2" fill="#888"><title>Unsloth UD v3.1 / Q6_K / 29.2 GB / top1=94.35</title></circle>
+<circle cx="550.0" cy="122.2" r="3.2" fill="#888"><title>Unsloth UD v3.1 / Q6_K_XL / 30.5 GB / top1=94.52</title></circle>
+<circle cx="650.1" cy="103.3" r="3.2" fill="#888"><title>Unsloth UD v3.1 / Q8_K_XL / 40.5 GB / top1=95.49</title></circle>
+<path d="M 149.6,217.8 L 183.9,143.9 L 218.1,140.1 L 249.3,136.2 L 275.4,118.7 L 302.1,126.5 L 326.9,116.7 L 348.0,116.7 L 369.9,118.7 L 390.5,132.3 L 409.9,109.0 L 428.3,112.9 L 445.9,122.6 L 461.1,124.5 L 475.6,112.9 L 492.4,107.0 L 507.1,109.0 L 517.4,112.9 L 534.7,107.0 L 550.0,114.8 L 650.1,116.7" fill="none" stroke="#0969da" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="149.6" cy="217.8" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / IQ1_S / 9.8 GB / top1=89.6</title></circle>
+<circle cx="183.9" cy="143.9" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / IQ1_M / 10.8 GB / top1=93.4</title></circle>
+<circle cx="218.1" cy="140.1" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / IQ2_XXS / 11.9 GB / top1=93.6</title></circle>
+<circle cx="249.3" cy="136.2" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / IQ2_XS / 13.0 GB / top1=93.8</title></circle>
+<circle cx="275.4" cy="118.7" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / IQ2_S / 14.0 GB / top1=94.7</title></circle>
+<circle cx="302.1" cy="126.5" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / IQ2_M / 15.1 GB / top1=94.3</title></circle>
+<circle cx="326.9" cy="116.7" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / Q2_K_XL / 16.2 GB / top1=94.8</title></circle>
+<circle cx="348.0" cy="116.7" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / IQ3_XXS / 17.2 GB / top1=94.8</title></circle>
+<circle cx="369.9" cy="118.7" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / IQ3_S / 18.3 GB / top1=94.7</title></circle>
+<circle cx="390.5" cy="132.3" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / Q3_K_XL / 19.4 GB / top1=94.0</title></circle>
+<circle cx="409.9" cy="109.0" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / IQ4_XS / 20.5 GB / top1=95.2</title></circle>
+<circle cx="428.3" cy="112.9" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / IQ4_NL / 21.6 GB / top1=95.0</title></circle>
+<circle cx="445.9" cy="122.6" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / Q4_K_S / 22.7 GB / top1=94.5</title></circle>
+<circle cx="461.1" cy="124.5" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / Q4_K_M / 23.7 GB / top1=94.4</title></circle>
+<circle cx="475.6" cy="112.9" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / Q4_K_XL / 24.7 GB / top1=95.0</title></circle>
+<circle cx="492.4" cy="107.0" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / Q5_K_S / 25.9 GB / top1=95.3</title></circle>
+<circle cx="507.1" cy="109.0" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / Q5_K_M / 27.0 GB / top1=95.2</title></circle>
+<circle cx="517.4" cy="112.9" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / Q5_K_XL / 27.8 GB / top1=95.0</title></circle>
+<circle cx="534.7" cy="107.0" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / Q6_K / 29.2 GB / top1=95.3</title></circle>
+<circle cx="550.0" cy="114.8" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / Q6_K_XL / 30.5 GB / top1=94.9</title></circle>
+<circle cx="650.1" cy="116.7" r="3.2" fill="#0969da"><title>Qwen4 / accuracy (300Q) / Q8_K_XL / 40.5 GB / top1=94.8</title></circle>
+<text x="726" y="80" font-size="12" font-weight="700" fill="#e6edf3">Curves</text>
+<line x1="726" y1="94" x2="752" y2="94" stroke="#888" stroke-width="2.4"/>
+<text x="758" y="98" font-size="11.5" fill="#e6edf3">Unsloth UD v3.1</text>
+<line x1="726" y1="114" x2="752" y2="114" stroke="#0969da" stroke-width="2.4"/>
+<text x="758" y="118" font-size="11.5" fill="#e6edf3">Qwen4 / accuracy (300Q)</text>
+<text x="726" y="148" font-size="10.5" fill="#8b949e">Sweet spot: IQ4_XS at 20.5GB keeps</text>
+<text x="726" y="162" font-size="10.5" fill="#8b949e">95.2% accuracy.</text>
+</svg>
