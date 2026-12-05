@@ -90,3 +90,12 @@
 - 等作者自测仓库跑出更多 24GB 配置（MTP depth 2/3、视觉、64K+）后追加到 BENCHMARKS 第 0 节。
 - 补正式质量基准（PPL / GSM8K / BFCL），目前质量数据主要来自 Unsloth 的 21 档评估。
 - 若需要本地跑分，先从 `D:\llama.cpp-master` 完成 CUDA 构建，再用 `run-24gb.ps1` 作为启动参数基线。
+- 追踪 Strata 0.2.27+、seppia、oMLX 的版本迭代；这三者仍在快速变化，数字容易过时。
+- 候选清单 `NEW_BENCHMARKS_2026-12-06.md` 里还有未入库的单点（llamaperf 110+ 报告中的其余条目、DGX Spark、H100/B300 等），按「有原始链接 + 条件完整」标准筛选后再加。
+
+## 11. 2026-12-06 更新记录
+
+- 跨源增补 13 行实测，矩阵 18 → 31 行；新增 README「按你的硬件找方案」表，方便用户按硬件 × 引擎 × 量化 × 参数对号入座。
+- **Strata 已正式支持 Qwen4（0.2.26 起）**，旧文档里「未合并 PR」的表述已全部修正；Basalt 仍是 PR。
+- 新增个人仓库实测：`sfumato-ai/seppia`（24GiB 单卡 1M 上下文）、`tonyd2wild`（2×3090 W4A16 + DFlash2）、Mykola Aleksandrov（5090 引擎横评）、Gian Luca Bailo（2014 Xeon 老卡）。
+- 口径红线：seppia 854/598 tok/s 与 Tech2wild 329 tok/s 是短提示 + 块扩散草稿峰值，**不能**与 llama.cpp 长上下文 decode 混算；llamaperf 硬件榜 5090 512.9 t/s 是单次极值，不当基准。
