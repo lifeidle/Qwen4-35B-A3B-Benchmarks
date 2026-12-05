@@ -14,13 +14,13 @@ Qwen4-35B-A3B 于 2026-12-03 开源，35B 总参 / 3B 激活，带 20B n-gram En
 
 | 内容 | 数量 / 说明 |
 | --- | --- |
-| 公开实测矩阵 | 18 行，覆盖 RTX 3090 / 5090 / 5060 Ti / V100 / Mac M5 / MI355X / B200 |
+| 公开实测矩阵 | **31 行**，覆盖 RTX 3090 / 4090 / 5090 / 5060 Ti / 5070 Ti / 4070 / 3060 / 2080 Ti / RX 7600 / V100 / Mac M5 / MI355X / B200 |
 | 作者自测 | ★ 1 行：RTX 5090 Laptop 24GB，llama.cpp b12973 + UD-IQ4_XS |
-| 量化档位 | Unsloth Dynamic v3.1 全 21 档，含体积、驻留、准确率、KLD、Top-1 |
-| 推理引擎 | llama.cpp、Unsloth Desktop、Basalt、Strata、FreeToken、TokenSpeed、SGLang、vLLM、MLX |
+| 量化档位 | Unsloth Dynamic v3.1 全 21 档，含体积、驻留、准确率、KLD、Top-1；另有 Strata 三档包、EXL3、W4A16、DFlash2 |
+| 推理引擎 | llama.cpp、Unsloth Desktop、Basalt、Strata、FreeToken、TokenSpeed、SGLang、vLLM、MLX、oMLX、inference.rs、seppia 等 12+ |
 | 图表 | 17 张（9 张公开来源 + 8 张作者自测），明暗两套；另有明暗 hero 横幅 |
-| 文档 | 中英双语 README、BENCHMARKS、项目总结、AI 交接文档 |
-| 工具 | `run-24gb.sh` / `run-24gb.ps1`、实测记录模板、FAQ |
+| 文档 | 中英双语 README、BENCHMARKS、项目总结、AI 交接文档；README 新增「按你的硬件找方案」速查表 |
+| 工具 | `run-24gb.sh` / `run-24gb.ps1`、实测记录模板、FAQ、`NEW_BENCHMARKS_2026-12-06.md` 候选清单 |
 
 仓库地址：https://github.com/lifeidle/Qwen4-35B-A3B-Benchmarks
 
@@ -30,13 +30,14 @@ Qwen4-35B-A3B 于 2026-12-03 开源，35B 总参 / 3B 激活，带 20B n-gram En
 2. **4-bit 是质量拐点**：UD-IQ4_XS 已在 BF16 ±1 点噪声带内；再往上加比特主要改善 KLD/Top-1，主准确率几乎不动。
 3. **引擎差异可达 2 倍**：同一张 RTX 3090 上 llama.cpp 基线 109.6 tok/s、FreeToken fused 198.0 tok/s；MTP depth 2 通常是甜点，专家溢出到内存时改回 1。
 4. **作者自测（最可信）**：RTX 5090 Laptop 24GB + 63.4 GiB RAM，预填充 2K–30K 稳定 3,391–4,033 tok/s，代码/推理解码 133–157 tok/s（最高 157.3），MTP +22.5%，显存 20,960/24,463 MiB（85.7%），并发 1/2/4 聚合 122.7/146.5/156.3 tok/s。
-5. **引擎边界**：Basalt 只支持 Blackwell（sm_120）；Strata 对 Qwen4 的支持还在未合并 PR；3090/4090 走 llama.cpp。
-6. **服务端数据**：MI355X TokenSpeed MXFP4 673 tok/s/user、SGLang BF16 EAGLE c1 +41.6%；2×B200 vLLM 功能验证通过但未公开吞吐。
+5. **引擎边界（已更新）**：Strata **0.2.26 起正式支持 Qwen4**（三档包 + 独立 PLE 表），decode 2.3–2.5× llama.cpp 但长 prefill 慢 1.8×，交叉点约 50K token；Basalt 仍只支持 Blackwell（sm_120）且 PR #1263 未合并；3090/4090 可用 llama.cpp 或换 Strata。
+6. **单卡 1M 上下文已可行**：seppia（C++ 裸引擎）+ UD-IQ4_XS + seal2 KV，24GiB 卡装下 1M（4090 23.0 GiB / 3090 22.4 GiB），needle 2/2；⚠️ 公布的 854/598 tok/s 是 HumanEval 短提示 + DFlash2 峰值，不是常规对话速度。
+7. **服务端数据**：MI355X TokenSpeed MXFP4 673 tok/s/user、SGLang BF16 EAGLE c1 +41.6%；2×3090 vLLM FP8 202.8 tok/s + 6,903 prefill；2×B200 vLLM 功能验证通过但未公开吞吐。
 
 ## 文件地图
 
 - `README.md` / `README.en.md`：首页，顶部「硬件速度速查」表，明暗自适应图表，TL;DR、FAQ、启动示例。
-- `BENCHMARKS.md` / `BENCHMARKS.en.md`：完整数据。第 0 节是作者自测，第 1 节是 18 行公开矩阵，之后按引擎细分并列出来源。
+- `BENCHMARKS.md` / `BENCHMARKS.en.md`：完整数据。第 0 节是作者自测，第 1 节是 31 行公开矩阵，之后按引擎细分并列出来源。
 - `benchmarks/README.md`：新增实测的表格模板和测量规范。
 - `assets/`：明暗横幅、Unsloth 官方图表及其暗色版、作者自测图表及其暗色版。
 - `run-24gb.sh` / `run-24gb.ps1`：默认 UD-IQ4_XS 的一键启动脚本。
@@ -48,6 +49,7 @@ Qwen4-35B-A3B 于 2026-12-03 开源，35B 总参 / 3B 激活，带 20B n-gram En
 
 ## 状态与下一步
 
-- 当前状态：仓库可用，数据已同步；作者实测已接入。
+- 当前状态：仓库可用，数据已同步；作者实测已接入；2026-12-06 跨源增补 13 行（含个人仓库真机实测）。
 - 待补：Ollama / LiteRT-LM 的公开速度表；更多 24GB 显卡（3090/4090 笔记本）实测；MTP depth 2/3、视觉、64K+ 上下文；正式质量基准（PPL/GSM8K/BFCL）。
+- 注意：所有数据集中在 12-04~12-05 发布后 48 小时，引擎迭代很快；跨来源数字不可混算，峰值（短提示 + 块扩散）≠ 常规 decode。
 - 注意：本仓库只收录数据，不负责跑分；跑分在作者自测仓库进行。
