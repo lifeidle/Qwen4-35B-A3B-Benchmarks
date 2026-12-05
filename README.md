@@ -224,6 +224,23 @@ Mean KLD / Top-1 是对 BF16 的统计；越小/越大越好。
 
 关键读法：① 曲线由陡变平处 = 甜点档；② 24GB 竖线左侧才能整卡驻留；③ 同模型实线/虚线谁在上方，谁的量化方案更保真；④ 各发布方Top-1 天花板不同（Flash-Next 因 n-gram 表固定在 ≥4bit，Q8_0 也只有 94.1%），不可用高度直接排序。完整数据表与口径见 [QUALITY_COMPARISON.md](QUALITY_COMPARISON.md)。
 
+### 同测试绝对分数矩阵（新）
+
+上面的曲线按**体积**横比质量；这里换一个更严格的维度：**把评测锁定为同一测试集**，横轴是测试项、每条线是一个量化版本，直接看「谁在哪个测试上得分更高」。
+
+- **离线交互探索器**：[`benchmark-matrix.html`](benchmark-matrix.html) —— 8 个面板切换，连线图 / 绝对分数表 / 相对基线表三视图，点图例开关曲线、悬停看原始分。
+- **双语明细**：[`BENCHMARK_MATRIX.md`](BENCHMARK_MATRIX.md) —— 每面板两张表（原始分 + 相对基线 %）+ 明细图 + 全部口径警告。
+- **8 个同协议面板**：27B/ISTA GSQ-RCO（7 项 × 8 档）、Flash-Next/ISTA（5×5）、Qwen4/Unsloth UD v3.1（4×22，含 BFCL 与视觉）、四模型原权重官方基准（12×4）、Inkling/QUASAR（6×4）、Inkling/LookAtMyQuant（2×6）、27B/KLX（3×6）、27B/300 任务 + Agentic 阶梯（2×11）——共 **66 个量化版本**。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/bench_matrix/bm-q27-gsq-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/bench_matrix/bm-q27-gsq.svg">
+  <img src="assets/bench_matrix/bm-q27-gsq.svg" alt="27B 各量化档在同组测试上的分数曲线">
+</picture>
+*Qwen3.8-27B / ISTA 面板：7 项测试同协议，GSQ IQ3_S（3.5bpw / 11.8GB）在 AIME25 与 LCB 上追平 BF16。*
+
+> **口径边界**：没有任何发布方用同一套测试测过所有模型 × 所有量化档。面板内可严格横比，**面板间只比形状不比绝对高低**。连线图纵轴 = 相对基线 %（100 = 追平原模型），因此分 / PPL / Elo 不同量纲能同图。关键争议：ISTA 面板里 UD 行是 ISTA 复测，Unsloth 公开反驳其 AIME25 单次 100% 与 LCB 的 96K 上下文预算。
+
 ## 3. 速度：MTP 与 24GB 专家缓存
 
 **24GB 显存下的专家缓存**（Unsloth Desktop，`--moe-cache-mib`，4-bit 解码 tok/s）：
@@ -363,6 +380,7 @@ A：不能。Basalt 只支持 Blackwell（sm_120，RTX 50 系）；3090 / 4090 �
 - 2026-12-04：加入作者自测 RTX 5090 Laptop 24GB（llama.cpp b12973 + UD-IQ4_XS + MTP depth 1）：预填充 3,391–4,033 tok/s、解码最高 157.3 tok/s、MTP +22.5%、显存 20,960/24,463 MiB；含 8 张明暗自适应图表与原始数据链接。
 - 2026-12-06：跨源补入 13 条实测（矩阵 18 → 31 行），新增 Strata 正式支持（0.2.26+）、seppia 单卡 1M 上下文、2×3090 三引擎横评、2014 Xeon 老卡对照、oMLX / LM Studio / RX 7600 等个人实测；新增「按你的硬件找方案」速查表，并修正 Strata 已从 PR 转为正式发布的过时结论。
 - 2026-12-06：新增跨模型量化质量对比——Qwen4-35B-A3B / Qwen3.8-27B / Inkling-2-Mini / Qwen3.8-Flash-Next 的 Top-1 / KLD / 基准保持率曲线（Artificial Analysis 风格），含 4 张明暗自适应 SVG、离线交互探索器 `quality-explorer.html` 与双语 `QUALITY_COMPARISON.md`；明确跨发布方口径不可直接比较。
+- 2026-12-06：新增「同测试绝对分数矩阵」——8 个同协议面板 / 66 个量化版本，横轴测试项、每版本一条连线；含离线交互探索器 `benchmark-matrix.html`、双语 `BENCHMARK_MATRIX.md`、16 张明暗 SVG。数据源含 ISTA GSQ-RCO 官方三项推理基准绝对分、Qwen4 官方四模型基准、KLX / LAMQ 个人仓库配对评测；逐条标注口径与争议。
 
 ## 10. 数据来源
 
@@ -375,6 +393,7 @@ A：不能。Basalt 只支持 Blackwell（sm_120，RTX 50 系）；3090 / 4090 �
 - [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia)（C++ 裸引擎，单张 24GiB 卡 1M 上下文）· [tonyd2wild](https://github.com/tonyd2wild/Qwen4-35B-A3B-RTX3090)（W4A16 + DFlash2）
 - [llamaperf Qwen4 模型页](https://llamaperf.com/model/qwen4) · [Mykola Aleksandrov 5090 引擎横评](https://www.mykolaaleksandrov.dev/posts/2026/12/strata-vs-llamacpp-qwen4) · [2014 Xeon Strata vs llama.cpp](https://wpnews.pro/news/qwen4-on-a-2014-xeon-reaches-104-tokens-per-second-strata-against-llama-cpp)
 - 质量对比数据源：[AtomicChat 27B](https://huggingface.co/AtomicChat/Qwen3.8-27B-GGUF) · [Bartowski+SINQ 27B](https://huggingface.co/Anbeeld/Qwen3.8-27B-GGUF-Bartowski-SINQ) · [QUASAR-QAT Inkling-2-Mini](https://huggingface.co/QUASAR-QAT/Inkling-2-Mini-GGUF) · [AtomicChat Inkling-2-Mini](https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF) · [Unsloth Flash-Next D3.1](https://www.unsloth.ai/docs/zh/ji-chu/dynamic-3.0-ggufs) · [ISTA GSQ-RCO](https://huggingface.co/pfeifferj/Qwen3.8-Flash-Next-GSQ-RCO-GGUF)
+- 同测试分数矩阵数据源：[ISTA 27B GSQ-RCO](https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF) · [ISTA Flash-Next GSQ-RCO](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF) · [Unsloth 对 ISTA 的反驳](https://unsloth.ai/docs/models/qwen3.8.md) · [KLX 27B（个人仓库）](https://huggingface.co/KarLexAI/Qwen3.8-27B-GGUF) · [LAMQ Inkling 5.4GB（个人仓库）](https://huggingface.co/shinmegamiboson/Inkling-2-Mini-LookAtMyQuant-5.4GB) · [27B 300 任务 + Agentic 评测](https://vramcalculator.com/qwen-3-8-27b-quantization) · [GSQ-RCO 完整表格转载](https://eogee.com/article/226)
 - 骨架/引擎状态：Strata 0.2.26+ 已正式支持；Basalt 仍是 [PR #1263](https://github.com/jesdga95/basalt/pull/1263)
 
 > 数据核对时间：2026-12-04，2026-12-06 增补。引擎和量化档更新很快，引用数字请以链接原文为准。⚠️ 峰值（短提示 + 块扩散草稿）不等于常规解码速度。
