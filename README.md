@@ -188,6 +188,42 @@ Mean KLD / Top-1 是对 BF16 的统计；越小/越大越好。
 </picture>
 *Qwen 官方基准：Qwen4-35B-A3B 与 Qwen3.8-Flash-Next、Qwen3.8-27B、Inkling2 Mini 的对比。*
 
+### 跨模型量化质量对比（新）
+
+除了 Qwen4 自家各档，这里把四个能在本地跑的热门模型按「体积 × 质量」放到同一张图上，风格类似 Artificial Analysis。先说清楚**口径**：每条曲线来自单一发布方的单一评测协议，参考基线/语料/上下文都不同，**只比较曲线形状和拐点位置，不跨曲线比绝对高度**。
+
+**交互式探索器**（离线可用，可切指标、开关曲线、悬停看每个点）：[quality-explorer.html](quality-explorer.html) · [数据源 data.json](assets/quality/data.json)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/quality/quality-top1-vs-size-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/quality/quality-top1-vs-size.svg">
+  <img src="assets/quality/quality-top1-vs-size.svg" alt="Top-1 一致率 vs 体积（跨模型）">
+</picture>
+*Top-1 一致率 vs 体积。虚线为同模型另一种量化方案；竖线是 24GB 显存上限。*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/quality/quality-kld-vs-size-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/quality/quality-kld-vs-size.svg">
+  <img src="assets/quality/quality-kld-vs-size.svg" alt="Mean KLD vs 体积（跨模型）">
+</picture>
+*Mean KL 散度 vs 体积，越低越好。KLD 对罕见尖峰 token 敏感，建议曲线内比较。*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/quality/quality-qwen4-21tiers-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/quality/quality-qwen4-21tiers.svg">
+  <img src="assets/quality/quality-qwen4-21tiers.svg" alt="Qwen4 全 21 档质量曲线">
+</picture>
+*Qwen4 全 21 档：Top-1 与 300 题准确率同图，BF16 = 95.3%。甜点在 IQ4_XS（20.5GB / 95.2%）。*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/quality/quality-retention-vs-size-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/quality/quality-retention-vs-size.svg">
+  <img src="assets/quality/quality-retention-vs-size.svg" alt="基准分保持率 vs 体积">
+</picture>
+*基准分相对 BF16 的保持率——最接近 Artificial Analysis 的视图。只有少数发布方公布绝对分，点较稀疏；Inkling 行参考是 Q8_0 而非 BF16。*
+
+关键读法：① 曲线由陡变平处 = 甜点档；② 24GB 竖线左侧才能整卡驻留；③ 同模型实线/虚线谁在上方，谁的量化方案更保真；④ 各发布方Top-1 天花板不同（Flash-Next 因 n-gram 表固定在 ≥4bit，Q8_0 也只有 94.1%），不可用高度直接排序。完整数据表与口径见 [QUALITY_COMPARISON.md](QUALITY_COMPARISON.md)。
+
 ## 3. 速度：MTP 与 24GB 专家缓存
 
 **24GB 显存下的专家缓存**（Unsloth Desktop，`--moe-cache-mib`，4-bit 解码 tok/s）：
@@ -326,6 +362,7 @@ A：不能。Basalt 只支持 Blackwell（sm_120，RTX 50 系）；3090 / 4090 �
 - 2026-12-04：改版为「量化 × 硬件 × 引擎」综合实测库；新增 [BENCHMARKS.md](BENCHMARKS.md) / [BENCHMARKS.en.md](BENCHMARKS.en.md)，收录 RTX 3090 / 5090 / 5060 Ti、V100、Mac M5、MI355X、B200 上 llama.cpp / Basalt / Strata / FreeToken / TokenSpeed / SGLang / vLLM 的公开实测；仓库更名为 `Qwen4-35B-A3B-Benchmarks`。
 - 2026-12-04：加入作者自测 RTX 5090 Laptop 24GB（llama.cpp b12973 + UD-IQ4_XS + MTP depth 1）：预填充 3,391–4,033 tok/s、解码最高 157.3 tok/s、MTP +22.5%、显存 20,960/24,463 MiB；含 8 张明暗自适应图表与原始数据链接。
 - 2026-12-06：跨源补入 13 条实测（矩阵 18 → 31 行），新增 Strata 正式支持（0.2.26+）、seppia 单卡 1M 上下文、2×3090 三引擎横评、2014 Xeon 老卡对照、oMLX / LM Studio / RX 7600 等个人实测；新增「按你的硬件找方案」速查表，并修正 Strata 已从 PR 转为正式发布的过时结论。
+- 2026-12-06：新增跨模型量化质量对比——Qwen4-35B-A3B / Qwen3.8-27B / Inkling-2-Mini / Qwen3.8-Flash-Next 的 Top-1 / KLD / 基准保持率曲线（Artificial Analysis 风格），含 4 张明暗自适应 SVG、离线交互探索器 `quality-explorer.html` 与双语 `QUALITY_COMPARISON.md`；明确跨发布方口径不可直接比较。
 
 ## 10. 数据来源
 
@@ -337,6 +374,7 @@ A：不能。Basalt 只支持 Blackwell（sm_120，RTX 50 系）；3090 / 4090 �
 - [Jfish123 16GB 配置](https://huggingface.co/Jfish123/Qwen4-35B-A3B-Smart-16GB-GGUF) / [256K 配置](https://huggingface.co/Jfish123/Qwen4-35B-A3B-256K-16GB-GGUF)（实测启动参数）
 - [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia)（C++ 裸引擎，单张 24GiB 卡 1M 上下文）· [tonyd2wild](https://github.com/tonyd2wild/Qwen4-35B-A3B-RTX3090)（W4A16 + DFlash2）
 - [llamaperf Qwen4 模型页](https://llamaperf.com/model/qwen4) · [Mykola Aleksandrov 5090 引擎横评](https://www.mykolaaleksandrov.dev/posts/2026/12/strata-vs-llamacpp-qwen4) · [2014 Xeon Strata vs llama.cpp](https://wpnews.pro/news/qwen4-on-a-2014-xeon-reaches-104-tokens-per-second-strata-against-llama-cpp)
+- 质量对比数据源：[AtomicChat 27B](https://huggingface.co/AtomicChat/Qwen3.8-27B-GGUF) · [Bartowski+SINQ 27B](https://huggingface.co/Anbeeld/Qwen3.8-27B-GGUF-Bartowski-SINQ) · [QUASAR-QAT Inkling-2-Mini](https://huggingface.co/QUASAR-QAT/Inkling-2-Mini-GGUF) · [AtomicChat Inkling-2-Mini](https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF) · [Unsloth Flash-Next D3.1](https://www.unsloth.ai/docs/zh/ji-chu/dynamic-3.0-ggufs) · [ISTA GSQ-RCO](https://huggingface.co/pfeifferj/Qwen3.8-Flash-Next-GSQ-RCO-GGUF)
 - 骨架/引擎状态：Strata 0.2.26+ 已正式支持；Basalt 仍是 [PR #1263](https://github.com/jesdga95/basalt/pull/1263)
 
 > 数据核对时间：2026-12-04，2026-12-06 增补。引擎和量化档更新很快，引用数字请以链接原文为准。⚠️ 峰值（短提示 + 块扩散草稿）不等于常规解码速度。
