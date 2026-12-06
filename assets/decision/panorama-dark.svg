@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="100%" role="img" aria-label="Model selection panorama: size vs estimated comparable score">
-<rect width="1000" height="560" fill="#0d1117"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 610" width="100%" role="img" aria-label="Model selection panorama: size vs estimated comparable score">
+<rect width="1000" height="610" fill="#0d1117"/>
 <text x="70" y="30" font-size="19" font-weight="700" fill="#e6edf3">选型全景：体积 × 估算质量（同侪位置 × 量化保真度）</text>
 <text x="70" y="52" font-size="12" fill="#8b949e">实心圆=主机构实测面板 · 菱形=补充机构面板 · 竖虚线=24GB 单卡显存上限 · 越靠右上=同体积质量越高</text>
 <line x1="70" y1="500.0" x2="980" y2="500.0" stroke="#30363d" stroke-width="1"/>
@@ -144,7 +144,7 @@
 <line x1="655" y1="434.0" x2="681" y2="434.0" stroke="#7048e8" stroke-width="2.4"/>
 <circle cx="668" cy="434.0" r="3" fill="#7048e8"/>
 <text x="687" y="438.0" font-size="11" fill="#e6edf3">千问3.8 Flash-Next × ISTA GSQ (4)</text>
-<text x="70" y="528" font-size="11" fill="#8b949e">图例框内：同色=同模型，实线=主机构 / 虚线=补充机构，括号为档数。每条线 = 同一模型同一机构的不同量化档（按体积连）。</text>
-<text x="70" y="550" font-size="11" fill="#8b949e">方向性估算，非实测绝对分。数据 2026-12-06。</text>
-<text x="980" y="550" font-size="11" fill="#8b949e" text-anchor="end">https://github.com/lifeidle/Qwen4-35B-A3B-Benchmarks</text>
+<text x="70" y="568" font-size="11" fill="#8b949e">图例框内：同色=同模型，实线=主机构 / 虚线=补充机构，括号为档数。每条线 = 同一模型同一机构的不同量化档（按体积连）。</text>
+<text x="70" y="592" font-size="11" fill="#8b949e">方向性估算，非实测绝对分。数据 2026-12-06。</text>
+<text x="980" y="592" font-size="11" fill="#8b949e" text-anchor="end">https://github.com/lifeidle/qwen4-35b-a3b-benchmarks</text>
 </svg>
