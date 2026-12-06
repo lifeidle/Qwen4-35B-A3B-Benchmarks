@@ -22,7 +22,7 @@ This repo only indexes and organizes data. **It never recalculates across source
 | Docs | Bilingual README and BENCHMARKS, project summary, AI handoff; README adds a "find a recipe for your hardware" table |
 | Tools | `run-24gb.sh` / `run-24gb.ps1`, measurement template, FAQ, `NEW_BENCHMARKS_2026-12-06.md` candidate list |
 
-Repo: https://github.com/lifeidle/Qwen4-35B-A3B-Benchmarks
+Repo: https://github.com/lifeidle/qwen4-35b-a3b-benchmarks
 
 ## Key conclusions
 
