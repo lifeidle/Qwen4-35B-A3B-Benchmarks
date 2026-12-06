@@ -57,18 +57,26 @@ English · [简体中文](README.md)
 | B200 | llama.cpp | UD-IQ4_XS | 172.3 | 95.2% accuracy | [Unsloth](https://unsloth.ai/docs/models/qwen4) |
 | MI355X | TokenSpeed | MXFP4 | **673 / user** | GSM8K 94.5% | [PR #4173](https://github.com/lightseekorg/tokenspeed/pull/4173) |
 | MI355X | SGLang | BF16 + EAGLE | 494.3 (c1) | ISL 8192 / OSL 1024 | [PR #254](https://github.com/sgl-project/sgl-amd-mono/pull/254) |
+| MSI EdgeMesa N AI+ · RTX Spark 128GB | llama.cpp + MTP2 | Unsloth Q4 23.5 GiB | 57.8 -> **67.3** | MTP energy 0.71->0.49 J/tok; 110K tokens in ~1 min | [Frandroid](https://www.frandroid.com/culture-tech/intelligence-artificielle/3354453_qwen4-face-a-claude-opus-5-5-et-gpt-6-2-jusquou-peut-vraiment-aller-une-ia-gratuite-qui-tourne-sur-votre-ordinateur) |
+| ASUS Ascent GX10 · GB10 128GB | Infernix | NVFP4 FastQ-RHT16 + MTP1 | **112.03** | 250K recall passed; Qwen3.6 baseline 106.39 | [HF discussion](https://huggingface.co/Qwen/Qwen4-35B-A3B/discussions/70) |
+| DGX Spark GB10 128GB | vLLM / SGLang | RadixArk NVFP4 + MTP1 / DFlash2 | 48.06 / **49.10** single | 4-stream 140.9 / 115.6; 256K, 512-token output | [GitHub](https://github.com/tonyd2wild/Qwen4-35B-A3B-DGX-Spark) |
+| Mac M1 Pro 32GB | oMLX v0.8.5 | oQ3e + MTP | 36.7 @1K | 8K 39.5; SSD n-gram offload | [oMLX](https://omlx.ai/benchmarks/performance/iyvwgal3) |
+| Mac M2 Max 64GB | oMLX v0.8.5 | oQ4e + MTP | 73.1 @1K | 4K 53.1 / 8K 67.8; SSD n-gram offload | [oMLX](https://omlx.ai/benchmarks/performance/4lksohfl) |
+| Mac M3 Ultra 512GB | Rapid-MLX 1.1.4 | 4-bit + MTP | 66.6 | median of 5; ~56 without MTP | [changelog](https://rapidmlx.com/changelog/1.1.4) |
+| Ryzen AI Max+ PRO 395 128GB | Gufo | UD-Q4_K_XL + built-in MTP | **82.1** | 2K prompt / 128 out; llama.cpp ROCm 42.5 AR | [GitHub](https://github.com/gufo-org/gufo/blob/616aafff9f1a7f34e5614e7b950dbad840685812/docs/models/qwen4-35b-a3b.md) |
+| Radeon AI PRO R9700 32GB | hrx-loom 0.3.0 | quantized | 191 | AMD early testing, Windows / Linux | [AMD](https://www.amd.com/en/blogs/2026/run-qwen4-35b-a3b-on-amd-ryzen-ai-max-agentic-and-pcs-radeon-gpus.html) |
 
-### Home / small-office devices: speed reference (proxy baseline)
+### Home / small-office devices: Qwen4-35B-A3B measurements
 
-> ⚠️ The table above covers discrete-GPU / server configs running **Qwen4-35B-A3B**. The chart below adds **home / small-office unified-memory devices** (DGX Spark, Mac, AMD Strix Halo) — they have **no published Qwen4-35B-A3B measurements**, so **Qwen3-30B-A3B** (also 3B active) is used as a proxy. **Different model, different protocol — do not compare the numbers directly.**
+> The same-size MoE proxy baseline has been removed: this section only keeps **Qwen4-35B-A3B** quantized / low-precision measurements. DGX Spark, RTX Spark, Apple and AMD PRO 395 all have public numbers. **No public Qwen4-35B-A3B single-stream figure was found for PRO 495 (192GB) as of 2026-12-06**, so it is not plotted.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/decision/residential-speed-en-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/decision/residential-speed-en.svg">
-  <img src="assets/decision/residential-speed-en.svg" alt="Home device 30B-A3B proxy speed">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/decision/unified-speed-en-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/decision/unified-speed-en.svg">
+  <img src="assets/decision/unified-speed-en.svg" alt="Qwen4-35B-A3B speed on home and small-office devices">
 </picture>
 
-> Macs (M5 Ultra 162 / M5 Max 152 tok/s) and AMD Strix Halo 395 (~86.9) lead on unified-memory bandwidth; DGX Spark GB10 ~74.2. AMD's new Pro 495 (192GB) has only 6.6% more bandwidth than 395, near-identical speed on the same model, and no public 30B-A3B single-stream figure — not listed separately. Quant / engine / context differ across sources — magnitude only.
+> RTX Spark (MSI EdgeMesa N AI+) runs Unsloth Q4 in llama.cpp at 57.8 -> 67.3 tok/s with MTP2; DGX Spark GB10 is 48-49 tok/s single-stream and up to 140.9 at 4 streams; ASUS GX10 Infernix NVFP4 reports 112.03; Apple M2 Max 73.1 and M3 Ultra 66.6; AMD PRO 395 reaches 82.1 in Gufo and R9700 reaches 191. Protocols differ — magnitude only.
 
 ## TL;DR
 
@@ -334,7 +342,7 @@ A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 shoul
 - 2026-12-06: Added a **color legend to the bottom-right of the homepage panorama** (static SVG) — one entry per line (8 lines = model × quantizer), color-coded by model, solid = primary / dashed = supplementary publisher, with tier counts. The legend is generated from data.json panels and grouped by model. GitHub homepage `<img>` does not execute JS so hover details are not possible there; the legend stands in, while hover interaction remains in `decision.html`.
 - 2026-12-06: The panorama now has **two switchable lenses**. Lens A (task-score retention, for the verdict) adds 27B's 3 UD@ISTA same-protocol re-test tiers → 51→54 tiers / 8 panels, giving **an Unsloth line for all four models**. Lens B (Unsloth same-source Top-1) is new: same publisher, same Dynamic v3.1, comparing per-tier Top-1 curves of Qwen4 (21) / Flash-Next (10) / Inkling (9); 27B's official tier table is image-only with only scattered anchors, explicitly flagged as a gap rather than fabricated. Lens B is token-level agreement, not capability retention — it is not subtracted from Lens A scores and does not feed the duel bench. Unsloth's four official model pages were re-checked online for per-tier metric coverage.
 - 2026-12-06: Slimmed the homepage — the panorama explanation is now one short paragraph (why Qwen4 + roughly where it lands), with details routed to `decision.html`, and a note that the repo's core is the device measurements. Panorama legend now uses full recognizable model names (Flash → Qwen3.8 Flash-Next, 27B → Qwen3.8-27B). Added `assets/decision/speed-by-hardware.svg` (zh/en × light/dark) — a horizontal bar chart of 18 representative device × engine combos from the speed table, colored by engine, placed above the hardware table; seppia's HumanEval peaks are noted as excluded.
-- 2026-12-06: Added a home / small-office device speed chart `assets/decision/residential-speed.svg` (zh/en × light/dark) after the hardware table, covering DGX Spark GB10 (74.2), Apple M5 Ultra/M5 Max/M3 Ultra/M4 Max (162/152/112/90) and AMD Strix Halo 395 (86.9). **These devices have no published Qwen4-35B-A3B figure, so Qwen3-30B-A3B (also 3B active) is used as a proxy, explicitly flagged as a different model/protocol and not directly comparable.** AMD Pro 495 (192GB, +6.6% bandwidth, no 30B-A3B single-stream figure) is noted as not listed. Sources: llmcheck / llm-speed / halo-ai / SparkBench / Level1Techs, verified online.
+- 2026-12-06: The home / small-office device chart is now the **Qwen4-35B-A3B measurement edition** `assets/decision/unified-speed.svg` (zh/en × light/dark); the same-size MoE proxy chart and its references were removed. Added real Qwen4 quantized numbers for RTX Spark (MSI EdgeMesa 57.8->67.3), DGX Spark (48.06/49.10, 140.9 at 4 streams), ASUS GX10 (112.03), Apple M1/M2/M3/M5, AMD PRO 395 (82.1) and R9700 (191). No public PRO 495 single-stream figure was found as of this date, and that gap is stated explicitly.
 
 ## 10. Sources
 
