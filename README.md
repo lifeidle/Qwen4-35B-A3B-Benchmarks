@@ -16,17 +16,19 @@
   <img src="assets/decision/panorama.svg" alt="选型全景：体积 × 估算质量">
 </picture>
 
-> **这张图怎么看**：图**右下角有彩色图例**，同色 = 同模型、实线 = 主机构 / 虚线 = 补充机构，按颜色即可对号入座（GitHub 首页图片不支持鼠标悬停交互；想悬停看每个点的模型/档位/保真度明细，请打开 [decision.html](decision.html)）。横轴 = 量化模型体积（对数），纵轴 = 估算可比分，**每条线 = 一个「模型 × 量化机构」，线上的点 = 该机构的不同量化档（按体积从小到大连起来）**。实线实心圆 = 主机构，虚线菱形 = 补充机构；同色 = 同模型。图中共 8 条线，**四个模型都有 Unsloth 的线**：`Qwen4-35B-A3B × Unsloth Dynamic v3.1`（橙，21 档）、`Qwen3.8-27B × Unsloth Dynamic v3.1（ISTA 同协议复测）`（蓝，3 档）/ `× ISTA GSQ-RCO`（蓝，7 档）/ `× KarLexAI KLX`（蓝虚线，5 档）/ `× superalesha`（蓝虚线，6 档）、`Inkling2 Mini × LookAtMyQuant`（绿实线，5 档）/ `× QUASAR-QAT`（绿虚线，3 档）、`Qwen3.8-Flash-Next × ISTA GSQ-RCO`（紫，4 档）。另有一个 **Unsloth 同源口径**（在 [decision.html](decision.html) 里点「口径 B」切换）：同一发布方、同一 Dynamic v3.1，用 Top-1 一致率直接横比 Qwen4 / Flash-Next / Inkling 三条曲线；27B 官方逐档表仅为图片，明确标为缺口、不编造。
->
-> **结论一眼可见**：Qwen4 那条橙线整体**又靠上又靠左**——Q4 档约 20.5GB 就拿到 93.2 分；Flash-Next 紫线要 66GB+ 才勉强够到 90 分上下，**同样质量下体积小三倍、得分还更高**。27B 蓝线与 Inkling 绿线原模型底子就低约 22 分，三家机构换遍量化档也追不上。完整结论与任意两档对决见 [decision.html](decision.html)。
+> **为什么选 Qwen4-35B-A3B？** 上图把四款模型放在同一把尺子上比较：橙线（Qwen4）又靠上又靠左——Q4 档约 20.5GB 拿到 93.2 分，而 Flash-Next 要 66GB+ 才够到 90 分，**同质量下体积小三倍、得分还更高**；千问3.8-27B / Inkling2 Mini 底子低约 22 分，换什么量化都追不上。这是跨评测集的方向性估算，不是精确实测分。**完整数据、任意两档对决、双口径切换 → [decision.html](decision.html)**。
 
 **关键词 / Keywords:** Qwen4-35B-A3B benchmark, quantization matrix, speed and quality comparison, GGUF, Unsloth, llama.cpp, Basalt, Strata, vLLM, SGLang, TokenSpeed, FreeToken, RTX 3090, RTX 5090, RTX 5060 Ti, V100, Mac M5, MI355X, B200, MTP, Engram, 千问4 量化 速度 对比.
 
-> 公开实测的「量化档 × 硬件 × 引擎」速查表。图表均支持明暗主题。**完整数据 → [BENCHMARKS.md](BENCHMARKS.md)**（[English](BENCHMARKS.en.md)）。
-
-> 🎯 **不知道选哪个模型 / 量化档？** 打开 [选型对决器 decision.html](decision.html)：结论先行——24GB 单卡为什么推荐 Qwen4-35B-A3B 的 Q4 档，而不是 27B / Inkling / Flash-Next。**54 个量化档 / 8 个机构面板，四个模型都有 Unsloth 的线**（实心圆=主机构、菱形=补充机构）。全景图可切两种口径：**口径 A 任务分保持率**（拍板用，体积 × 估算质量挑甜点，对决台任意换两档看谁赢）、**口径 B Unsloth 同源 Top-1**（同一发布方/同一 Dynamic v3.1 横比三模型曲线，27B 逐档为图片标为缺口）。方法：Qwen 官方 12 项同尺子基准定模型底子 × 各家保真度定档位损失（跨评测集的方向性估算，非精确实测分）。[数据源](assets/decision/data.json)
+> 本仓主体是公开实测的「量化档 × 硬件 × 引擎」速查表与明细（见下方及 [BENCHMARKS.md](BENCHMARKS.md)），图表均支持明暗主题。
 
 ### 硬件速度速查
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/decision/speed-by-hardware-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/decision/speed-by-hardware.svg">
+  <img src="assets/decision/speed-by-hardware.svg" alt="代表设备解码速度：硬件 × 引擎">
+</picture>
 
 > 各来源提示词、KV 精度、批处理不同，**不是同一基准**；只看量级，严格对比去 BENCHMARKS。
 
@@ -319,6 +321,7 @@ A：不能。Basalt 只支持 Blackwell（sm_120，RTX 50 系）；3090 / 4090 �
 - 2026-12-06：决策器数据扩容 37→51 档 / 7 个真实机构面板（27B 增 ISTA/KLX/superalesha 三家共 18 档，Inkling 增 LAMQ/QUASAR 两家共 8 档），实心圆=主机构、菱形=补充机构，Qwen4 其它量化机构因无同协议逐档实测明确标注为缺口、不编造。新增静态全景图 `assets/decision/panorama.svg`（明暗两版）放在 README 顶部；清理首页 13 张旧对比图显示引用（图片文件仍保留，交互探索器继续用）。
 - 2026-12-06：首页全景图（静态 SVG）右下角加**彩色图例**——按模型着色、8 条线（模型 × 量化机构）逐条列出，同色=同模型、实线=主机构/虚线=补充机构、括号标档数；图例从 data.json 的 panels 动态生成、按模型聚合排序。GitHub 首页 `<img>` 不执行 JS、无法悬停弹详情，故用图例代替；交互悬停仍在 `decision.html`。
 - 2026-12-06：决策器全景图改为**双口径可切换**。口径 A（任务分保持率，拍板用）补入 27B 的 3 个 UD@ISTA 同协议复测档 → 51→54 档 / 8 面板，**四个模型都有 Unsloth 的线**。口径 B（Unsloth 同源 Top-1）新增切换：同一发布方、同一 Dynamic v3.1，用逐档 Top-1 一致率横比 Qwen4(21)/Flash-Next(10)/Inkling(9) 三条曲线；27B 官方逐档表仅为图片、只有零散锚点，明确标为缺口不编造。口径 B 为 token 级一致率、非能力保留率，不与口径 A 分数相减、不参与对决台。已联网核对 Unsloth 官方四模型页面逐档数据口径。
+- 2026-12-06：首页精简——全景图解读压缩为一段（为什么选 Qwen4 + 大致水准），详情引导点 `decision.html`，并点明本仓主体是设备实测数据。全景图图例模型名改为完整可识别名（Flash → 千问3.8 Flash-Next、27B → 千问3.8-27B）。新增 `assets/decision/speed-by-hardware.svg`（中英 × 明暗四版）——从速查表提炼 18 个代表性设备 × 引擎组合的横向解码速度条图，按引擎着色，放在硬件速度表格上方；seppia 的 HumanEval 峰值已注明排除。
 
 ## 10. 数据来源
 
