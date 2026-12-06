@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>量化组织评测协议共同性调研</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2128; --border:#30363d;
+    --fg:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --accent2:#79c0ff;
+    --core:#2ea043; --core-fg:#ffffff; --aux:#1f6feb; --aux-fg:#ffffff;
+    --none:#21262d; --none-fg:#484f58; --fidelity:#d29922; --capability:#a371f7; --custom:#39c5cf;
+    --warn:#f0883e; --shadow:0 8px 24px rgba(0,0,0,.4);
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f6f8fa; --panel:#ffffff; --panel2:#f6f8fa; --border:#d0d7de;
+      --fg:#1f2328; --muted:#656d76; --accent:#0969da; --accent2:#0550ae;
+      --core:#1a7f37; --core-fg:#ffffff; --aux:#0969da; --aux-fg:#ffffff;
+      --none:#eaeef2; --none-fg:#afb8c1; --fidelity:#9a6700; --capability:#8250df; --custom:#1b7c83;
+      --warn:#bc4c00; --shadow:0 8px 24px rgba(140,149,159,.2);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;font-size:14px}
+  .wrap{max-width:1280px;margin:0 auto;padding:32px 24px 80px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:-.4px}
+  h2{font-size:19px;margin:36px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+  h3{font-size:15px;margin:18px 0 8px;color:var(--accent2)}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:22px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+  .hero{background:linear-gradient(135deg,var(--panel) 0%,var(--panel2) 100%)}
+  .kicker{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--accent);text-transform:uppercase;margin-bottom:10px}
+  .big{font-size:16px;line-height:1.75}
+  .big b{color:var(--accent2)}
+  .stat-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}
+  .stat{flex:1;min-width:130px;background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:14px 16px}
+  .stat .num{font-size:26px;font-weight:700;color:var(--accent2);line-height:1.1}
+  .stat .lbl{font-size:12px;color:var(--muted);margin-top:4px}
+  /* ranking bars */
+  .rank-row{display:flex;align-items:center;gap:12px;margin:7px 0}
+  .rank-name{width:150px;flex:none;font-size:13px;text-align:right;color:var(--fg)}
+  .rank-bar{flex:1;height:22px;background:var(--none);border-radius:5px;overflow:hidden;display:flex;position:relative}
+  .seg-core{background:var(--core);height:100%}
+  .seg-aux{background:var(--aux);height:100%}
+  .rank-val{width:44px;flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .catdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:14px}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+  /* matrix */
+  .tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--panel)}
+  table{border-collapse:separate;border-spacing:0;font-size:12px;min-width:100%}
+  th,td{padding:7px 8px;text-align:center;border-bottom:1px solid var(--border);white-space:nowrap}
+  thead th{position:sticky;top:0;background:var(--panel2);z-index:2;font-weight:600;color:var(--muted);font-size:11px}
+  thead th.tname{writing-mode:vertical-rl;transform:rotate(180deg);height:120px;text-align:left;padding:8px 4px;vertical-align:bottom}
+  thead th.orgh{text-align:left;min-width:170px;vertical-align:middle}
+  tbody td.orgc{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1;font-weight:600}
+  tbody tr:hover td{filter:brightness(1.15)}
+  tbody tr:hover td.orgc{background:var(--panel2)}
+  .cell{width:26px;height:26px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;cursor:default}
+  .cell.core{background:var(--core);color:var(--core-fg)}
+  .cell.aux{background:var(--aux);color:var(--aux-fg)}
+  .cell.none{background:var(--none);color:var(--none-fg)}
+  .camp{font-size:10px;color:var(--muted);font-weight:400}
+  .cat-fidelity{color:var(--fidelity)} .cat-capability{color:var(--capability)} .cat-custom{color:var(--custom)}
+  /* org detail cards */
+  .orgcard{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+  .orgcard .oh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .orgcard .on{font-weight:700;font-size:15px;color:var(--accent2)}
+  .orgcard .badge{font-size:10px;padding:2px 8px;border:1px solid var(--border);border-radius:20px;color:var(--muted)}
+  .orgcard .ometa{font-size:12px;color:var(--muted);margin:5px 0 8px}
+  .orgcard p{margin:6px 0;font-size:12.5px;color:var(--fg)}
+  .orgcard .note{color:var(--warn);font-size:12px}
+  .orgcard a{color:var(--accent);text-decoration:none;font-size:11px;margin-right:8px}
+  .orgcard a:hover{text-decoration:underline}
+  .pill{display:inline-block;font-size:10px;padding:1px 7px;border-radius:20px;margin:2px 3px 2px 0;background:var(--panel);border:1px solid var(--border)}
+  .pill.core{border-color:var(--core);color:var(--core-fg);background:var(--core)}
+  .pill.aux{border-color:var(--aux);color:var(--aux-fg);background:var(--aux)}
+  /* warnings */
+  .warn{border-left:3px solid var(--warn);padding:10px 14px;background:var(--panel2);border-radius:0 8px 8px 0;margin:10px 0;font-size:13px}
+  .warn b{color:var(--warn)}
+  ul.clean{list-style:none;padding:0;margin:8px 0}
+  ul.clean li{padding:6px 0 6px 22px;position:relative;border-bottom:1px dashed var(--border);font-size:12.5px}
+  ul.clean li:before{content:"▸";position:absolute;left:4px;color:var(--accent)}
+  .footer{text-align:center;color:var(--muted);font-size:11px;margin-top:40px;padding-top:20px;border-top:1px solid var(--border)}
+  .tabs{display:flex;gap:8px;margin-bottom:14px}
+  .tab{padding:7px 14px;border:1px solid var(--border);background:var(--panel);border-radius:7px;cursor:pointer;font-size:12px;color:var(--muted)}
+  .tab.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Benchmark Protocol Survey · 2026-12-06</div>
+  <h1>量化组织评测协议共同性调研</h1>
+  <div class="sub">16 家量化发布方 × 19 个测试项 —— 有没有一个「大家都会跑」的一致性测试？共同性程度如何？</div>
+
+  <div class="card hero">
+    <div class="big" id="verdict"></div>
+    <div class="stat-row">
+      <div class="stat"><div class="num">16</div><div class="lbl">量化组织</div></div>
+      <div class="stat"><div class="num">19</div><div class="lbl">测试项</div></div>
+      <div class="stat"><div class="num" id="stat-common"></div><div class="lbl">最高共同测试覆盖率</div></div>
+      <div class="stat"><div class="num">0</div><div class="lbl">全员都测的测试</div></div>
+    </div>
+  </div>
+
+  <h2>一、测试共同性排行</h2>
+  <div class="card">
+    <div class="sub" style="margin-bottom:14px">横条长度 = 使用该测试的组织数；<span style="color:var(--core)">深绿</span> = 核心指标（定期发布都报），<span style="color:var(--aux)">蓝</span> = 辅助/部分/第三方。按总使用数降序。</div>
+    <div id="ranking"></div>
+    <div class="legend">
+      <span><i class="catdot" style="background:var(--fidelity)"></i>分布保真度（量化专用）</span>
+      <span><i class="catdot" style="background:var(--capability)"></i>下游能力（通用基准）</span>
+      <span><i class="catdot" style="background:var(--custom)"></i>自定义 / 轨迹级</span>
+    </div>
+  </div>
+
+  <h2>二、组织 × 测试矩阵</h2>
+  <div class="card" style="padding:14px">
+    <div class="sub" style="padding:0 6px 12px">行 = 组织，列 = 测试。<span class="cell core" style="width:16px;height:16px">2</span> 核心　<span class="cell aux" style="width:16px;height:16px">1</span> 辅助　<span class="cell none" style="width:16px;height:16px">·</span> 不用。点组织名可跳到详情。</div>
+    <div class="tablewrap"><table id="matrix"></table></div>
+  </div>
+
+  <h2>三、各组织评测协议详情</h2>
+  <div class="tabs">
+    <div class="tab active" data-f="all">全部</div>
+    <div class="tab" data-f="GGUF">GGUF 阵营</div>
+    <div class="tab" data-f="capability">重下游能力</div>
+    <div class="tab" data-f="fidelity">重保真度</div>
+  </div>
+  <div id="orgcards"></div>
+
+  <h2>四、结论：共同性的真实程度</h2>
+  <div class="card">
+    <h3>✅ 有共同性，但只在「分布保真度」层</h3>
+    <ul class="clean" id="conclusions"></ul>
+    <h3 style="color:var(--warn);margin-top:20px">⚠️ 即使同一测试，口径也常常不可比</h3>
+    <ul class="clean" id="warnings"></ul>
+    <div class="warn" style="margin-top:18px">
+      <b>一句话结论：</b><span id="oneliner"></span>
+    </div>
+  </div>
+
+  <div class="footer">数据来源：各组织 GitHub / Hugging Face 模型卡 / 官方文档 · 币种与分数口径见「警告」段 · 生成于 2026-12-06</div>
+</div>
+
+<script>
+const DATA = {
+  "meta": {
+    "title": "量化组织评测协议共同性调研",
+    "date": "2026-12-06",
+    "org_count": 16,
+    "legend": {
+      "2": "核心指标（每次发布都报 / 定期跑）",
+      "1": "辅助指标（偶尔报 / 部分档 / 第三方补测）",
+      "0": "不用 / 未公布 / 明确反对"
+    },
+    "categories": {
+      "fidelity": "分布保真度（量化专用）",
+      "capability": "下游能力（通用基准）",
+      "custom": "自定义 / 轨迹级"
+    }
+  },
+  "tests": [
+    {"id": "wikitext2_ppl", "name": "WikiText-2 PPL", "cat": "fidelity", "desc": "在 WikiText-2 语料上的困惑度，衡量 next-token 分布是否被量化破坏"},
+    {"id": "kld", "name": "KL 散度", "cat": "fidelity", "desc": "量化模型相对原模型的输出分布偏移；公认最能抓「对翻错」的指标"},
+    {"id": "top1", "name": "Top-1 一致率", "cat": "fidelity", "desc": "量化模型与原模型 argmax 预测相同的比例"},
+    {"id": "other_ppl", "name": "其他语料 PPL", "cat": "fidelity", "desc": "C4 / FineWeb-Edu / tiny_shakespeare 等语料的困惑度"},
+    {"id": "divergence", "name": "轨迹级 Divergence", "cat": "fidelity", "desc": "多 token 贪心解码轨迹对比（如 Unsloth Divergence-300@32）"},
+    {"id": "mmlu", "name": "MMLU 系列", "cat": "capability", "desc": "MMLU / MMLU-Pro / MMLU-Redux / CMMLU 等多学科知识"},
+    {"id": "gsm8k", "name": "GSM8K", "cat": "capability", "desc": "小学数学应用题推理"},
+    {"id": "aime", "name": "AIME", "cat": "capability", "desc": "AIME25 / AIME26 竞赛数学"},
+    {"id": "gpqa", "name": "GPQA-Diamond", "cat": "capability", "desc": "研究生级科学问答"},
+    {"id": "humaneval", "name": "HumanEval", "cat": "capability", "desc": "HumanEval / HumanEval+ 代码生成 pass@1"},
+    {"id": "lcb", "name": "LiveCodeBench", "cat": "capability", "desc": "在线代码竞赛题"},
+    {"id": "swebench", "name": "SWE-bench", "cat": "capability", "desc": "SWE-bench Verified / mini / Pro 软件工程"},
+    {"id": "tbench", "name": "Terminal-Bench", "cat": "capability", "desc": "终端智能体任务 2.1 / 4.1"},
+    {"id": "ifeval", "name": "IFEval", "cat": "capability", "desc": "指令遵循"},
+    {"id": "bfcl", "name": "BFCL 工具调用", "cat": "capability", "desc": "Berkeley Function Calling Leaderboard 函数调用"},
+    {"id": "commonsense", "name": "常识推理", "cat": "capability", "desc": "ARC / HellaSwag / PIQA / WinoGrande 等 zero-shot"},
+    {"id": "ruler", "name": "RULER 长上下文", "cat": "capability", "desc": "长上下文 needle / 检索能力"},
+    {"id": "vision", "name": "视觉基准", "cat": "capability", "desc": "多模态 / 视觉理解"},
+    {"id": "heldout", "name": "自定义 held-out", "cat": "custom", "desc": "各家自建的拒答 / 安全 / 同语言 / 对话等留出集"}
+  ],
+  "orgs": [
+    {
+      "id": "unsloth", "name": "Unsloth", "camp": "GGUF", "method": "Dynamic V3.1",
+      "sources": ["https://unsloth.ai/blog/dynamic-v2", "https://unsloth.ai/docs/zh/ji-chu/dynamic-3.0-ggufs", "https://www.unsloth.ai/docs/zh/mo-xing/qwen3.5/gguf-benchmarks"],
+      "baseline": "BF16（另对比 Q8_0 / Google QAT / 标准 imatrix）",
+      "protocol": "黄金标准是 KLD（对 BF16，故意用标准 wikitext 而非自家校准集以避开过拟合）；5-shot MMLU 用自建框架（先复现官方分到 0.1 分内）；Dynamic 3.0 起加 Divergence-300@32。官方承认 top-1 单 token 不能反映推理。",
+      "tests": {"wikitext2_ppl": 1, "kld": 2, "top1": 2, "mmlu": 2, "divergence": 2, "bfcl": 1, "ruler": 1, "vision": 1},
+      "note": "评测最系统的一家；量化档最全（Qwen4 21 档）。"
+    },
+    {
+      "id": "atomicchat", "name": "AtomicChat", "camp": "GGUF", "method": "Atomic Dynamic (AD)",
+      "sources": ["https://huggingface.co/AtomicChat/Qwen3.8-27B-Uncensored-GGUF", "https://huggingface.co/AtomicChat/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-GGUF", "https://huggingface.co/datasets/AtomicChat/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-GGUF-metrics"],
+      "baseline": "BF16 原权重（禁版模型对「abliterated 自身」）",
+      "protocol": "每文件单独测，公开 metrics repo 原始日志；KLD/top-1 用中立 held-out 文本；同 llama.cpp build、greedy、thinking budget 3072；MMLU 500 题配 McNemar 检验；另测 XSTest 过度拒答、JailbreakBench、同语言作答、MTP 草稿接受率。校准用模型自身 chat template 渲染的语料。",
+      "tests": {"kld": 2, "top1": 2, "mmlu": 2, "bfcl": 1, "heldout": 2},
+      "note": "最透明：逐文件 + 原始日志 + 与别家同名文件同台对比。"
+    },
+    {
+      "id": "prism", "name": "prism-ml", "camp": "GGUF / 三值", "method": "Ternary Bonsai 1.58-bit",
+      "sources": ["https://huggingface.co/Hagwell/Ternary-Bonsai-1.7B-gguf", "https://prismml.com"],
+      "baseline": "FP16",
+      "protocol": "保真度用 llama-perplexity --kl-divergence（wikitext-2, 20 chunks, ctx 512）对 FP16，报 mean KL / top-1 / PPL ratio；能力用 EvalScope v1.4.2 + vLLM 0.15.1 on H100 跑 14–20 项取平均；另自定义 Intelligence Density = -ln(1-score/100)/size_GB。",
+      "tests": {"wikitext2_ppl": 1, "kld": 1, "top1": 1, "mmlu": 2, "gsm8k": 2, "humaneval": 2, "bfcl": 2, "aime": 2, "lcb": 2, "ifeval": 2, "swebench": 1, "tbench": 1},
+      "note": "下游覆盖面最广（14–20 项），但基线是 FP16 且三值近乎无损。"
+    },
+    {
+      "id": "huihui", "name": "huihui-ai", "camp": "GGUF/AWQ/GPTQ", "method": "abliterated + 标准量化",
+      "sources": ["https://huggingface.co/huihui-ai", "https://yololab.net/archives/huihui-qwen3-8-27b-abliterated-gguf-quantization-layer-mtp-vision-2026"],
+      "baseline": "base FP8 / abliterated 自身",
+      "protocol": "WikiText-2 PPL 6.96 仅作 fluency sanity check；能力保留用 paired 表：MMLU 300、MMLU-Pro 250、GSM8K 150、CMMLU 500 题对 base FP8。样本数小且零散，未形成固定协议；部分质量数据由第三方（Groxaxo / TelperionAI）补测。",
+      "tests": {"wikitext2_ppl": 2, "mmlu": 2, "gsm8k": 2},
+      "note": "重点是去审查（abliteration）而非量化质量，评测不成体系。"
+    },
+    {
+      "id": "orcarouter", "name": "orcarouter", "camp": "GGUF", "method": "OrcaSAQ（方法未公开）",
+      "sources": ["https://huggingface.co/orcarouter/OrcaSAQ-2-27B", "https://www.aimodeling.com/news/slug/orcasaq2-3-bit-qwen-quantization"],
+      "baseline": "BF16 原模型",
+      "protocol": "WikiText-2 PPL（16,376 predicted tokens）+ top-1 agreement + mean KLD，KLD 分 prose/code 两语料；同一 llama.cpp/NInfer build、greedy。另 SWE-bench Verified 70.0%、Terminal-Bench 2.1 58.4%，但明确标注「公共参照点，非同 harness 严格对比」。还对比 Unsloth/Bartowski 同档文件 KLD。",
+      "tests": {"wikitext2_ppl": 2, "kld": 2, "top1": 2, "swebench": 1, "tbench": 1},
+      "note": "保真度三件套齐全；但 SAQ 方法是黑盒，只能拿工件不能复现。"
+    },
+    {
+      "id": "ista", "name": "ISTA-DASLab", "camp": "GGUF", "method": "GSQ-RCO",
+      "sources": ["https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF", "arXiv:2604.18556", "arXiv:2605.00649"],
+      "baseline": "BF16（PPL 7.05/11.45/8.14，ZS 74.34）",
+      "protocol": "学术级：wikitext2/C4/FineWeb-Edu 三套 PPL；5 项 zero-shot（arc_easy/arc_challenge/hellaswag/winogrande/piqa）平均 + recovery%；推理基准 AIME25 / GPQA-Diamond / LiveCodeBench v6。imatrix 用 1000×4096 token；公开 tensor-allocation/.rco-allocation.txt 与逐张量直方图，可不开模型复核。另附同场 Unsloth UD 对照。",
+      "tests": {"wikitext2_ppl": 2, "other_ppl": 2, "commonsense": 2, "aime": 2, "gpqa": 2, "lcb": 2},
+      "note": "可审计性最强；有论文 + 代码 + 逐张量证据。"
+    },
+    {
+      "id": "0bserverx", "name": "0bserverx", "camp": "GGUF", "method": "RVN / Heretic",
+      "sources": ["https://huggingface.co/0bserverx/Muse-Glimmer-30B-Heretic-Uncensored-GGUF", "https://huggingface.co/0bserverx/RVN-Qwen3.8-Flash-Next-Abliterated-Uncensored-GGUF"],
+      "baseline": "F16 / 官方 Q6_K",
+      "protocol": "只量化「量化造成的退化」，明确定位「不报 MMLU 等综合能力分」。WikiText-2 PPL（150×2048-token chunk 或 32×2048）对 Q6_K 比 Δ；tiny_shakespeare PPL sanity；lm-eval-harness 0.4.13 跑 IFEval/GSM8K/BBH 子集（全量无 --limit，seed 0）；附 MTP 加速比与 tensor 审计。曾主动披露某批文件误标 imatrix。",
+      "tests": {"wikitext2_ppl": 2, "other_ppl": 1, "ifeval": 1, "gsm8k": 1, "heldout": 1},
+      "note": "唯一公开自我更正 imatrix 误标的发布方。"
+    },
+    {
+      "id": "radixark", "name": "RadixArk", "camp": "NVFP4 / safetensors", "method": "NVIDIA ModelOpt NVFP4",
+      "sources": ["https://huggingface.co/RadixArk/Qwen3.8-27B-NVFP4", "https://huggingface.co/RadixArk/GLM-5.3-Flash-NVFP4", "https://radixark.ai/blog/daisyrose-27b"],
+      "baseline": "BF16 参考分",
+      "protocol": "不测 KLD/PPL，走「下游准确率 + 合规门槛」路线：GSM8K 全量 1319 题（thinking，temp1.0/top_p0.95/top_k20）、Terminal-Bench 2.1（Claude Code harness）、AIME2026（30题×16 rollouts×4 seeds）；设 minimum_accuracy/empty_generations=0/truncations=0/OOM=0 硬门槛写入 qualification.json 附 SHA-256。校准 = 1024 条 cnn_dailymail train，与 GSM8K/T-Bench 完全分离。",
+      "tests": {"gsm8k": 2, "tbench": 2, "aime": 2, "gpqa": 1, "swebench": 1},
+      "note": "唯一不做保真度指标、纯看任务准确率 + 硬门槛的一家。"
+    },
+    {
+      "id": "bartowski", "name": "Bartowski", "camp": "GGUF", "method": "imatrix + 动态张量分配",
+      "sources": ["https://huggingface.co/bartowski", "HF 博客：quantization and imatrix datasets"],
+      "baseline": "F16 / Q8_0",
+      "protocol": "全档开 imatrix；用 llama-perplexity --kl-divergence 在 wikitext-2（512 ctx）测 KLD。曾用「degrade-one」法：全张量 Q8_0，逐个压 q2_k 测 KLD，1000+ 组实验 / 96 小时，据此重写 use_more_bits 张量分配规则。公开讨论 imatrix 语料多样性与「校准-评测分离」陷阱。",
+      "tests": {"wikitext2_ppl": 1, "kld": 2},
+      "note": "GGUF 生态最广泛使用的量化发布方之一，KLD 方法论影响深远。"
+    },
+    {
+      "id": "mradermacher", "name": "mradermacher", "camp": "GGUF", "method": "i1 / imatrix",
+      "sources": ["https://huggingface.co/mradermacher"],
+      "baseline": "引用上游曲线",
+      "protocol": "主要做 i1（imatrix）量化，README 给体积/档位建议 + 引用 ikawrakow 的量化质量曲线图与 Artefact2 的 gist，不逐文件报 KLD/PPL。质量主张依赖上游曲线而非自测。",
+      "tests": {"wikitext2_ppl": 1},
+      "note": "产量极高，但质量数据靠引用，不自己做逐文件评测。"
+    },
+    {
+      "id": "hquants", "name": "hugging-quants", "camp": "GPTQ/AWQ/FP8/Quanto", "method": "多格式转换",
+      "sources": ["https://huggingface.co/hugging-quants"],
+      "baseline": "不统一",
+      "protocol": "以 GPTQ/AWQ/FP8/Quanto 等多格式转换发布为主，逐卡质量数字少。官方强调「同一 bit 宽度不等于同一数值行为」，提醒不要拿不同工具链的 INT4 互相比。",
+      "tests": {},
+      "note": "几乎不发布量化质量评测数据，重转换轻测量。"
+    },
+    {
+      "id": "turboderp", "name": "turboderp (ExLlamaV3)", "camp": "EXL3", "method": "EXL2 / EXL3",
+      "sources": ["https://huggingface.co/turboderp"],
+      "baseline": "FP16 / BF16",
+      "protocol": "PPL（wikitext-2，常 10 rows）+ KL-div vs FP16/BF16 + top-1 agreement + HumanEval pass@1（注 reasoning disabled）。例：ExL3 逐档给 2.25/3/4/5/6/8 bpw 的 KLD（wiki2 20k token）与 top-1 84.78%→98.36%。新版 Flash-Next 卡改用 EvalScope 跑 GPQA-D / ERQA / SWE-bench mini 的 agent 分 + mean KLD。",
+      "tests": {"wikitext2_ppl": 2, "kld": 2, "top1": 2, "humaneval": 2, "gpqa": 1, "swebench": 1},
+      "note": "非 GGUF 阵营里保真度数据最密的一家。"
+    },
+    {
+      "id": "ikawrakow", "name": "ikawrakow", "camp": "ik_llama.cpp", "method": "IQ 系列 / 自定义",
+      "sources": ["https://github.com/ikawrakow/ik_llama.cpp"],
+      "baseline": "F16",
+      "protocol": "主要是 wiki.test.raw / wikitext-2 上的 PPL（如 IQ3_XXS 表：LLaMA-v2-7B 6.3013、13B 5.4469、70B 3.7268；另有 4096 ctx 表）。明确讨论 llama.cpp 的 PPL 与 Python 工具算出的 PPL 不可直接比，主张用「相对 f16 的比值 / ΔPPL」跨工具比较。",
+      "tests": {"wikitext2_ppl": 2},
+      "note": "IQ 量化发明者；mradermacher 等大量发布方引用其曲线。"
+    },
+    {
+      "id": "gptqmodel", "name": "ModelCloud / GPTQModel", "camp": "GPTQ", "method": "GPTQ / SmoothMSE",
+      "sources": ["https://github.com/ModelCloud/GPTQModel"],
+      "baseline": "不强调逐文件配对",
+      "protocol": "官方 README 明确写「强烈建议别用 PPL 验证量化后质量，PPL 只用于回归测试」；集成 lm-eval（≥0.4.7）与 evalplus，报 ARC-Challenge / HumanEval，支持 GSM8K Platinum / MMLU-Pro。新版本用 SmoothMSE（3-bit RTN 下 WikiText-2 PPL 降 30%）。",
+      "tests": {"wikitext2_ppl": 1, "mmlu": 2, "humaneval": 2, "gsm8k": 1},
+      "note": "明确反对唯 PPL 论，主张下游 lm-eval。"
+    },
+    {
+      "id": "autoawq", "name": "AutoAWQ", "camp": "AWQ", "method": "AWQ (W4A16)",
+      "sources": ["https://github.com/casper-hansen/AutoAWQ", "AWQ 论文"],
+      "baseline": "FP16",
+      "protocol": "原 AWQ 论文报 WikiText-2 PPL（LLaMA-7B FP16 5.68→AWQ 5.78→RTN 5.96）+ 常识推理套件（HellaSwag/PIQA/ARC/WinoGrande）+ Vicuna 对话基准。工具本身无内置评测，2025-05 归档，AWQ 能力转由 vLLM llm-compressor 承接。",
+      "tests": {"wikitext2_ppl": 2, "commonsense": 2, "heldout": 1},
+      "note": "论文期有完整数据，工具期评测能力弱。"
+    },
+    {
+      "id": "nvidia", "name": "NVIDIA / MXFP4", "camp": "MXFP4 / ModelOpt", "method": "gpt-oss 原生 MXFP4 + QAT",
+      "sources": ["https://huggingface.co/openai/gpt-oss-120b", "NVIDIA Model Optimizer 文档"],
+      "baseline": "无配对差值（模型级分数）",
+      "protocol": "gpt-oss 的 MoE 权重原生 MXFP4（4.25 bpw，>90% 参数），官方卡报 MMLU 90.0、GPQA-D 80.1、AIME25 92.5、SWE-bench 62.4 等（按 reasoning effort 分档）；NVIDIA ModelOpt 提供 PTQ→QAT 流程，用 SFT+QAT 恢复精度。注意这些是「模型整体能力」而非「量化 vs 原版」的配对差值。",
+      "tests": {"mmlu": 2, "gpqa": 2, "aime": 2, "swebench": 2},
+      "note": "报的是模型级绝对分，不是量化退化量，与 GGUF 阵营不可直接并列。"
+    }
+  ]
+};
+
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>[...el.querySelectorAll(s)];
+
+function usedCount(t){
+  let c=0,core=0,aux=0;
+  DATA.orgs.forEach(o=>{const v=o.tests[t.id]||0; if(v>0)c++; if(v===2)core++; if(v===1)aux++;});
+  return {c,core,aux};
+}
+function catColor(cat){return cat==='fidelity'?'var(--fidelity)':cat==='capability'?'var(--capability)':'var(--custom)';}
+
+function buildVerdict(){
+  const rank=[...DATA.tests].map(t=>({t,...usedCount(t)})).sort((a,b)=>b.c-a.c);
+  const top=rank[0];
+  $('#verdict').innerHTML = `结论先行：<b>没有任何一个测试被全部 16 家组织采用。</b>覆盖面最广的是 <b>${top.t.name}（${top.c}/16 家，${Math.round(top.c/16*100)}%）</b>，其次是 MMLU 系列和 KL 散度（各 6 家）。共同性集中分布在「分布保真度」这一类量化专用指标上；一旦进入具体下游能力测试（GSM8K / AIME / GPQA / HumanEval），各家就各跑各的，口径与 harness 差异巨大，<b>无法直接横向排名</b>。`;
+  $('#stat-common').textContent = Math.round(top.c/16*100)+'%';
+}
+
+function buildRanking(){
+  const rank=[...DATA.tests].map(t=>({t,...usedCount(t)})).sort((a,b)=>b.c-a.c || b.core-a.core);
+  const max=16;
+  $('#ranking').innerHTML = rank.map(({t,c,core,aux})=>`
+    <div class="rank-row" title="${t.desc}">
+      <div class="rank-name"><span class="catdot" style="background:${catColor(t.cat)}"></span>${t.name}</div>
+      <div class="rank-bar"><div class="seg-core" style="width:${core/max*100}%"></div><div class="seg-aux" style="width:${aux/max*100}%"></div></div>
+      <div class="rank-val">${c}/16</div>
+    </div>`).join('');
+}
+
+function buildMatrix(){
+  const tests=DATA.tests;
+  const cats={fidelity:0,capability:0,custom:0};
+  let head1='<tr><thead><th class="orgh" rowspan="2">组织 / 阵营</th>';
+  // group header
+  let groups=[];
+  tests.forEach(t=>{const last=groups[groups.length-1]; if(last&&last.cat===t.cat)last.n++; else groups.push({cat:t.cat,n:1});});
+  groups.forEach(g=>{head1+=`<th colspan="${g.n}" style="color:${catColor(g.cat)}">${DATA.meta.categories[g.cat]}</th>`;});
+  head1+='</tr><tr>';
+  tests.forEach(t=>{head1+=`<th class="tname" title="${t.desc}">${t.name}</th>`;});
+  head1+='</tr></thead>';
+  let body='<tbody>';
+  DATA.orgs.forEach(o=>{
+    body+=`<tr><td class="orgc"><a href="#org-${o.id}" style="color:var(--accent2);text-decoration:none">${o.name}</a><br><span class="camp">${o.camp}</span></td>`;
+    tests.forEach(t=>{
+      const v=o.tests[t.id]||0;
+      const label=v===2?'2':v===1?'1':'·';
+      body+=`<td><span class="cell ${v===2?'core':v===1?'aux':'none'}" title="${o.name} · ${t.name}">${label}</span></td>`;
+    });
+    body+='</tr>';
+  });
+  body+='</tbody>';
+  $('#matrix').innerHTML=head1+body;
+}
+
+function orgTags(o){
+  return DATA.tests.filter(t=>(o.tests[t.id]||0)>0).sort((a,b)=>(o.tests[b.id]||0)-(o.tests[a.id]||0)).map(t=>{
+    const v=o.tests[t.id]; return `<span class="pill ${v===2?'core':'aux'}" title="${t.desc}">${t.name}</span>`;
+  }).join('');
+}
+function buildOrgs(){
+  $('#orgcards').innerHTML=DATA.orgs.map(o=>`
+    <div class="orgcard" id="org-${o.id}" data-camp="${o.camp}" data-method="${o.method}">
+      <div class="oh"><span class="on">${o.name}</span><span class="badge">${o.camp} · ${o.method}</span></div>
+      <div class="ometa"><b>基线：</b>${o.baseline}</div>
+      <div>${orgTags(o)}</div>
+      <p>${o.protocol}</p>
+      <div class="note">▸ ${o.note}</div>
+      <div style="margin-top:8px">${o.sources.map((s,i)=>`<a href="${s}" target="_blank" rel="noopener">来源${o.sources.length>1?' '+(i+1):''} ↗</a>`).join('')}</div>
+    </div>`).join('');
+}
+
+function buildConclusions(){
+  const items=[
+    `<b>WikiText-2 PPL 是唯一接近“共同语言”的指标</b>：12/16 家采用（7 家当核心、5 家辅助）。但连它都不统一——Unsloth、GPTQModel 明确说 PPL 会因 token 概率互相抵消而失真，只当回归/流畅性 sanity check；有人用 512 ctx，有人用 2048 全块，有人用 strided。`,
+    `<b>保真度三件套（PPL / KLD / Top-1）是量化圈的事实标准</b>：认真发布质量数据的 GGUF 阵营（Unsloth、AtomicChat、orcarouter、Bartowski、turboderp、prism-ml）基本都报 KLD + Top-1。它直接回答“量化后输出分布离原模型多远”，是跨模型唯一相对可比的一层。`,
+    `<b>MMLU 系列覆盖面第二（6/16），却是口径最分裂的</b>：5-shot vs 0-shot、letter-extraction vs loglikelihood（可差 5–15 分）、300/500 题 vs 全量、自建框架 vs lm-eval。Unsloth 为了复现官方分专门重写了 MMLU 实现。`,
+    `<b>下游能力测试没有共同性</b>：GSM8K 5 家、AIME 4 家、GPQA 4 家、HumanEval 3 家、LiveCodeBench 仅 2 家。RadixArk 甚至完全不报 KLD/PPL，只跑 GSM8K + Terminal-Bench + AIME 并设硬门槛；NVIDIA 只报模型级绝对分而非配对差值。`,
+    `<b>“发布方”和“评测方”常常分离</b>：huihui-ai 的质量数据多由第三方（Groxaxo / TelperionAI / Abliterlitics）补测；mradermacher 直接引用 ikawrakow 曲线。这就解释了为什么共同性看起来高——很多数字其实来自同一套上游测量。`
+  ];
+  $('#conclusions').innerHTML=items.map(x=>`<li>${x}</li>`).join('');
+}
+function buildWarnings(){
+  const items=[
+    `<b>KLD 口径</b>：Top-40 截断 vs 全 logits 差很多；参照对象有 BF16 / FP16 / Q8_0 / 禁版自身四种；语料与块长各异（wiki / C4 / 代码 / 自生成 trace，512 vs 2048 vs 全量）。`,
+    `<b>PPL 口径</b>：llama.cpp 顺序遍历 vs Python 随机采样算出的 PPL 不可直接比（ikawrakow 专门讨论）；同模型不同 KV 类型可差 0.0065，跨硬件可差 0.05+；strided vs chunked 同文件 9.66 vs 11.67。`,
+    `<b>校准 / 评测是否分离</b>：做得好的（Unsloth 换标准 wikitext、RadixArk 用 cnn_dailymail 校准 + GSM8K 评测、ISTA 用 1000×4096 imatrix）明确分离；但多数 imatrix GGUF 用 wiki 校准又用 wiki 测，天然“占便宜”，KLD 更低部分来自领域过拟合而非算法更好。`,
+    `<b>下游 harness</b>：RadixArk 的 Terminal-Bench 用 Claude Code 跑 84 题子集；orcarouter 明说“公共参照点、非同 harness”；turboderp 的 HumanEval 关闭 reasoning；prism-ml 用 EvalScope。AIME 单次 pass@1 与 16 rollouts×4 seeds 不可混。`,
+    `<b>同 bit 不等于同质量</b>：不同发布方同叫 Q4_K_M 的 KL 可差近 3 倍——因为不知道校准数据、group size、哪些层留 BF16，跨组织比“同 bit 谁更好”基本无意义。`
+  ];
+  $('#warnings').innerHTML=items.map(x=>`<li>${x}</li>`).join('');
+  $('#oneliner').textContent='要横向比，唯一稳的最小公共轴是「同一 base + 同一引擎/kernel + 同一评测语料与上下文 + 都相对 BF16 算全 logits KLD + Top-1」——这只覆盖 GGUF 保真度阵营；WikiText-2 PPL 仅作趋势参考，MMLU/GSM8K/Terminal-Bench 只当“能力未崩”的定性证据，不要跨组织排座次。';
+}
+
+function bindTabs(){
+  $$('.tab').forEach(tab=>tab.addEventListener('click',()=>{
+    $$('.tab').forEach(t=>t.classList.remove('active')); tab.classList.add('active');
+    const f=tab.dataset.f;
+    $$('.orgcard').forEach(c=>{
+      let show=true;
+      if(f==='GGUF') show=c.dataset.camp.includes('GGUF');
+      else if(f==='fidelity') show=(c.dataset.method||'').length>0 && DATA.orgs.find(o=>'org-'+o.id===c.id && Object.entries(o.tests).filter(([k,v])=>v===2 && ['kld','top1','wikitext2_ppl'].includes(k)).length>=2);
+      else if(f==='capability') show=DATA.orgs.find(o=>'org-'+o.id===c.id && Object.entries(o.tests).filter(([k,v])=>v===2 && ['mmlu','gsm8k','aime','gpqa','humaneval','swebench','lcb','tbench'].includes(k)).length>=2);
+      c.classList.toggle('hide',!show);
+    });
+  }));
+}
+
+buildVerdict();
+buildRanking();
+buildMatrix();
+buildOrgs();
+buildConclusions();
+buildWarnings();
+bindTabs();
+</script>
+</body>
+</html>
