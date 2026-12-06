@@ -120,6 +120,10 @@ Takeaway: on a 24GB laptop 5090 you do **not** need to fit all 30GB into VRAM - 
 | 29 | 2× RTX 3060 12GB | llama.cpp master | UD-IQ4_XS + q4_0 KV | 8K / 128K | 89.9 / 58.5 | 1,190 | tensor split 85.9; 4/40-layer offload drops 77 -> 12 | 24 GB + 64 GB | [llamaperf](https://llamaperf.com/report/6b8ef608-7fde-4a10-8a79-381994724334) |
 | 30 | RTX 4090 24GB + 32GB RAM | LM Studio | UD-IQ4_XS, q8_0 KV, `--n-cpu-moe 6` | 165,888 | 67-84 (median 76) | - | 252K input (incl. image) TTFT 76.8 s; MTP code 74->93 | 24 GB | [llamaperf](https://llamaperf.com/report/c556d1bd-8f4a-486a-b8d0-8a9dac0b9224) |
 | 31 | RX 7600 8GB + 60GB RAM | llama.cpp HIP | Q4_K_XL, q8_0 KV, `--n-cpu-moe 99` | 64K | 24-31 | 394 (batch 2048) | 16K/33K/61K/130K recall 4/4; TurboQuant KV costs ~20% | 8 GB | [llamaperf](https://llamaperf.com/report/443fac61-2aa9-4480-8975-6ae88be0daa5) |
+| 32 | RTX 3090 24 GiB | llama.cpp b13023 CUDA 12.8 | ggml-org Q4_K_M, Q8_0 KV, `--n-cpu-moe 4`, MTP off | 131,072 | 43.627 | 2081.853 | 256 output tokens, TTFT 62994.079 ms | 21533 MiB sampled / 62 GiB RAM | [Community run](community/rtx3090-llamacpp-b13023/README.md) |
+| 33 | RTX 3090 24 GiB | llama.cpp b13023 CUDA 12.8 | ggml-org Q4_K_M, Q8_0 KV, `--n-cpu-moe 4`, MTP 1 | 131,072 | 66.846 | 1992.121 | 256 output tokens, TTFT 65830.922 ms, 83.21% draft acceptance | 23767 MiB sampled / 62 GiB RAM | [Community run](community/rtx3090-llamacpp-b13023/README.md) |
+| 34 | RTX 3090 24 GiB | llama.cpp b13023 CUDA 12.8 | ggml-org Q4_K_M, Q8_0 KV, `--n-cpu-moe 4`, MTP 2 | 131,072 | 70.068 | 1986.161 | 256 output tokens, TTFT 66027.581 ms, 65.16% draft acceptance | 23769 MiB sampled / 62 GiB RAM | [Community run](community/rtx3090-llamacpp-b13023/README.md) |
+| 35 | RTX 3090 24 GiB | llama.cpp b13023 CUDA 12.8 | ggml-org Q4_K_M, Q8_0 KV, `--n-cpu-moe 4`, MTP 3 | 131,072 | 60.058 | 1975.219 | 256 output tokens, TTFT 66395.007 ms, 47.77% draft acceptance | 23769 MiB sampled / 62 GiB RAM | [Community run](community/rtx3090-llamacpp-b13023/README.md) |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="dark/qwen4-rtx3090-freetoken.png">

@@ -120,6 +120,10 @@
 | 29 | 2× RTX 3060 12GB | llama.cpp master | UD-IQ4_XS + q4_0 KV | 8K / 128K | 89.9 / 58.5 | 1,190 | 张量切分 85.9；4/40 层 offload 从 77 崩到 12 | 24 GB + 64 GB | [llamaperf](https://llamaperf.com/report/6b8ef608-7fde-4a10-8a79-381994724334) |
 | 30 | RTX 4090 24GB + 32GB RAM | LM Studio | UD-IQ4_XS，q8_0 KV，`--n-cpu-moe 6` | 165,888 | 67–84（中位 76） | — | 252K 输入（含图）TTFT 76.8 s；MTP 代码 74→93 | 24 GB | [llamaperf](https://llamaperf.com/report/c556d1bd-8f4a-486a-b8d0-8a9dac0b9224) |
 | 31 | RX 7600 8GB + 60GB RAM | llama.cpp HIP | Q4_K_XL，q8_0 KV，`--n-cpu-moe 99` | 64K | 24–31 | 394（batch 2048） | 16K/33K/61K/130K 召回 4/4；TurboQuant KV 反慢 20% | 8 GB | [llamaperf](https://llamaperf.com/report/443fac61-2aa9-4480-8975-6ae88be0daa5) |
+| 32 | RTX 3090 24 GiB | llama.cpp b13023 CUDA 12.8 | ggml-org Q4_K_M, Q8_0 KV, `--n-cpu-moe 4`, MTP 关闭 | 131,072 | 43.627 | 2081.853 | 256 输出；TTFT 62994.079 ms | 21533 MiB（采样）/ 62 GiB RAM | [社区实测](community/rtx3090-llamacpp-b13023/README.md) |
+| 33 | RTX 3090 24 GiB | llama.cpp b13023 CUDA 12.8 | ggml-org Q4_K_M, Q8_0 KV, `--n-cpu-moe 4`, MTP 1 | 131,072 | 66.846 | 1992.121 | 256 输出；TTFT 65830.922 ms；草稿接受率 83.21% | 23767 MiB（采样）/ 62 GiB RAM | [社区实测](community/rtx3090-llamacpp-b13023/README.md) |
+| 34 | RTX 3090 24 GiB | llama.cpp b13023 CUDA 12.8 | ggml-org Q4_K_M, Q8_0 KV, `--n-cpu-moe 4`, MTP 2 | 131,072 | 70.068 | 1986.161 | 256 输出；TTFT 66027.581 ms；草稿接受率 65.16% | 23769 MiB（采样）/ 62 GiB RAM | [社区实测](community/rtx3090-llamacpp-b13023/README.md) |
+| 35 | RTX 3090 24 GiB | llama.cpp b13023 CUDA 12.8 | ggml-org Q4_K_M, Q8_0 KV, `--n-cpu-moe 4`, MTP 3 | 131,072 | 60.058 | 1975.219 | 256 输出；TTFT 66395.007 ms；草稿接受率 47.77% | 23769 MiB（采样）/ 62 GiB RAM | [社区实测](community/rtx3090-llamacpp-b13023/README.md) |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="dark/qwen4-rtx3090-freetoken.png">
