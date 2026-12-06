@@ -16,11 +16,11 @@ English · [简体中文](README.md)
   <img src="assets/decision/panorama.png" alt="Model selection panorama: size × estimated quality">
 </picture>
 
-> **Why Qwen4-35B-A3B?** The chart above puts all four models on one ruler: the orange Qwen4 line sits high and far left — its Q4 tier scores ~93.2 at only ~20.5GB, while Flash-Next needs 66GB+ to reach ~90, **one-third the size at equal or better quality**. Qwen3.8-27B / Inkling2 Mini start ~22 points lower, so no quant tier closes the gap. This is a directional cross-evaluation-set estimate, not a precise measurement. **Full data, two-tier duel and dual lens → [decision.html](decision.html)**.
+> **Why Qwen4-35B-A3B?** The chart above puts all four models on one ruler: the orange Qwen4 line sits high and far left — its Q4 tier scores ~93.2 at only ~20.5GB, while Flash-Next needs 66GB+ to reach ~90, **one-third the size at equal or better quality**. Qwen3.8-27B / Inkling2 Mini start ~22 points lower, so no quant tier closes the gap. This is a directional cross-evaluation-set estimate, not a precise measurement. **Full data, two-tier duel and dual lens → [decision.html](assets/decision.html)**.
 
 **Keywords:** Qwen4-35B-A3B benchmark, quantization matrix, speed and quality comparison, GGUF, Unsloth, llama.cpp, Basalt, Strata, vLLM, SGLang, TokenSpeed, FreeToken, RTX 3090, RTX 5090, RTX 5060 Ti, V100, Mac M5, MI355X, B200, MTP, Engram, 千问4 量化 速度 对比.
 
-> The core of this repo is the public "quant × hardware × engine" speed table and details (below and in [BENCHMARKS.md](BENCHMARKS.md)); charts follow light/dark themes.
+> The core of this repo is the public "quant × hardware × engine" speed table and details (below and in [BENCHMARKS.md](assets/BENCHMARKS.md)); charts follow light/dark themes.
 
 ### Hardware speed lookup
 
@@ -95,7 +95,7 @@ Charts from the [official Unsloth Qwen4 guide](https://unsloth.ai/docs/models/qw
 
 > Model: Alibaba Qwen4-35B-A3B (open-sourced 2026-12-03, Apache-2.0)
 > Architecture: 35B total / 3B active MoE + 20B n-gram embedding (Engram/PLE) + 2B MTP, native 1M context, text / image / video
-> Scope of this repo: public measurements crossing quantization tiers, hardware and engines. Full data and sources: [BENCHMARKS.md](BENCHMARKS.md).
+> Scope of this repo: public measurements crossing quantization tiers, hardware and engines. Full data and sources: [BENCHMARKS.md](assets/BENCHMARKS.md).
 
 ## 1. What to use on 24GB
 
@@ -184,7 +184,7 @@ Acceptance rate: about 0.89 at depth 1, 0.68 at depth 2, 0.48–0.51 at depth 3.
 
 ### Find a recipe for your hardware (community measurements, 2026-12-06)
 
-> Each row is one **same-box, same-config** measured recipe: hardware -> engine -> quant/precision -> key flags -> result. Do not compare numbers across rows; match your hardware, then reproduce the settings. Full conditions are in [BENCHMARKS section 1](BENCHMARKS.en.md#1-matrix-overview).
+> Each row is one **same-box, same-config** measured recipe: hardware -> engine -> quant/precision -> key flags -> result. Do not compare numbers across rows; match your hardware, then reproduce the settings. Full conditions are in [BENCHMARKS section 1](assets/BENCHMARKS.en.md#1-matrix-overview).
 
 | Your hardware | Engine | Quant / precision | Key flags & method | Measured result | Best for |
 | --- | --- | --- | --- | --- | --- |
@@ -264,7 +264,7 @@ Qwen4 support entered llama.cpp mainline in [#33626](https://github.com/ggml-org
   --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0.0 --presence-penalty 1.5
 ```
 
-One-command launchers: [`run-24gb.sh`](run-24gb.sh) / [`run-24gb.ps1`](run-24gb.ps1), with overridable parameters. For measurements, append a row using [`benchmarks/README.md`](benchmarks/README.md).
+One-command launchers: [`run-24gb.sh`](assets/run-24gb.sh) / [`run-24gb.ps1`](assets/run-24gb.ps1), with overridable parameters. For measurements, append a row using [`benchmarks/README.md`](assets/benchmarks-README.md).
 
 Gotchas:
 - Disable thinking with top-level `reasoning_effort` or `--reasoning off`; putting it in `chat_template_kwargs` causes HTTP 500.
@@ -298,12 +298,12 @@ A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 shoul
 ## 9. Changelog
 
 - 2026-12-04: Initial version. Full Unsloth 21-quant table, 24GB recommendations, MTP / Engram notes, other 24GB quant sources, 8 official Unsloth charts; repo renamed and given bilingual READMEs, SEO description / topics / aliases / FAQ, benchmark template and one-command scripts.
-- 2026-12-04: Rebuilt as a quantization × hardware × engine benchmark library. Added [BENCHMARKS.md](BENCHMARKS.md) / [BENCHMARKS.en.md](BENCHMARKS.en.md) with public measurements on RTX 3090 / 5090 / 5060 Ti, V100, Mac M5, MI355X and B200 across llama.cpp / Basalt / Strata / FreeToken / TokenSpeed / SGLang / vLLM; repo renamed to `Qwen4-35B-A3B-Benchmarks`.
+- 2026-12-04: Rebuilt as a quantization × hardware × engine benchmark library. Added [BENCHMARKS.md](assets/BENCHMARKS.md) / [BENCHMARKS.en.md](assets/BENCHMARKS.en.md) with public measurements on RTX 3090 / 5090 / 5060 Ti, V100, Mac M5, MI355X and B200 across llama.cpp / Basalt / Strata / FreeToken / TokenSpeed / SGLang / vLLM; repo renamed to `Qwen4-35B-A3B-Benchmarks`.
 - 2026-12-04: Added author's own RTX 5090 Laptop 24GB run (llama.cpp b12973 + UD-IQ4_XS + MTP depth 1): 3,391-4,033 tok/s prefill, up to 157.3 tok/s decode, +22.5% from MTP, 20,960/24,463 MiB VRAM; 8 theme-aware charts and raw data link.
 - 2026-12-06: Added 13 measurements from a cross-source sweep (matrix 18 -> 31 rows): official Strata support (0.2.26+), seppia 1M context on one card, three-engine comparison on 2×3090, a 2014 Xeon old-card test, plus oMLX / LM Studio / RX 7600 personal reports. Added the "Find a recipe for your hardware" table and corrected the stale claim that Strata support was still a PR.
 - 2026-12-06: Added cross-model quantization quality comparison — Top-1 / KLD / benchmark-retention curves (Artificial Analysis style) for Qwen4-35B-A3B / Qwen3.8-27B / Inkling-2-Mini / Qwen3.8-Flash-Next, with 4 theme-aware SVGs, an offline interactive explorer `quality-explorer.html` and bilingual `QUALITY_COMPARISON.md`; cross-publisher protocols are explicitly marked non-comparable.
 - 2026-12-06: Added the "same-benchmark absolute score matrix" — 8 same-protocol panels / 66 quant variants, tests on the x-axis with one line per variant; includes an offline explorer `benchmark-matrix.html`, bilingual `BENCHMARK_MATRIX.md` and 16 theme-aware SVGs. Sources include ISTA GSQ-RCO's absolute reasoning scores, Qwen4's official four-model table, and KLX / LAMQ personal-repo paired evaluations; every protocol and dispute is annotated.
-- 2026-12-06: Added the [Decision Explorer](decision.html) — turns "which model / quant to pick" into an actionable verdict: a conclusion-first card at the top (why 24GB users should pick Qwen4 Q4 over 27B / Inkling / Flash-Next), a panorama scatter plot (size × estimated comparable score with a 24GB line), and a duel bench with an inequality check. Method: Qwen's official 12-test same-ruler baseline × each tier's fidelity, a directional cross-evaluation-set estimate. Data: `assets/decision/data.json`.
+- 2026-12-06: Added the [Decision Explorer](assets/decision.html) — turns "which model / quant to pick" into an actionable verdict: a conclusion-first card at the top (why 24GB users should pick Qwen4 Q4 over 27B / Inkling / Flash-Next), a panorama scatter plot (size × estimated comparable score with a 24GB line), and a duel bench with an inequality check. Method: Qwen's official 12-test same-ruler baseline × each tier's fidelity, a directional cross-evaluation-set estimate. Data: `assets/decision/data.json`.
 - 2026-12-06: Expanded the explorer 37→51 tiers across 7 real publisher panels (27B: ISTA/KLX/superalesha, 18 tiers; Inkling: LAMQ/QUASAR, 8 tiers); filled circle = primary panel, diamond = supplementary. Qwen4's other quantizers are flagged as a data gap (no same-protocol per-tier measurements) rather than fabricated. Added a static panorama `assets/decision/panorama.svg` (light/dark) at the top of the README; removed 13 old comparison-image embeds from the homepage (image files kept for the interactive explorers).
 - 2026-12-06: Added a **color legend to the bottom-right of the homepage panorama** (static SVG) — one entry per line (8 lines = model × quantizer), color-coded by model, solid = primary / dashed = supplementary publisher, with tier counts. The legend is generated from data.json panels and grouped by model. GitHub homepage `<img>` does not execute JS so hover details are not possible there; the legend stands in, while hover interaction remains in `decision.html`.
 - 2026-12-06: The panorama now has **two switchable lenses**. Lens A (task-score retention, for the verdict) adds 27B's 3 UD@ISTA same-protocol re-test tiers → 51→54 tiers / 8 panels, giving **an Unsloth line for all four models**. Lens B (Unsloth same-source Top-1) is new: same publisher, same Dynamic v3.1, comparing per-tier Top-1 curves of Qwen4 (21) / Flash-Next (10) / Inkling (9); 27B's official tier table is image-only with only scattered anchors, explicitly flagged as a gap rather than fabricated. Lens B is token-level agreement, not capability retention — it is not subtracted from Lens A scores and does not feed the duel bench. Unsloth's four official model pages were re-checked online for per-tier metric coverage.
@@ -313,7 +313,7 @@ A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 shoul
 
 ## 10. Sources
 
-- Project docs: [Project summary](docs/PROJECT_SUMMARY.en.md) · [AI handoff](docs/HANDOFF.en.md)
+- Project docs: [Project summary](assets/PROJECT_SUMMARY.en.md) · [AI handoff](assets/HANDOFF.en.md)
 - [Unsloth: Qwen4-35B-A3B run guide](https://unsloth.ai/docs/models/qwen4) (quant table, speeds, MTP, Engram swapping, 24GB advice)
 - [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF)
 - [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)
