@@ -1,4 +1,4 @@
-# AI 交接文档 — Qwen4-35B-A3B-Benchmarks
+# AI 交接文档 — qwen4-35b-a3b-benchmarks
 
 [English](HANDOFF.en.md) · 简体中文 · [项目总结](PROJECT_SUMMARY.md)
 
@@ -14,7 +14,7 @@
 
 ## 2. 当前仓库状态
 
-- 名称：`lifeidle/Qwen4-35B-A3B-Benchmarks`（https://github.com/lifeidle/Qwen4-35B-A3B-Benchmarks）
+- 名称：`lifeidle/qwen4-35b-a3b-benchmarks`（https://github.com/lifeidle/qwen4-35b-a3b-benchmarks）
 - 默认分支：`main`；公开仓库；About 为 232 字符关键词描述；Topics 20 个。
 - 改名历史：`qwen4-35b-a3b-5090-24gb` → `Qwen4-35B-A3B-5090-Laptop-24GB` → 现名。**不要再改名。**
 - 注意：旧名 `Qwen4-35B-A3B-5090-Laptop-24GB` 现在是一个**不同的仓库**，里面是作者的原始实测；不要和主库混淆。
