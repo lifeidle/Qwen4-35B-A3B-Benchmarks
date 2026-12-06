@@ -310,6 +310,7 @@ A：不能。Basalt 只支持 Blackwell（sm_120，RTX 50 系）；3090 / 4090 �
 - 2026-12-06：首页精简——全景图解读压缩为一段（为什么选 Qwen4 + 大致水准），详情引导点 `decision.html`，并点明本仓主体是设备实测数据。全景图图例模型名改为完整可识别名（Flash → 千问3.8 Flash-Next、27B → 千问3.8-27B）。新增 `assets/decision/speed-by-hardware.svg`（中英 × 明暗四版）——从速查表提炼 18 个代表性设备 × 引擎组合的横向解码速度条图，按引擎着色，放在硬件速度表格上方；seppia 的 HumanEval 峰值已注明排除。
 - 2026-12-06：新增 RTX Spark（MSI EdgeMesa 57.8→67.3）、DGX Spark（48.06/49.10，4 并发 140.9）、ASUS GX10（112.03）、Apple M1/M2/M3/M5、AMD PRO 395（92 / 82.1）与 R9700（191）等真实 Qwen4 量化数字，**全部并入原「硬件速度速查」表与同一张 `speed-by-hardware.svg`，按 tok/s 降序**，不再单设家用设备图 / 板块；删除代理基准图与 `unified-speed*.svg`。PRO 495 截至当日未找到公开单流数字，明确标注。
 - 2026-12-06：顶部图右下角加仓库地址；因 SVG 在微信中不能正常分享，首页图片改用 **2 倍分辨率 PNG**（hero / 全景 / 速度图，中英 × 明暗共 8 张，新增生成器 `.workbuddy/tools/svg_to_png.py` 用 Edge 渲染），README 双语图片引用全部切到 `.png`；SVG 文件保留给交互页使用。全景图底部同时加高，避免图注压住 X 轴刻度。
+- 2026-12-06：并入社区 PR #1（@2409324124）单张 RTX 3090 / llama.cpp b13023 实测：Q4_K_M + Q8_0 MTP 在 128K 输入下 MTP depth 2 把解码从 43.627 提到 70.068 tok/s（96 请求 / 32 组合原始 CSV 已存 `assets/community/rtx3090-llamacpp-b13023/`），矩阵 31→35 行。感谢贡献。
 
 ## 10. 数据来源
 
