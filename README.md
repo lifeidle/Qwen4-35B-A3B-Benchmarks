@@ -58,6 +58,18 @@
 | MI355X | TokenSpeed | MXFP4 | **673 / user** | GSM8K 94.5% | [PR #4173](https://github.com/lightseekorg/tokenspeed/pull/4173) |
 | MI355X | SGLang | BF16 + EAGLE | 494.3（c1） | ISL 8192 / OSL 1024 | [PR #254](https://github.com/sgl-project/sgl-amd-mono/pull/254) |
 
+### 家用 / 小企业设备：速度参考（代理基准）
+
+> ⚠️ 上表是中国用户常见的独显 / 服务器配置跑 **Qwen4-35B-A3B** 的实测。下面这张图补的是**家用 / 小企业常选的统一内存设备**（DGX Spark、Mac、AMD Strix Halo 等）——它们目前**没有公开的 Qwen4-35B-A3B 实测**，故用同为 3B 激活的 **Qwen3-30B-A3B** 作代理基准。**两者模型不同、口径不同，不要直接比较数值**。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/decision/residential-speed-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/decision/residential-speed.svg">
+  <img src="assets/decision/residential-speed.svg" alt="家用设备 30B-A3B 代理基准速度">
+</picture>
+
+> Mac（M5 Ultra 162 / M5 Max 152 tok/s）与 AMD Strix Halo 395（约 86.9）靠统一内存大带宽领先；DGX Spark GB10 约 74.2。AMD 新出的 Pro 495（192GB）带宽只比 395 高 6.6%，同模型速度接近、暂无 30B-A3B 公开单流数字，故未单列。各来源量化 / 引擎 / 上下文不同，只看量级。
+
 ## TL;DR
 
 - **24GB 选 `UD-IQ4_XS`**：驻留 20.5 GB、准确率 95.2%（BF16 95.3%），开专家缓存 131–138 tok/s。
@@ -322,6 +334,7 @@ A：不能。Basalt 只支持 Blackwell（sm_120，RTX 50 系）；3090 / 4090 �
 - 2026-12-06：首页全景图（静态 SVG）右下角加**彩色图例**——按模型着色、8 条线（模型 × 量化机构）逐条列出，同色=同模型、实线=主机构/虚线=补充机构、括号标档数；图例从 data.json 的 panels 动态生成、按模型聚合排序。GitHub 首页 `<img>` 不执行 JS、无法悬停弹详情，故用图例代替；交互悬停仍在 `decision.html`。
 - 2026-12-06：决策器全景图改为**双口径可切换**。口径 A（任务分保持率，拍板用）补入 27B 的 3 个 UD@ISTA 同协议复测档 → 51→54 档 / 8 面板，**四个模型都有 Unsloth 的线**。口径 B（Unsloth 同源 Top-1）新增切换：同一发布方、同一 Dynamic v3.1，用逐档 Top-1 一致率横比 Qwen4(21)/Flash-Next(10)/Inkling(9) 三条曲线；27B 官方逐档表仅为图片、只有零散锚点，明确标为缺口不编造。口径 B 为 token 级一致率、非能力保留率，不与口径 A 分数相减、不参与对决台。已联网核对 Unsloth 官方四模型页面逐档数据口径。
 - 2026-12-06：首页精简——全景图解读压缩为一段（为什么选 Qwen4 + 大致水准），详情引导点 `decision.html`，并点明本仓主体是设备实测数据。全景图图例模型名改为完整可识别名（Flash → 千问3.8 Flash-Next、27B → 千问3.8-27B）。新增 `assets/decision/speed-by-hardware.svg`（中英 × 明暗四版）——从速查表提炼 18 个代表性设备 × 引擎组合的横向解码速度条图，按引擎着色，放在硬件速度表格上方；seppia 的 HumanEval 峰值已注明排除。
+- 2026-12-06：新增家用 / 小企业设备速度图 `assets/decision/residential-speed.svg`（中英 × 明暗四版），放在硬件速查表之后。覆盖 DGX Spark GB10（74.2）、Apple M5 Ultra/M5 Max/M3 Ultra/M4 Max（162/152/112/90）、AMD Strix Halo 395（86.9）等 7 项。**这些设备无 Qwen4-35B-A3B 公开实测，故用同为 3B 激活的 Qwen3-30B-A3B 作代理基准，明确标注与上表模型/口径不同、不可直接比较**。AMD Pro 495（192GB，带宽仅 +6.6%、无 30B-A3B 单流数字）注明未单列。来源：llmcheck/llm-speed/halo-ai/SparkBench/Level1Techs，联网核实。
 
 ## 10. 数据来源
 
