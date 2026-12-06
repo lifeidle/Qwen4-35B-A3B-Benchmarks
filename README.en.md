@@ -10,11 +10,19 @@ English · [简体中文](README.md)
   <img src="assets/hero-light.svg" alt="Qwen4-35B-A3B benchmark matrix overview">
 </picture>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/decision/panorama-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/decision/panorama.svg">
+  <img src="assets/decision/panorama.svg" alt="Model selection panorama: size × estimated quality">
+</picture>
+
+> **How to read this chart**: each dot is one quantization tier of one model — x-axis = size (log scale), y-axis = estimated comparable score. **Qwen4-35B-A3B (orange) sits high and far left**: its Q4 tier scores ~93.2 at only ~20.5GB, while Flash-Next (purple) needs 66GB+ just to reach ~90 — **roughly one-third the size at equal or better quality**. Qwen3.8-27B (blue) and Inkling2 Mini (green) start ~22 points lower at the base-model level, so no quantization tier closes the gap (diamonds = supplementary publisher panels; hover for source). Full verdict and an arbitrary two-tier duel: [decision.html](decision.html).
+
 **Keywords:** Qwen4-35B-A3B benchmark, quantization matrix, speed and quality comparison, GGUF, Unsloth, llama.cpp, Basalt, Strata, vLLM, SGLang, TokenSpeed, FreeToken, RTX 3090, RTX 5090, RTX 5060 Ti, V100, Mac M5, MI355X, B200, MTP, Engram, 千问4 量化 速度 对比.
 
 > Public measurements crossing "quant × hardware × engine". Charts follow light/dark themes. **Full data → [BENCHMARKS.md](BENCHMARKS.md)** ([中文](BENCHMARKS.md)).
 
-> 🎯 **Not sure which model / quant to pick?** Open the [Decision Explorer](decision.html): the conclusion comes first — why 24GB single-card users should pick Qwen4-35B-A3B Q4 over 27B / Inkling / Flash-Next; a panorama scatter plot (size × estimated quality) at the top for picking the sweet spot, and a duel bench below for comparing any two tiers. Method: Qwen's official 12-test same-ruler baseline × each tier's measured fidelity (directional estimate across evaluation sets, not a precise measurement). [Data source](assets/decision/data.json)
+> 🎯 **Not sure which model / quant to pick?** Open the [Decision Explorer](decision.html): the conclusion comes first — why 24GB single-card users should pick Qwen4-35B-A3B Q4 over 27B / Inkling / Flash-Next. **51 tiers across 7 real publisher panels** (filled circle = primary panel, diamond = supplementary); the panorama scatter picks the sweet spot by size × estimated quality, and a duel bench compares any two tiers. Method: Qwen's official 12-test same-ruler baseline × each tier's measured fidelity (directional estimate across evaluation sets, not a precise measurement). [Data source](assets/decision/data.json)
 
 ### Hardware speed lookup
 
@@ -68,33 +76,9 @@ English · [简体中文](README.md)
 
 Charts from the [official Unsloth Qwen4 guide](https://unsloth.ai/docs/models/qwen4); copyright stays with Unsloth. These four show the quality cost of each tier; more charts are in section 2.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-accuracy-vs-size.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-accuracy-vs-size.png">
-  <img src="assets/qwen4-accuracy-vs-size.png" alt="Accuracy vs download size">
-</picture>
-*Accuracy: BF16 95.3%, UD-IQ4_XS 95.2% - already inside the ±1 point noise band.*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-kld-vs-size.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-kld-vs-size.png">
-  <img src="assets/qwen4-kld-vs-size.png" alt="Mean KLD vs download size">
-</picture>
-*Mean KL divergence over 11 evaluation sets: UD-IQ4_XS 0.0532, UD-Q4_K_XL 0.0375; lower is better.*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-kld-vs-size-no-engram.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-kld-vs-size-no-engram.png">
-  <img src="assets/qwen4-kld-vs-size-no-engram.png" alt="Mean KLD vs weight size without Engram">
-</picture>
-*With Engram on SSD, only resident weights are counted - what actually has to fit in 24GB VRAM.*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-top1-vs-size.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-top1-vs-size.png">
-  <img src="assets/qwen4-top1-vs-size.png" alt="Top-1 agreement vs download size">
-</picture>
-*Token-by-token Top-1 agreement with BF16: about 92% at 4-bit, 95.5% at 8-bit.*
 
 > Model: Alibaba Qwen4-35B-A3B (open-sourced 2026-12-03, Apache-2.0)
 > Architecture: 35B total / 3B active MoE + 20B n-gram embedding (Engram/PLE) + 2B MTP, native 1M context, text / image / video
@@ -162,33 +146,9 @@ Takeaway: **4-bit is the sweet spot.** UD-IQ4_XS is only 0.1 point below BF16; g
 
 Also from the [official Unsloth guide](https://unsloth.ai/docs/models/qwen4); copyright stays with Unsloth. The four key charts are at the top of this page; here are the remaining comparisons.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-accuracy-per-benchmark-vs-size.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-accuracy-per-benchmark-vs-size.png">
-  <img src="assets/qwen4-accuracy-per-benchmark-vs-size.png" alt="Per-benchmark accuracy vs download size">
-</picture>
-*Each benchmark against BF16; 4-bit is already very close.*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-top1-vs-size-no-engram.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-top1-vs-size-no-engram.png">
-  <img src="assets/qwen4-top1-vs-size-no-engram.png" alt="Top-1 agreement vs weight size without Engram">
-</picture>
-*With Engram on SSD: Top-1 agreement against resident weight size.*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-mlx-kld-vs-gguf-r2.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-mlx-kld-vs-gguf-r2.png">
-  <img src="assets/qwen4-mlx-kld-vs-gguf-r2.png" alt="MLX 4-bit vs GGUF KLD">
-</picture>
-*Unsloth's MLX 4-bit has much lower KLD than a standard MLX 4-bit conversion and matches several GGUF tiers.*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-35b-a3b-official-benchmarks.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-35b-a3b-official-benchmarks.png">
-  <img src="assets/qwen4-35b-a3b-official-benchmarks.png" alt="Official benchmarks">
-</picture>
-*Qwen's official benchmark comparison: Qwen4-35B-A3B vs Qwen3.8-Flash-Next, Qwen3.8-27B and Inkling2 Mini.*
 
 ### Cross-model quantization quality comparison (new)
 
@@ -196,33 +156,9 @@ Beyond Qwen4's own tiers, here four locally-runnable popular models are placed o
 
 **Interactive explorer** (offline, switch metrics, toggle curves, hover each point): [quality-explorer.html](quality-explorer.html) · [source data data.json](assets/quality/data.json)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/quality/quality-top1-vs-size-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/quality/quality-top1-vs-size.svg">
-  <img src="assets/quality/quality-top1-vs-size.svg" alt="Top-1 agreement vs size across models">
-</picture>
-*Top-1 agreement vs size. Dashed = a second quant recipe for the same model; vertical line = 24GB VRAM ceiling.*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/quality/quality-kld-vs-size-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/quality/quality-kld-vs-size.svg">
-  <img src="assets/quality/quality-kld-vs-size.svg" alt="Mean KLD vs size across models">
-</picture>
-*Mean KL divergence vs size, lower is better. KLD is dominated by rare spike tokens; compare within a curve.*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/quality/quality-qwen4-21tiers-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/quality/quality-qwen4-21tiers.svg">
-  <img src="assets/quality/quality-qwen4-21tiers.svg" alt="All 21 Qwen4 tiers">
-</picture>
-*All 21 Qwen4 tiers: Top-1 and 300-question accuracy on one chart, BF16 = 95.3%. Sweet spot at IQ4_XS (20.5GB / 95.2%).*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/quality/quality-retention-vs-size-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/quality/quality-retention-vs-size.svg">
-  <img src="assets/quality/quality-retention-vs-size.svg" alt="Benchmark retention vs size">
-</picture>
-*Benchmark score retained vs BF16 — the closest view to Artificial Analysis. Few publishers report absolute scores, so points are sparse; the Inkling row uses Q8_0 rather than BF16.*
 
 How to read: ① where the curve flattens = sweet spot; ② only points left of the 24GB line fit fully in VRAM; ③ of a model's solid/dashed lines, the higher one is the better quant recipe; ④ Top-1 ceilings differ per publisher (Flash-Next reaches only 94.1% even at Q8_0 because its n-gram table is fixed at ≥4bit), so don't rank by height. Full data table and caveats: [QUALITY_COMPARISON.md](QUALITY_COMPARISON.en.md).
 
@@ -234,12 +170,6 @@ The curves above compare quality by **size**. This switches to a stricter axis: 
 - **Bilingual detail**: [`BENCHMARK_MATRIX.en.md`](BENCHMARK_MATRIX.en.md) — two tables per panel (raw + relative %) plus chart and all caveats.
 - **8 same-protocol panels**: 27B/ISTA GSQ-RCO (7 tests × 8 variants), Flash-Next/ISTA (5×5), Qwen4/Unsloth UD v3.1 (4×22 incl. BFCL & vision), four original-weight models (12×4), Inkling/QUASAR (6×4), Inkling/LookAtMyQuant (2×6), 27B/KLX (3×6), 27B/300-task + agentic ladder (2×11) — **66 quant variants** total.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/bench_matrix/bm-q27-gsq-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/bench_matrix/bm-q27-gsq.svg">
-  <img src="assets/bench_matrix/bm-q27-gsq.svg" alt="27B quant variants scored on one test suite">
-</picture>
-*Qwen3.8-27B / ISTA panel: 7 tests under one protocol; GSQ IQ3_S (3.5bpw / 11.8GB) matches BF16 on AIME25 and LCB.*
 
 > **Protocol boundary**: no publisher has tested every model × every quant with one harness. Compare strictly **within** a panel; **across** panels only compare shape, not absolute height. Chart y-axis = relative-to-baseline % (100 = parity), so points / PPL / Elo share one axis. Key dispute: UD rows in the ISTA panel are ISTA's re-measurement — Unsloth publicly contests the single-run AIME25 100% and the 96K LCB context budget.
 
@@ -384,6 +314,7 @@ A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 shoul
 - 2026-12-06: Added cross-model quantization quality comparison — Top-1 / KLD / benchmark-retention curves (Artificial Analysis style) for Qwen4-35B-A3B / Qwen3.8-27B / Inkling-2-Mini / Qwen3.8-Flash-Next, with 4 theme-aware SVGs, an offline interactive explorer `quality-explorer.html` and bilingual `QUALITY_COMPARISON.md`; cross-publisher protocols are explicitly marked non-comparable.
 - 2026-12-06: Added the "same-benchmark absolute score matrix" — 8 same-protocol panels / 66 quant variants, tests on the x-axis with one line per variant; includes an offline explorer `benchmark-matrix.html`, bilingual `BENCHMARK_MATRIX.md` and 16 theme-aware SVGs. Sources include ISTA GSQ-RCO's absolute reasoning scores, Qwen4's official four-model table, and KLX / LAMQ personal-repo paired evaluations; every protocol and dispute is annotated.
 - 2026-12-06: Added the [Decision Explorer](decision.html) — turns "which model / quant to pick" into an actionable verdict: a conclusion-first card at the top (why 24GB users should pick Qwen4 Q4 over 27B / Inkling / Flash-Next), a panorama scatter plot (size × estimated comparable score with a 24GB line), and a duel bench with an inequality check. Method: Qwen's official 12-test same-ruler baseline × each tier's fidelity, a directional cross-evaluation-set estimate. Data: `assets/decision/data.json`.
+- 2026-12-06: Expanded the explorer 37→51 tiers across 7 real publisher panels (27B: ISTA/KLX/superalesha, 18 tiers; Inkling: LAMQ/QUASAR, 8 tiers); filled circle = primary panel, diamond = supplementary. Qwen4's other quantizers are flagged as a data gap (no same-protocol per-tier measurements) rather than fabricated. Added a static panorama `assets/decision/panorama.svg` (light/dark) at the top of the README; removed 13 old comparison-image embeds from the homepage (image files kept for the interactive explorers).
 
 ## 10. Sources
 
