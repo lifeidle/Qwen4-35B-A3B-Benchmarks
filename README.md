@@ -10,11 +10,19 @@
   <img src="assets/hero-light.svg" alt="Qwen4-35B-A3B benchmark matrix overview">
 </picture>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/decision/panorama-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/decision/panorama.svg">
+  <img src="assets/decision/panorama.svg" alt="选型全景：体积 × 估算质量">
+</picture>
+
+> **这张图怎么看**：每个点是一款模型的一个量化档，横轴体积（对数）、纵轴估算可比分。看点——**Qwen4-35B-A3B 的档位（橙）整体又靠上又靠左**：Q4 档约 20.5GB 就拿到 93.2 分，而 Flash-Next（紫）要 66GB+ 才勉强够到 90 分上下，**同样质量下体积小三倍、得分还更高**；27B（蓝）与 Inkling（绿）原模型底子就低约 22 分，量化档再怎么换也追不上（菱形为补充机构面板，悬停看来源）。完整结论与任意两档对决见 [decision.html](decision.html)。
+
 **关键词 / Keywords:** Qwen4-35B-A3B benchmark, quantization matrix, speed and quality comparison, GGUF, Unsloth, llama.cpp, Basalt, Strata, vLLM, SGLang, TokenSpeed, FreeToken, RTX 3090, RTX 5090, RTX 5060 Ti, V100, Mac M5, MI355X, B200, MTP, Engram, 千问4 量化 速度 对比.
 
 > 公开实测的「量化档 × 硬件 × 引擎」速查表。图表均支持明暗主题。**完整数据 → [BENCHMARKS.md](BENCHMARKS.md)**（[English](BENCHMARKS.en.md)）。
 
-> 🎯 **不知道选哪个模型 / 量化档？** 打开 [选型对决器 decision.html](decision.html)：结论先行——24GB 单卡为什么推荐 Qwen4-35B-A3B 的 Q4 档，而不是 27B / Inkling / Flash-Next；上方全景散点图按「体积 × 估算质量」直接挑甜点，下方对决台可任意换两档看谁赢。方法：Qwen 官方 12 项同尺子基准定模型底子 × 各家保真度定档位损失（跨评测集的方向性估算，非精确实测分）。[数据源](assets/decision/data.json)
+> 🎯 **不知道选哪个模型 / 量化档？** 打开 [选型对决器 decision.html](decision.html)：结论先行——24GB 单卡为什么推荐 Qwen4-35B-A3B 的 Q4 档，而不是 27B / Inkling / Flash-Next。**51 个量化档 / 7 个机构面板**（实心圆=主机构、菱形=补充机构），全景散点按「体积 × 估算质量」挑甜点，对决台可任意换两档看谁赢。方法：Qwen 官方 12 项同尺子基准定模型底子 × 各家保真度定档位损失（跨评测集的方向性估算，非精确实测分）。[数据源](assets/decision/data.json)
 
 ### 硬件速度速查
 
@@ -66,35 +74,11 @@
 
 ### 关键图表：量化损失一览
 
-图表来自 [Unsloth 官方 Qwen4 指南](https://unsloth.ai/docs/models/qwen4)，版权归 Unsloth。先看这四张，就能直观看出各档位的精度代价；更多图表见第 2 节。
+各档精度代价见第 2 节完整对照表；跨模型质量对比见上方全景图与 [选型对决器](decision.html)。原始图表来自 [Unsloth 官方 Qwen4 指南](https://unsloth.ai/docs/models/qwen4)，版权归 Unsloth（图片文件仍保留在 `assets/`，交互探索器继续使用）。
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-accuracy-vs-size.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-accuracy-vs-size.png">
-  <img src="assets/qwen4-accuracy-vs-size.png" alt="准确率 vs 下载体积">
-</picture>
-*准确率：BF16 为 95.3%，UD-IQ4_XS 95.2% 已落在 ±1 点噪声带内。*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-kld-vs-size.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-kld-vs-size.png">
-  <img src="assets/qwen4-kld-vs-size.png" alt="Mean KLD vs 下载体积">
-</picture>
-*平均 KL 散度（11 个评测集）：UD-IQ4_XS 0.0532，UD-Q4_K_XL 0.0375，越低越好。*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-kld-vs-size-no-engram.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-kld-vs-size-no-engram.png">
-  <img src="assets/qwen4-kld-vs-size-no-engram.png" alt="Mean KLD vs 权重体积（Engram 不计入）">
-</picture>
-*去掉 Engram 后只算驻留权重——这才是 24GB 卡真正要装进显存的量。*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-top1-vs-size.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-top1-vs-size.png">
-  <img src="assets/qwen4-top1-vs-size.png" alt="Top-1 一致率 vs 下载体积">
-</picture>
-*与 BF16 逐 token 的 Top-1 一致率：4-bit 约 92%，8-bit 约 95.5%。*
 
 > 模型：阿里 Qwen4-35B-A3B（2026-12-03 开源，Apache-2.0）
 > 架构：35B 总参 / 3B 激活 MoE + 20B n-gram 嵌入（Engram/PLE）+ 2B MTP，原生 1M 上下文，文本/图像/视频
@@ -160,35 +144,11 @@ Mean KLD / Top-1 是对 BF16 的统计；越小/越大越好。
 
 ### 更多量化图表
 
-同样来自 [Unsloth 官方指南](https://unsloth.ai/docs/models/qwen4)，版权归 Unsloth；关键四张已放在页面顶部，这里补充其余对比。
+逐档完整数值见第 2 节对照表；原始图片来自 [Unsloth 官方指南](https://unsloth.ai/docs/models/qwen4)，版权归 Unsloth（已移出首页，文件保留在 `assets/`）。
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-accuracy-per-benchmark-vs-size.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-accuracy-per-benchmark-vs-size.png">
-  <img src="assets/qwen4-accuracy-per-benchmark-vs-size.png" alt="分基准准确率 vs 下载体积">
-</picture>
-*四个基准分别对比 BF16，4-bit 档已经非常接近。*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-top1-vs-size-no-engram.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-top1-vs-size-no-engram.png">
-  <img src="assets/qwen4-top1-vs-size-no-engram.png" alt="Top-1 一致率 vs 权重体积（Engram 不计入）">
-</picture>
-*Engram 放 SSD 后，Top-1 一致率对驻留权重的曲线。*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-mlx-kld-vs-gguf-r2.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-mlx-kld-vs-gguf-r2.png">
-  <img src="assets/qwen4-mlx-kld-vs-gguf-r2.png" alt="MLX 4-bit 与 GGUF 的 KLD 对比">
-</picture>
-*Unsloth MLX 4-bit 的 KLD 明显低于标准 MLX 4-bit 转换，且与部分 GGUF 档位相当。*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/qwen4-35b-a3b-official-benchmarks.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/qwen4-35b-a3b-official-benchmarks.png">
-  <img src="assets/qwen4-35b-a3b-official-benchmarks.png" alt="官方 Benchmark 对比">
-</picture>
-*Qwen 官方基准：Qwen4-35B-A3B 与 Qwen3.8-Flash-Next、Qwen3.8-27B、Inkling2 Mini 的对比。*
 
 ### 跨模型量化质量对比（新）
 
@@ -196,33 +156,9 @@ Mean KLD / Top-1 是对 BF16 的统计；越小/越大越好。
 
 **交互式探索器**（离线可用，可切指标、开关曲线、悬停看每个点）：[quality-explorer.html](quality-explorer.html) · [数据源 data.json](assets/quality/data.json)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/quality/quality-top1-vs-size-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/quality/quality-top1-vs-size.svg">
-  <img src="assets/quality/quality-top1-vs-size.svg" alt="Top-1 一致率 vs 体积（跨模型）">
-</picture>
-*Top-1 一致率 vs 体积。虚线为同模型另一种量化方案；竖线是 24GB 显存上限。*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/quality/quality-kld-vs-size-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/quality/quality-kld-vs-size.svg">
-  <img src="assets/quality/quality-kld-vs-size.svg" alt="Mean KLD vs 体积（跨模型）">
-</picture>
-*Mean KL 散度 vs 体积，越低越好。KLD 对罕见尖峰 token 敏感，建议曲线内比较。*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/quality/quality-qwen4-21tiers-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/quality/quality-qwen4-21tiers.svg">
-  <img src="assets/quality/quality-qwen4-21tiers.svg" alt="Qwen4 全 21 档质量曲线">
-</picture>
-*Qwen4 全 21 档：Top-1 与 300 题准确率同图，BF16 = 95.3%。甜点在 IQ4_XS（20.5GB / 95.2%）。*
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/quality/quality-retention-vs-size-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/quality/quality-retention-vs-size.svg">
-  <img src="assets/quality/quality-retention-vs-size.svg" alt="基准分保持率 vs 体积">
-</picture>
-*基准分相对 BF16 的保持率——最接近 Artificial Analysis 的视图。只有少数发布方公布绝对分，点较稀疏；Inkling 行参考是 Q8_0 而非 BF16。*
 
 关键读法：① 曲线由陡变平处 = 甜点档；② 24GB 竖线左侧才能整卡驻留；③ 同模型实线/虚线谁在上方，谁的量化方案更保真；④ 各发布方Top-1 天花板不同（Flash-Next 因 n-gram 表固定在 ≥4bit，Q8_0 也只有 94.1%），不可用高度直接排序。完整数据表与口径见 [QUALITY_COMPARISON.md](QUALITY_COMPARISON.md)。
 
@@ -234,12 +170,6 @@ Mean KLD / Top-1 是对 BF16 的统计；越小/越大越好。
 - **双语明细**：[`BENCHMARK_MATRIX.md`](BENCHMARK_MATRIX.md) —— 每面板两张表（原始分 + 相对基线 %）+ 明细图 + 全部口径警告。
 - **8 个同协议面板**：27B/ISTA GSQ-RCO（7 项 × 8 档）、Flash-Next/ISTA（5×5）、Qwen4/Unsloth UD v3.1（4×22，含 BFCL 与视觉）、四模型原权重官方基准（12×4）、Inkling/QUASAR（6×4）、Inkling/LookAtMyQuant（2×6）、27B/KLX（3×6）、27B/300 任务 + Agentic 阶梯（2×11）——共 **66 个量化版本**。
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/bench_matrix/bm-q27-gsq-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/bench_matrix/bm-q27-gsq.svg">
-  <img src="assets/bench_matrix/bm-q27-gsq.svg" alt="27B 各量化档在同组测试上的分数曲线">
-</picture>
-*Qwen3.8-27B / ISTA 面板：7 项测试同协议，GSQ IQ3_S（3.5bpw / 11.8GB）在 AIME25 与 LCB 上追平 BF16。*
 
 > **口径边界**：没有任何发布方用同一套测试测过所有模型 × 所有量化档。面板内可严格横比，**面板间只比形状不比绝对高低**。连线图纵轴 = 相对基线 %（100 = 追平原模型），因此分 / PPL / Elo 不同量纲能同图。关键争议：ISTA 面板里 UD 行是 ISTA 复测，Unsloth 公开反驳其 AIME25 单次 100% 与 LCB 的 96K 上下文预算。
 
@@ -384,6 +314,7 @@ A：不能。Basalt 只支持 Blackwell（sm_120，RTX 50 系）；3090 / 4090 �
 - 2026-12-06：新增跨模型量化质量对比——Qwen4-35B-A3B / Qwen3.8-27B / Inkling-2-Mini / Qwen3.8-Flash-Next 的 Top-1 / KLD / 基准保持率曲线（Artificial Analysis 风格），含 4 张明暗自适应 SVG、离线交互探索器 `quality-explorer.html` 与双语 `QUALITY_COMPARISON.md`；明确跨发布方口径不可直接比较。
 - 2026-12-06：新增「同测试绝对分数矩阵」——8 个同协议面板 / 66 个量化版本，横轴测试项、每版本一条连线；含离线交互探索器 `benchmark-matrix.html`、双语 `BENCHMARK_MATRIX.md`、16 张明暗 SVG。数据源含 ISTA GSQ-RCO 官方三项推理基准绝对分、Qwen4 官方四模型基准、KLX / LAMQ 个人仓库配对评测；逐条标注口径与争议。
 - 2026-12-06：新增 [选型对决器 decision.html](decision.html)——把"选哪个模型 / 量化档"变成可拍板结论：结论卡片置顶（为什么 24GB 选 Qwen4 Q4 而非 27B / Inkling / Flash-Next）、全景散点图（体积 × 估算可比分，24GB 竖线）、任意两档对决台与不等式判定。方法为 Qwen 官方 12 项同尺子基准 × 各家保真度，跨评测集方向性估算；数据源 `assets/decision/data.json`。
+- 2026-12-06：决策器数据扩容 37→51 档 / 7 个真实机构面板（27B 增 ISTA/KLX/superalesha 三家共 18 档，Inkling 增 LAMQ/QUASAR 两家共 8 档），实心圆=主机构、菱形=补充机构，Qwen4 其它量化机构因无同协议逐档实测明确标注为缺口、不编造。新增静态全景图 `assets/decision/panorama.svg`（明暗两版）放在 README 顶部；清理首页 13 张旧对比图显示引用（图片文件仍保留，交互探索器继续用）。
 
 ## 10. 数据来源
 
