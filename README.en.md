@@ -14,6 +14,8 @@ English · [简体中文](README.md)
 
 > Public measurements crossing "quant × hardware × engine". Charts follow light/dark themes. **Full data → [BENCHMARKS.md](BENCHMARKS.md)** ([中文](BENCHMARKS.md)).
 
+> 🎯 **Not sure which model / quant to pick?** Open the [Decision Explorer](decision.html): the conclusion comes first — why 24GB single-card users should pick Qwen4-35B-A3B Q4 over 27B / Inkling / Flash-Next; a panorama scatter plot (size × estimated quality) at the top for picking the sweet spot, and a duel bench below for comparing any two tiers. Method: Qwen's official 12-test same-ruler baseline × each tier's measured fidelity (directional estimate across evaluation sets, not a precise measurement). [Data source](assets/decision/data.json)
+
 ### Hardware speed lookup
 
 > Sources use different prompts, KV precision and batch sizes. **Not one benchmark** - magnitude only; strict comparison is in BENCHMARKS.
@@ -381,6 +383,7 @@ A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 shoul
 - 2026-12-06: Added 13 measurements from a cross-source sweep (matrix 18 -> 31 rows): official Strata support (0.2.26+), seppia 1M context on one card, three-engine comparison on 2×3090, a 2014 Xeon old-card test, plus oMLX / LM Studio / RX 7600 personal reports. Added the "Find a recipe for your hardware" table and corrected the stale claim that Strata support was still a PR.
 - 2026-12-06: Added cross-model quantization quality comparison — Top-1 / KLD / benchmark-retention curves (Artificial Analysis style) for Qwen4-35B-A3B / Qwen3.8-27B / Inkling-2-Mini / Qwen3.8-Flash-Next, with 4 theme-aware SVGs, an offline interactive explorer `quality-explorer.html` and bilingual `QUALITY_COMPARISON.md`; cross-publisher protocols are explicitly marked non-comparable.
 - 2026-12-06: Added the "same-benchmark absolute score matrix" — 8 same-protocol panels / 66 quant variants, tests on the x-axis with one line per variant; includes an offline explorer `benchmark-matrix.html`, bilingual `BENCHMARK_MATRIX.md` and 16 theme-aware SVGs. Sources include ISTA GSQ-RCO's absolute reasoning scores, Qwen4's official four-model table, and KLX / LAMQ personal-repo paired evaluations; every protocol and dispute is annotated.
+- 2026-12-06: Added the [Decision Explorer](decision.html) — turns "which model / quant to pick" into an actionable verdict: a conclusion-first card at the top (why 24GB users should pick Qwen4 Q4 over 27B / Inkling / Flash-Next), a panorama scatter plot (size × estimated comparable score with a 24GB line), and a duel bench with an inequality check. Method: Qwen's official 12-test same-ruler baseline × each tier's fidelity, a directional cross-evaluation-set estimate. Data: `assets/decision/data.json`.
 
 ## 10. Sources
 
