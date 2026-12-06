@@ -16,7 +16,9 @@
   <img src="assets/decision/panorama.svg" alt="选型全景：体积 × 估算质量">
 </picture>
 
-> **这张图怎么看**：每个点是一款模型的一个量化档，横轴体积（对数）、纵轴估算可比分。看点——**Qwen4-35B-A3B 的档位（橙）整体又靠上又靠左**：Q4 档约 20.5GB 就拿到 93.2 分，而 Flash-Next（紫）要 66GB+ 才勉强够到 90 分上下，**同样质量下体积小三倍、得分还更高**；27B（蓝）与 Inkling（绿）原模型底子就低约 22 分，量化档再怎么换也追不上（菱形为补充机构面板，悬停看来源）。完整结论与任意两档对决见 [decision.html](decision.html)。
+> **这张图怎么看**：横轴 = 量化模型体积（对数），纵轴 = 估算可比分，**每条线 = 一个「模型 × 量化机构」，线上的点 = 该机构的不同量化档（按体积从小到大连起来）**。实线实心圆 = 主机构，虚线菱形 = 补充机构；同色 = 同模型。图中共 7 条线：`Qwen4-35B-A3B × Unsloth Dynamic v3.1`（橙，21 档）、`Qwen3.8-27B × ISTA GSQ-RCO`（蓝实线，7 档）/ `× KarLexAI KLX`（蓝虚线，5 档）/ `× superalesha`（蓝虚线，6 档）、`Inkling2 Mini × LookAtMyQuant`（绿实线，5 档）/ `× QUASAR-QAT`（绿虚线，3 档）、`Qwen3.8-Flash-Next × ISTA GSQ-RCO`（紫，4 档）。
+>
+> **结论一眼可见**：Qwen4 那条橙线整体**又靠上又靠左**——Q4 档约 20.5GB 就拿到 93.2 分；Flash-Next 紫线要 66GB+ 才勉强够到 90 分上下，**同样质量下体积小三倍、得分还更高**。27B 蓝线与 Inkling 绿线原模型底子就低约 22 分，三家机构换遍量化档也追不上。完整结论与任意两档对决见 [decision.html](decision.html)。
 
 **关键词 / Keywords:** Qwen4-35B-A3B benchmark, quantization matrix, speed and quality comparison, GGUF, Unsloth, llama.cpp, Basalt, Strata, vLLM, SGLang, TokenSpeed, FreeToken, RTX 3090, RTX 5090, RTX 5060 Ti, V100, Mac M5, MI355X, B200, MTP, Engram, 千问4 量化 速度 对比.
 
