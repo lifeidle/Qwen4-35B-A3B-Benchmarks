@@ -5,15 +5,15 @@
 English · [简体中文](README.md)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
-  <img src="assets/hero-light.svg" alt="Qwen4-35B-A3B benchmark matrix overview">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.png">
+  <img src="assets/hero-light.png" alt="Qwen4-35B-A3B benchmark matrix overview">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/decision/panorama-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/decision/panorama.svg">
-  <img src="assets/decision/panorama.svg" alt="Model selection panorama: size × estimated quality">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/decision/panorama-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/decision/panorama.png">
+  <img src="assets/decision/panorama.png" alt="Model selection panorama: size × estimated quality">
 </picture>
 
 > **Why Qwen4-35B-A3B?** The chart above puts all four models on one ruler: the orange Qwen4 line sits high and far left — its Q4 tier scores ~93.2 at only ~20.5GB, while Flash-Next needs 66GB+ to reach ~90, **one-third the size at equal or better quality**. Qwen3.8-27B / Inkling2 Mini start ~22 points lower, so no quant tier closes the gap. This is a directional cross-evaluation-set estimate, not a precise measurement. **Full data, two-tier duel and dual lens → [decision.html](decision.html)**.
@@ -25,9 +25,9 @@ English · [简体中文](README.md)
 ### Hardware speed lookup
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/decision/speed-by-hardware-en-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/decision/speed-by-hardware-en.svg">
-  <img src="assets/decision/speed-by-hardware-en.svg" alt="Decode speed by device and engine">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/decision/speed-by-hardware-en-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/decision/speed-by-hardware-en.png">
+  <img src="assets/decision/speed-by-hardware-en.png" alt="Decode speed by device and engine">
 </picture>
 
 > Sorted by decode tok/s (descending). Sources use different prompts, KV precision, concurrency and context — **not one benchmark**; magnitude only, strict comparison is in BENCHMARKS. No public Qwen4-35B-A3B single-stream figure was found for PRO 495 (192GB) as of 2026-12-06, so it is not listed.
@@ -332,6 +332,7 @@ A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 shoul
 - 2026-12-06: The panorama now has **two switchable lenses**. Lens A (task-score retention, for the verdict) adds 27B's 3 UD@ISTA same-protocol re-test tiers → 51→54 tiers / 8 panels, giving **an Unsloth line for all four models**. Lens B (Unsloth same-source Top-1) is new: same publisher, same Dynamic v3.1, comparing per-tier Top-1 curves of Qwen4 (21) / Flash-Next (10) / Inkling (9); 27B's official tier table is image-only with only scattered anchors, explicitly flagged as a gap rather than fabricated. Lens B is token-level agreement, not capability retention — it is not subtracted from Lens A scores and does not feed the duel bench. Unsloth's four official model pages were re-checked online for per-tier metric coverage.
 - 2026-12-06: Slimmed the homepage — the panorama explanation is now one short paragraph (why Qwen4 + roughly where it lands), with details routed to `decision.html`, and a note that the repo's core is the device measurements. Panorama legend now uses full recognizable model names (Flash → Qwen3.8 Flash-Next, 27B → Qwen3.8-27B). Added `assets/decision/speed-by-hardware.svg` (zh/en × light/dark) — a horizontal bar chart of 18 representative device × engine combos from the speed table, colored by engine, placed above the hardware table; seppia's HumanEval peaks are noted as excluded.
 - 2026-12-06: Added real Qwen4 quantized numbers for RTX Spark (MSI EdgeMesa 57.8->67.3), DGX Spark (48.06/49.10, 140.9 at 4 streams), ASUS GX10 (112.03), Apple M1/M2/M3/M5, AMD PRO 395 (92 / 82.1) and R9700 (191). **All merged into the existing "Hardware speed lookup" table and the same `speed-by-hardware.svg`, sorted by tok/s descending** — no separate home-device chart or section; the proxy chart and `unified-speed*.svg` were removed. No public PRO 495 single-stream figure was found as of this date, and that gap is stated explicitly.
+- 2026-12-06: Added the repository URL at the bottom-right of the top charts. Since SVG does not render reliably in WeChat, homepage images now use **2x-resolution PNG** (hero / panorama / speed, zh-en × light-dark, 8 files; new generator `.workbuddy/tools/svg_to_png.py` renders via Edge), and both READMEs now reference `.png`. SVGs are kept for the interactive pages. The panorama canvas was also made taller so its footnote no longer overlaps the X-axis ticks.
 
 ## 10. Sources
 
