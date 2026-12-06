@@ -22,7 +22,7 @@ Qwen4-35B-A3B 于 2026-12-03 开源，35B 总参 / 3B 激活，带 20B n-gram En
 | 文档 | 中英双语 README、BENCHMARKS、项目总结、AI 交接文档；README 新增「按你的硬件找方案」速查表 |
 | 工具 | `run-24gb.sh` / `run-24gb.ps1`、实测记录模板、FAQ、`NEW_BENCHMARKS_2026-12-06.md` 候选清单 |
 
-仓库地址：https://github.com/lifeidle/Qwen4-35B-A3B-Benchmarks
+仓库地址：https://github.com/lifeidle/qwen4-35b-a3b-benchmarks
 
 ## 关键结论
 
