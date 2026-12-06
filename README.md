@@ -163,29 +163,6 @@ Mean KLD / Top-1 是对 BF16 的统计；越小/越大越好。
 
 
 
-### 跨模型量化质量对比（新）
-
-除了 Qwen4 自家各档，这里把四个能在本地跑的热门模型按「体积 × 质量」放到同一张图上，风格类似 Artificial Analysis。先说清楚**口径**：每条曲线来自单一发布方的单一评测协议，参考基线/语料/上下文都不同，**只比较曲线形状和拐点位置，不跨曲线比绝对高度**。
-
-**交互式探索器**（离线可用，可切指标、开关曲线、悬停看每个点）：[quality-explorer.html](quality-explorer.html) · [数据源 data.json](assets/quality/data.json)
-
-
-
-
-
-关键读法：① 曲线由陡变平处 = 甜点档；② 24GB 竖线左侧才能整卡驻留；③ 同模型实线/虚线谁在上方，谁的量化方案更保真；④ 各发布方Top-1 天花板不同（Flash-Next 因 n-gram 表固定在 ≥4bit，Q8_0 也只有 94.1%），不可用高度直接排序。完整数据表与口径见 [QUALITY_COMPARISON.md](QUALITY_COMPARISON.md)。
-
-### 同测试绝对分数矩阵（新）
-
-上面的曲线按**体积**横比质量；这里换一个更严格的维度：**把评测锁定为同一测试集**，横轴是测试项、每条线是一个量化版本，直接看「谁在哪个测试上得分更高」。
-
-- **离线交互探索器**：[`benchmark-matrix.html`](benchmark-matrix.html) —— 8 个面板切换，连线图 / 绝对分数表 / 相对基线表三视图，点图例开关曲线、悬停看原始分。
-- **双语明细**：[`BENCHMARK_MATRIX.md`](BENCHMARK_MATRIX.md) —— 每面板两张表（原始分 + 相对基线 %）+ 明细图 + 全部口径警告。
-- **8 个同协议面板**：27B/ISTA GSQ-RCO（7 项 × 8 档）、Flash-Next/ISTA（5×5）、Qwen4/Unsloth UD v3.1（4×22，含 BFCL 与视觉）、四模型原权重官方基准（12×4）、Inkling/QUASAR（6×4）、Inkling/LookAtMyQuant（2×6）、27B/KLX（3×6）、27B/300 任务 + Agentic 阶梯（2×11）——共 **66 个量化版本**。
-
-
-> **口径边界**：没有任何发布方用同一套测试测过所有模型 × 所有量化档。面板内可严格横比，**面板间只比形状不比绝对高低**。连线图纵轴 = 相对基线 %（100 = 追平原模型），因此分 / PPL / Elo 不同量纲能同图。关键争议：ISTA 面板里 UD 行是 ISTA 复测，Unsloth 公开反驳其 AIME25 单次 100% 与 LCB 的 96K 上下文预算。
-
 ## 3. 速度：MTP 与 24GB 专家缓存
 
 **24GB 显存下的专家缓存**（Unsloth Desktop，`--moe-cache-mib`，4-bit 解码 tok/s）：
@@ -336,7 +313,7 @@ A：不能。Basalt 只支持 Blackwell（sm_120，RTX 50 系）；3090 / 4090 �
 
 ## 10. 数据来源
 
-- 项目文档：[项目总结](PROJECT_SUMMARY.md) · [AI 交接文档](HANDOFF.md)
+- 项目文档：[项目总结](docs/PROJECT_SUMMARY.md) · [AI 交接文档](docs/HANDOFF.md)
 - [Unsloth: Qwen4-35B-A3B 运行指南](https://unsloth.ai/docs/models/qwen4)（量化表、速度、MTP、Engram 换档、24GB 建议）
 - [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF)
 - [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)
