@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 640" width="100%" role="img" aria-label="Home device proxy speed for 30B-A3B MoE">
+<rect width="1060" height="640" fill="#ffffff"/>
+<text x="24" y="34" font-size="18" font-weight="700" fill="#1f2328">家用 / 小企业设备：30B-A3B 同规模 MoE 速度（代理基准，非 Qwen4 实测）</text>
+<text x="24" y="58" font-size="12" fill="#656d76">这些设备多数未公布 Qwen4-35B-A3B 实测，故用同为 3B 激活的 Qwen3-30B-A3B 作代理；各来源量化 / 引擎 / 上下文不同，只看量级</text>
+<rect x="24" y="76" width="14" height="11" rx="2" fill="#57606a"/>
+<text x="44" y="86" font-size="11.5" fill="#1f2328">Apple Silicon (Metal/MLX)</text>
+<rect x="324" y="76" width="14" height="11" rx="2" fill="#cf222e"/>
+<text x="344" y="86" font-size="11.5" fill="#1f2328">AMD Strix Halo (Ryzen AI Max+ 395)</text>
+<rect x="624" y="76" width="14" height="11" rx="2" fill="#0969da"/>
+<text x="644" y="86" font-size="11.5" fill="#1f2328">NVIDIA DGX Spark (GB10)</text>
+<line x1="468.0" y1="110" x2="468.0" y2="544" stroke="#d8dee4" stroke-width="1"/>
+<text x="468.0" y="104" font-size="11" fill="#656d76" text-anchor="middle">0</text>
+<line x1="545.0" y1="110" x2="545.0" y2="544" stroke="#d8dee4" stroke-width="1"/>
+<text x="545.0" y="104" font-size="11" fill="#656d76" text-anchor="middle">30</text>
+<line x1="622.0" y1="110" x2="622.0" y2="544" stroke="#d8dee4" stroke-width="1"/>
+<text x="622.0" y="104" font-size="11" fill="#656d76" text-anchor="middle">60</text>
+<line x1="699.0" y1="110" x2="699.0" y2="544" stroke="#d8dee4" stroke-width="1"/>
+<text x="699.0" y="104" font-size="11" fill="#656d76" text-anchor="middle">90</text>
+<line x1="776.0" y1="110" x2="776.0" y2="544" stroke="#d8dee4" stroke-width="1"/>
+<text x="776.0" y="104" font-size="11" fill="#656d76" text-anchor="middle">120</text>
+<line x1="853.0" y1="110" x2="853.0" y2="544" stroke="#d8dee4" stroke-width="1"/>
+<text x="853.0" y="104" font-size="11" fill="#656d76" text-anchor="middle">150</text>
+<line x1="930.0" y1="110" x2="930.0" y2="544" stroke="#d8dee4" stroke-width="1"/>
+<text x="930.0" y="104" font-size="11" fill="#656d76" text-anchor="middle">180</text>
+<text x="699" y="558" font-size="12" fill="#656d76" text-anchor="middle">tok/s</text>
+<text x="444" y="149.1" font-size="11.5" fill="#1f2328" text-anchor="end">Mac Studio M5 Ultra 128GB · MLX · 4-bit</text>
+<rect x="468" y="119.0" width="415.8" height="50.1" rx="4" fill="#57606a" fill-opacity="0.9"/>
+<text x="891.8" y="149.1" font-size="12" font-weight="700" fill="#57606a">162</text>
+<text x="891.8" y="162.1" font-size="9.5" fill="#656d76">llmcheck · community</text>
+<text x="444" y="208.3" font-size="11.5" fill="#1f2328" text-anchor="end">Mac Studio M5 Max 128GB · MLX · 4-bit</text>
+<rect x="468" y="178.1" width="390.1" height="50.1" rx="4" fill="#57606a" fill-opacity="0.9"/>
+<text x="866.1" y="208.3" font-size="12" font-weight="700" fill="#57606a">152</text>
+<text x="866.1" y="221.3" font-size="9.5" fill="#656d76">llmcheck · sourced</text>
+<text x="444" y="267.4" font-size="11.5" fill="#1f2328" text-anchor="end">Mac Studio M3 Ultra · Qwen3-Coder · llama.cpp</text>
+<rect x="468" y="237.3" width="287.5" height="50.1" rx="4" fill="#57606a" fill-opacity="0.9"/>
+<text x="763.5" y="267.4" font-size="12" font-weight="700" fill="#57606a">112</text>
+<text x="763.5" y="280.4" font-size="9.5" fill="#656d76">llm-speed</text>
+<text x="444" y="326.5" font-size="11.5" fill="#1f2328" text-anchor="end">MacBook Pro M4 Max 128GB · llama.cpp · 4-bit</text>
+<rect x="468" y="296.4" width="231.0" height="50.1" rx="4" fill="#57606a" fill-opacity="0.9"/>
+<text x="707.0" y="326.5" font-size="12" font-weight="700" fill="#57606a">90</text>
+<text x="707.0" y="339.5" font-size="9.5" fill="#656d76">arxiv via llmcheck</text>
+<text x="444" y="385.7" font-size="11.5" fill="#1f2328" text-anchor="end">Ryzen AI Max+ 395 · Strix Halo 128GB · llama.cpp Vulkan+FA · Q4_K_M</text>
+<rect x="468" y="355.6" width="223.0" height="50.1" rx="4" fill="#cf222e" fill-opacity="0.9"/>
+<text x="699.0" y="385.7" font-size="12" font-weight="700" fill="#cf222e">86.9</text>
+<text x="699.0" y="398.7" font-size="9.5" fill="#656d76">halo-ai 2026-03</text>
+<text x="444" y="444.8" font-size="11.5" fill="#1f2328" text-anchor="end">NVIDIA DGX Spark GB10 128GB · vLLM · NVFP4</text>
+<rect x="468" y="414.7" width="190.4" height="50.1" rx="4" fill="#0969da" fill-opacity="0.9"/>
+<text x="666.4" y="444.8" font-size="12" font-weight="700" fill="#0969da">74.2</text>
+<text x="666.4" y="457.8" font-size="9.5" fill="#656d76">SparkBench 2026-07</text>
+<text x="444" y="504.0" font-size="11.5" fill="#1f2328" text-anchor="end">Framework Desktop 395 128GB · llama.cpp Vulkan · Q4_K_XL</text>
+<rect x="468" y="473.9" width="184.8" height="50.1" rx="4" fill="#cf222e" fill-opacity="0.9"/>
+<text x="660.8" y="504.0" font-size="12" font-weight="700" fill="#cf222e">72</text>
+<text x="660.8" y="517.0" font-size="9.5" fill="#656d76">Level1Techs</text>
+<text x="24" y="592" font-size="10.5" fill="#656d76">注：AMD Ryzen AI Max+ PRO 495（Gorgon Halo，192GB）带宽仅比 395 高 6.6%，同规模模型速度接近、暂无 30B-A3B 公开单流数字，故不单列。</text>
+<text x="24" y="612" font-size="10.5" fill="#656d76">来源：llmcheck.net / llm-speed.com / halo-ai (GitHub) / SparkBench / Level1Techs 实测，均为社区或独立测量。数据 2026-12-06。</text>
+</svg>
