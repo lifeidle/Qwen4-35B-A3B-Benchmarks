@@ -163,29 +163,6 @@ Also from the [official Unsloth guide](https://unsloth.ai/docs/models/qwen4); co
 
 
 
-### Cross-model quantization quality comparison (new)
-
-Beyond Qwen4's own tiers, here four locally-runnable popular models are placed on the same "size × quality" chart, Artificial-Analysis-style. The **caveat first**: each curve comes from a single publisher's single protocol — reference baseline, corpus and context differ — so **compare curve shape and knee position, not absolute height across curves**.
-
-**Interactive explorer** (offline, switch metrics, toggle curves, hover each point): [quality-explorer.html](quality-explorer.html) · [source data data.json](assets/quality/data.json)
-
-
-
-
-
-How to read: ① where the curve flattens = sweet spot; ② only points left of the 24GB line fit fully in VRAM; ③ of a model's solid/dashed lines, the higher one is the better quant recipe; ④ Top-1 ceilings differ per publisher (Flash-Next reaches only 94.1% even at Q8_0 because its n-gram table is fixed at ≥4bit), so don't rank by height. Full data table and caveats: [QUALITY_COMPARISON.md](QUALITY_COMPARISON.en.md).
-
-### Same-benchmark absolute score matrix (new)
-
-The curves above compare quality by **size**. This switches to a stricter axis: **lock the benchmark set**, put tests on the x-axis and one quant variant per line, and read off who scores higher on which test.
-
-- **Offline interactive explorer**: [`benchmark-matrix.html`](benchmark-matrix.html) — 8 switchable panels, three views (profile chart / absolute scores / relative baseline), toggle lines via legend, hover for raw values.
-- **Bilingual detail**: [`BENCHMARK_MATRIX.en.md`](BENCHMARK_MATRIX.en.md) — two tables per panel (raw + relative %) plus chart and all caveats.
-- **8 same-protocol panels**: 27B/ISTA GSQ-RCO (7 tests × 8 variants), Flash-Next/ISTA (5×5), Qwen4/Unsloth UD v3.1 (4×22 incl. BFCL & vision), four original-weight models (12×4), Inkling/QUASAR (6×4), Inkling/LookAtMyQuant (2×6), 27B/KLX (3×6), 27B/300-task + agentic ladder (2×11) — **66 quant variants** total.
-
-
-> **Protocol boundary**: no publisher has tested every model × every quant with one harness. Compare strictly **within** a panel; **across** panels only compare shape, not absolute height. Chart y-axis = relative-to-baseline % (100 = parity), so points / PPL / Elo share one axis. Key dispute: UD rows in the ISTA panel are ISTA's re-measurement — Unsloth publicly contests the single-run AIME25 100% and the 96K LCB context budget.
-
 ## 3. Speed: MTP and 24GB expert cache
 
 **Expert cache on 24GB VRAM** (Unsloth Desktop, `--moe-cache-mib`, 4-bit decode tok/s):
@@ -336,7 +313,7 @@ A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 shoul
 
 ## 10. Sources
 
-- Project docs: [Project summary](PROJECT_SUMMARY.en.md) · [AI handoff](HANDOFF.en.md)
+- Project docs: [Project summary](docs/PROJECT_SUMMARY.en.md) · [AI handoff](docs/HANDOFF.en.md)
 - [Unsloth: Qwen4-35B-A3B run guide](https://unsloth.ai/docs/models/qwen4) (quant table, speeds, MTP, Engram swapping, 24GB advice)
 - [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF)
 - [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)
