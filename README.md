@@ -57,18 +57,26 @@
 | B200 | llama.cpp | UD-IQ4_XS | 172.3 | 准确率 95.2% | [Unsloth](https://unsloth.ai/docs/models/qwen4) |
 | MI355X | TokenSpeed | MXFP4 | **673 / user** | GSM8K 94.5% | [PR #4173](https://github.com/lightseekorg/tokenspeed/pull/4173) |
 | MI355X | SGLang | BF16 + EAGLE | 494.3（c1） | ISL 8192 / OSL 1024 | [PR #254](https://github.com/sgl-project/sgl-amd-mono/pull/254) |
+| MSI EdgeMesa N AI+ · RTX Spark 128GB | llama.cpp + MTP2 | Unsloth Q4 23.5 GiB | 57.8 → **67.3** | MTP 降耗 0.71→0.49 J/tok；110K token 约 1 分钟 | [Frandroid](https://www.frandroid.com/culture-tech/intelligence-artificielle/3354453_qwen4-face-a-claude-opus-5-5-et-gpt-6-2-jusquou-peut-vraiment-aller-une-ia-gratuite-qui-tourne-sur-votre-ordinateur) |
+| ASUS Ascent GX10 · GB10 128GB | Infernix | NVFP4 FastQ-RHT16 + MTP1 | **112.03** | 250K 召回通过；Qwen3.6 基线 106.39 | [HF 讨论](https://huggingface.co/Qwen/Qwen4-35B-A3B/discussions/70) |
+| DGX Spark GB10 128GB | vLLM / SGLang | RadixArk NVFP4 + MTP1 / DFlash2 | 48.06 / **49.10** 单流 | 4 并发 140.9 / 115.6；256K，512-token 输出 | [GitHub](https://github.com/tonyd2wild/Qwen4-35B-A3B-DGX-Spark) |
+| Mac M1 Pro 32GB | oMLX v0.8.5 | oQ3e + MTP | 36.7 @1K | 8K 39.5；SSD n-gram offload | [oMLX](https://omlx.ai/benchmarks/performance/iyvwgal3) |
+| Mac M2 Max 64GB | oMLX v0.8.5 | oQ4e + MTP | 73.1 @1K | 4K 53.1 / 8K 67.8；SSD n-gram offload | [oMLX](https://omlx.ai/benchmarks/performance/4lksohfl) |
+| Mac M3 Ultra 512GB | Rapid-MLX 1.1.4 | 4-bit + MTP | 66.6 | 5 次中位；无 MTP 约 56 | [changelog](https://rapidmlx.com/changelog/1.1.4) |
+| Ryzen AI Max+ PRO 395 128GB | Gufo | UD-Q4_K_XL + 内置 MTP | **82.1** | 2K prompt / 128 out；llama.cpp ROCm 42.5 AR | [GitHub](https://github.com/gufo-org/gufo/blob/616aafff9f1a7f34e5614e7b950dbad840685812/docs/models/qwen4-35b-a3b.md) |
+| Radeon AI PRO R9700 32GB | hrx-loom 0.3.0 | quantized | 191 | AMD 早期测试，Windows / Linux | [AMD](https://www.amd.com/en/blogs/2026/run-qwen4-35b-a3b-on-amd-ryzen-ai-max-agentic-and-pcs-radeon-gpus.html) |
 
-### 家用 / 小企业设备：速度参考（代理基准）
+### 家用 / 小企业设备：Qwen4-35B-A3B 实测
 
-> ⚠️ 上表是中国用户常见的独显 / 服务器配置跑 **Qwen4-35B-A3B** 的实测。下面这张图补的是**家用 / 小企业常选的统一内存设备**（DGX Spark、Mac、AMD Strix Halo 等）——它们目前**没有公开的 Qwen4-35B-A3B 实测**，故用同为 3B 激活的 **Qwen3-30B-A3B** 作代理基准。**两者模型不同、口径不同，不要直接比较数值**。
+> 已移除同规模 MoE 代理基准：本节只收 **Qwen4-35B-A3B** 的量化 / 低精度实测。DGX Spark、RTX Spark、Apple、AMD PRO 395 都有公开数字；**PRO 495（192GB）截至 2026-12-06 未找到 Qwen4-35B-A3B 公开单流速度**，因此不列入图中。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/decision/residential-speed-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/decision/residential-speed.svg">
-  <img src="assets/decision/residential-speed.svg" alt="家用设备 30B-A3B 代理基准速度">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/decision/unified-speed-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/decision/unified-speed.svg">
+  <img src="assets/decision/unified-speed.svg" alt="Qwen4-35B-A3B 家用与小企业设备实测速度">
 </picture>
 
-> Mac（M5 Ultra 162 / M5 Max 152 tok/s）与 AMD Strix Halo 395（约 86.9）靠统一内存大带宽领先；DGX Spark GB10 约 74.2。AMD 新出的 Pro 495（192GB）带宽只比 395 高 6.6%，同模型速度接近、暂无 30B-A3B 公开单流数字，故未单列。各来源量化 / 引擎 / 上下文不同，只看量级。
+> RTX Spark（MSI EdgeMesa N AI+）用 Unsloth Q4 在 llama.cpp 上 57.8 → 67.3 tok/s（MTP2）；DGX Spark GB10 单流 48–49 tok/s、4 并发最多 140.9；ASUS GX10 的 Infernix NVFP4 报 112.03；Apple M2 Max 73.1、M3 Ultra 66.6；AMD PRO 395 在 Gufo 下达 82.1、R9700 达 191。各来源口径不同，只看量级。
 
 ## TL;DR
 
@@ -334,7 +342,7 @@ A：不能。Basalt 只支持 Blackwell（sm_120，RTX 50 系）；3090 / 4090 �
 - 2026-12-06：首页全景图（静态 SVG）右下角加**彩色图例**——按模型着色、8 条线（模型 × 量化机构）逐条列出，同色=同模型、实线=主机构/虚线=补充机构、括号标档数；图例从 data.json 的 panels 动态生成、按模型聚合排序。GitHub 首页 `<img>` 不执行 JS、无法悬停弹详情，故用图例代替；交互悬停仍在 `decision.html`。
 - 2026-12-06：决策器全景图改为**双口径可切换**。口径 A（任务分保持率，拍板用）补入 27B 的 3 个 UD@ISTA 同协议复测档 → 51→54 档 / 8 面板，**四个模型都有 Unsloth 的线**。口径 B（Unsloth 同源 Top-1）新增切换：同一发布方、同一 Dynamic v3.1，用逐档 Top-1 一致率横比 Qwen4(21)/Flash-Next(10)/Inkling(9) 三条曲线；27B 官方逐档表仅为图片、只有零散锚点，明确标为缺口不编造。口径 B 为 token 级一致率、非能力保留率，不与口径 A 分数相减、不参与对决台。已联网核对 Unsloth 官方四模型页面逐档数据口径。
 - 2026-12-06：首页精简——全景图解读压缩为一段（为什么选 Qwen4 + 大致水准），详情引导点 `decision.html`，并点明本仓主体是设备实测数据。全景图图例模型名改为完整可识别名（Flash → 千问3.8 Flash-Next、27B → 千问3.8-27B）。新增 `assets/decision/speed-by-hardware.svg`（中英 × 明暗四版）——从速查表提炼 18 个代表性设备 × 引擎组合的横向解码速度条图，按引擎着色，放在硬件速度表格上方；seppia 的 HumanEval 峰值已注明排除。
-- 2026-12-06：新增家用 / 小企业设备速度图 `assets/decision/residential-speed.svg`（中英 × 明暗四版），放在硬件速查表之后。覆盖 DGX Spark GB10（74.2）、Apple M5 Ultra/M5 Max/M3 Ultra/M4 Max（162/152/112/90）、AMD Strix Halo 395（86.9）等 7 项。**这些设备无 Qwen4-35B-A3B 公开实测，故用同为 3B 激活的 Qwen3-30B-A3B 作代理基准，明确标注与上表模型/口径不同、不可直接比较**。AMD Pro 495（192GB，带宽仅 +6.6%、无 30B-A3B 单流数字）注明未单列。来源：llmcheck/llm-speed/halo-ai/SparkBench/Level1Techs，联网核实。
+- 2026-12-06：家用 / 小企业设备图改为 **Qwen4-35B-A3B 实测版** `assets/decision/unified-speed.svg`（中英 × 明暗四版），删除同规模 MoE 代理基准图及引用。新增 RTX Spark（MSI EdgeMesa 57.8→67.3）、DGX Spark（48.06/49.10，4 并发 140.9）、ASUS GX10（112.03）、Apple M1/M2/M3/M5、AMD PRO 395（82.1）与 R9700（191）等真实 Qwen4 量化数字；PRO 495 截至当日未找到公开单流数字，明确标注。
 
 ## 10. 数据来源
 
