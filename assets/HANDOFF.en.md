@@ -1,4 +1,4 @@
-# AI handoff — Qwen4-35B-A3B-Benchmarks
+# AI handoff — qwen4-35b-a3b-benchmarks
 
 [简体中文](HANDOFF.md) · English · [Project summary](PROJECT_SUMMARY.en.md)
 
@@ -14,7 +14,7 @@ For the next AI taking over: goals, current state, writing rules, technical work
 
 ## 2. Current repo state
 
-- Name: `lifeidle/Qwen4-35B-A3B-Benchmarks` (https://github.com/lifeidle/Qwen4-35B-A3B-Benchmarks)
+- Name: `lifeidle/qwen4-35b-a3b-benchmarks` (https://github.com/lifeidle/qwen4-35b-a3b-benchmarks)
 - Default branch: `main`; public; About is a 232-character keyword description; 20 topics.
 - Rename history: `qwen4-35b-a3b-5090-24gb` -> `Qwen4-35B-A3B-5090-Laptop-24GB` -> current name. **Do not rename again.**
 - Important: the old name `Qwen4-35B-A3B-5090-Laptop-24GB` is now a **different repo** holding the author's raw measurements. Do not confuse them.
