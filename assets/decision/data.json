@@ -1,0 +1,798 @@
+{
+  "meta": {
+    "title": "选型对决器 · 同一把尺子下的量化档取舍",
+    "collected": "2026-12-06",
+    "method": [
+      "第一步（选模型）：Qwen 官方四模型原权重基准表，12 项同协议，逐项以最强=100 归一化后几何平均 = 同侪综合位置。这是唯一同时量过四把模型的尺子。",
+      "第二步（选档位）：各发布方对该模型量化的保真度实测（保持率几何平均），只在同一模型内部可比。",
+      "估算可比质量分 = 原权重归一化位置 × 该档保真度/100。两层拼接，方向性估算，非实测绝对分。"
+    ],
+    "rulerLogic": "拍板看不等式：若两模型原权重综合差距 > 两者量化损失之和，则量化档翻不了盘，原模型强的一方胜出且结论稳健。",
+    "warning": [
+      "原权重分与量化保真度来自不同评测集：前者是 Qwen 官方 agentic/通用基准，后者是各家自测（Unsloth 4项汇总 / ISTA 六项 / LAMQ 两项）。相乘是跨口径拼接，只给方向与量级，不给可Reported 的绝对分。",
+      "每项归一化=该项四模型最高分，故\"最强=100\"是相对这四款而言，不是理论满分。",
+      "Elo（AA-Briefcase）量纲不同，已从百分制综合中排除，仅单独展示。",
+      "Qwen3.8-27B 逐档保真度官方仅图片，此处 fidelity 面板用的是 ISTA 同场对照档；不是完整 Q4/Q5 逐档表。"
+    ],
+    "testKeys": [
+      "tb",
+      "ds",
+      "fc",
+      "nl",
+      "apex",
+      "work",
+      "auto",
+      "health",
+      "gpqa",
+      "chart",
+      "video"
+    ],
+    "testNames": {
+      "tb": "Terminal Bench 4.1",
+      "ds": "DeepSWE v1.1",
+      "fc": "FrontierCode 2.0",
+      "nl": "NL2Repo",
+      "apex": "APEX Agents 1.1",
+      "work": "Work360",
+      "brief": "AA-Briefcase (Elo)",
+      "auto": "AutomationBench-AA",
+      "health": "HealthBench Pro",
+      "gpqa": "GPQA",
+      "chart": "Chartography",
+      "video": "VideoIndex"
+    }
+  },
+  "baseModels": [
+    {
+      "name": "Qwen4-35B-A3B",
+      "color": "#e8590c",
+      "tag": "35B-A3B MoE · 24GB 可跑",
+      "scores": {
+        "tb": 21.2,
+        "ds": 61.8,
+        "fc": 16.1,
+        "nl": 51.7,
+        "apex": 59.0,
+        "work": 42.9,
+        "auto": 57.9,
+        "health": 47.4,
+        "gpqa": 86.9,
+        "chart": 27.8,
+        "video": 52.9
+      },
+      "elo": {
+        "brief": 1486
+      },
+      "fidName": "Qwen4-35B-A3B",
+      "norm": {
+        "tb": 87.6,
+        "ds": 100.0,
+        "fc": 59.4,
+        "nl": 100.0,
+        "apex": 96.7,
+        "work": 98.2,
+        "auto": 100.0,
+        "health": 100.0,
+        "gpqa": 94.8,
+        "chart": 100.0,
+        "video": 100.0
+      },
+      "index": 93.3,
+      "meanNorm": 94.2
+    },
+    {
+      "name": "Qwen3.8-Flash-Next",
+      "color": "#7048e8",
+      "tag": "125B MoE · 需 66GB+",
+      "scores": {
+        "tb": 24.2,
+        "ds": 58.7,
+        "fc": 27.1,
+        "nl": 48.1,
+        "apex": 61.0,
+        "work": 43.7,
+        "auto": 55.9,
+        "health": 34.8,
+        "gpqa": 91.7,
+        "chart": 24.6,
+        "video": 51.4
+      },
+      "elo": {
+        "brief": 1567
+      },
+      "fidName": "Qwen3.8-Flash-Next",
+      "norm": {
+        "tb": 100.0,
+        "ds": 95.0,
+        "fc": 100.0,
+        "nl": 93.0,
+        "apex": 100.0,
+        "work": 100.0,
+        "auto": 96.5,
+        "health": 73.4,
+        "gpqa": 100.0,
+        "chart": 88.5,
+        "video": 97.2
+      },
+      "index": 94.5,
+      "meanNorm": 94.9
+    },
+    {
+      "name": "Qwen3.8-27B",
+      "color": "#1c7ed6",
+      "tag": "27B Dense · 24GB 可跑",
+      "scores": {
+        "tb": 5.6,
+        "ds": 42.2,
+        "fc": 14.9,
+        "nl": 42.3,
+        "apex": 47.5,
+        "work": 37.1,
+        "auto": 48.2,
+        "health": 29.8,
+        "gpqa": 89.2,
+        "chart": 27.8,
+        "video": 51.9
+      },
+      "elo": {
+        "brief": 1391
+      },
+      "fidName": "Qwen3.8-27B",
+      "norm": {
+        "tb": 23.1,
+        "ds": 68.3,
+        "fc": 55.0,
+        "nl": 81.8,
+        "apex": 77.9,
+        "work": 84.9,
+        "auto": 83.2,
+        "health": 62.9,
+        "gpqa": 97.3,
+        "chart": 100.0,
+        "video": 98.1
+      },
+      "index": 71.1,
+      "meanNorm": 75.7
+    },
+    {
+      "name": "Inkling2 Mini",
+      "color": "#2f9e44",
+      "tag": "26B MoE-A3.4B · 小体积",
+      "scores": {
+        "tb": 5.6,
+        "ds": 48.2,
+        "fc": 15.1,
+        "nl": 41.8,
+        "apex": 50.9,
+        "work": 30.4,
+        "auto": 41.8,
+        "health": 45.7,
+        "gpqa": 86.9,
+        "chart": 22.1,
+        "video": 44.0
+      },
+      "elo": {
+        "brief": 1263
+      },
+      "fidName": "Inkling-2-Mini",
+      "norm": {
+        "tb": 23.1,
+        "ds": 78.0,
+        "fc": 55.7,
+        "nl": 80.9,
+        "apex": 83.4,
+        "work": 69.6,
+        "auto": 72.2,
+        "health": 96.4,
+        "gpqa": 94.8,
+        "chart": 79.5,
+        "video": 83.2
+      },
+      "index": 70.3,
+      "meanNorm": 74.3
+    }
+  ],
+  "normMax": {
+    "tb": 24.2,
+    "ds": 61.8,
+    "fc": 27.1,
+    "nl": 51.7,
+    "apex": 61.0,
+    "work": 43.7,
+    "auto": 57.9,
+    "health": 47.4,
+    "gpqa": 91.7,
+    "chart": 27.8,
+    "video": 52.9
+  },
+  "quants": [
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-IQ1_S",
+      "gb": 9.8,
+      "fidelity": 94.02,
+      "tests": 1,
+      "detail": {
+        "acc": 94.0
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-IQ1_M",
+      "gb": 10.8,
+      "fidelity": 98.01,
+      "tests": 1,
+      "detail": {
+        "acc": 98.0
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-IQ2_XXS",
+      "gb": 11.9,
+      "fidelity": 98.22,
+      "tests": 1,
+      "detail": {
+        "acc": 98.2
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-IQ2_XS",
+      "gb": 13.0,
+      "fidelity": 98.43,
+      "tests": 1,
+      "detail": {
+        "acc": 98.4
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-IQ2_S",
+      "gb": 14.0,
+      "fidelity": 99.37,
+      "tests": 1,
+      "detail": {
+        "acc": 99.4
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-IQ2_M",
+      "gb": 15.1,
+      "fidelity": 98.95,
+      "tests": 1,
+      "detail": {
+        "acc": 99.0
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-Q2_K_XL",
+      "gb": 16.2,
+      "fidelity": 99.48,
+      "tests": 1,
+      "detail": {
+        "acc": 99.5
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-IQ3_XXS",
+      "gb": 17.2,
+      "fidelity": 99.48,
+      "tests": 1,
+      "detail": {
+        "acc": 99.5
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-IQ3_S",
+      "gb": 18.3,
+      "fidelity": 99.37,
+      "tests": 1,
+      "detail": {
+        "acc": 99.4
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-Q3_K_XL",
+      "gb": 19.4,
+      "fidelity": 98.64,
+      "tests": 1,
+      "detail": {
+        "acc": 98.6
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-IQ4_XS",
+      "gb": 20.5,
+      "fidelity": 99.9,
+      "tests": 1,
+      "detail": {
+        "acc": 99.9
+      },
+      "tag": "24GB 首选",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-IQ4_NL",
+      "gb": 21.6,
+      "fidelity": 99.69,
+      "tests": 1,
+      "detail": {
+        "acc": 99.7
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-Q4_K_S",
+      "gb": 22.7,
+      "fidelity": 99.16,
+      "tests": 1,
+      "detail": {
+        "acc": 99.2
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-Q4_K_M",
+      "gb": 23.7,
+      "fidelity": 99.06,
+      "tests": 1,
+      "detail": {
+        "acc": 99.1
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-Q4_K_XL",
+      "gb": 24.7,
+      "fidelity": 99.69,
+      "tests": 1,
+      "detail": {
+        "acc": 99.7
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-Q5_K_S",
+      "gb": 25.9,
+      "fidelity": 100.0,
+      "tests": 1,
+      "detail": {
+        "acc": 100.0
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-Q5_K_M",
+      "gb": 27.0,
+      "fidelity": 99.9,
+      "tests": 1,
+      "detail": {
+        "acc": 99.9
+      },
+      "tag": "视觉最高",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-Q5_K_XL",
+      "gb": 27.8,
+      "fidelity": 99.69,
+      "tests": 1,
+      "detail": {
+        "acc": 99.7
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-Q6_K",
+      "gb": 29.2,
+      "fidelity": 100.0,
+      "tests": 1,
+      "detail": {
+        "acc": 100.0
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-Q6_K_XL",
+      "gb": 30.5,
+      "fidelity": 99.58,
+      "tests": 1,
+      "detail": {
+        "acc": 99.6
+      },
+      "tag": "",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen4-35B-A3B",
+      "q": "UD-Q8_K_XL",
+      "gb": 40.5,
+      "fidelity": 99.48,
+      "tests": 1,
+      "detail": {
+        "acc": 99.5
+      },
+      "tag": "参考",
+      "color": "#e8590c",
+      "provider": "Unsloth Dynamic v3.1",
+      "testNote": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    {
+      "model": "Qwen3.8-Flash-Next",
+      "q": "GSQ Q2_0",
+      "gb": 66.4,
+      "fidelity": 95.58,
+      "tests": 4,
+      "detail": {
+        "aime25": 96.7,
+        "gpqa": 97.2,
+        "lcb": 92.8,
+        "taskavg": 95.7
+      },
+      "tag": "吞吐优先",
+      "color": "#7048e8",
+      "provider": "ISTA-DASLab GSQ-RCO",
+      "testNote": "AIME25/GPQA-D/LCB v6 + 任务均分，相对 BF16"
+    },
+    {
+      "model": "Qwen3.8-Flash-Next",
+      "q": "GSQ IQ2_XS",
+      "gb": 68.0,
+      "fidelity": 95.72,
+      "tests": 4,
+      "detail": {
+        "aime25": 96.7,
+        "gpqa": 95.1,
+        "lcb": 95.4,
+        "taskavg": 95.7
+      },
+      "tag": "ISTA",
+      "color": "#7048e8",
+      "provider": "ISTA-DASLab GSQ-RCO",
+      "testNote": "AIME25/GPQA-D/LCB v6 + 任务均分，相对 BF16"
+    },
+    {
+      "model": "Qwen3.8-Flash-Next",
+      "q": "GSQ IQ3_XXS",
+      "gb": 75.8,
+      "fidelity": 99.39,
+      "tests": 4,
+      "detail": {
+        "aime25": 100.0,
+        "gpqa": 99.4,
+        "lcb": 98.7,
+        "taskavg": 99.4
+      },
+      "tag": "ISTA",
+      "color": "#7048e8",
+      "provider": "ISTA-DASLab GSQ-RCO",
+      "testNote": "AIME25/GPQA-D/LCB v6 + 任务均分，相对 BF16"
+    },
+    {
+      "model": "Qwen3.8-Flash-Next",
+      "q": "GSQ IQ3_S",
+      "gb": 83.6,
+      "fidelity": 100.15,
+      "tests": 4,
+      "detail": {
+        "aime25": 100.0,
+        "gpqa": 101.1,
+        "lcb": 99.3,
+        "taskavg": 100.2
+      },
+      "tag": "ISTA 推荐",
+      "color": "#7048e8",
+      "provider": "ISTA-DASLab GSQ-RCO",
+      "testNote": "AIME25/GPQA-D/LCB v6 + 任务均分，相对 BF16"
+    },
+    {
+      "model": "Qwen3.8-27B",
+      "q": "GSQ IQ2_XS",
+      "gb": 8.4,
+      "fidelity": 91.42,
+      "tests": 6,
+      "detail": {
+        "aime25": 96.7,
+        "gpqa": 94.4,
+        "lcb": 89.3,
+        "wiki2": 91.7,
+        "c4": 88.2,
+        "fwe": 88.6
+      },
+      "tag": "ISTA",
+      "color": "#1c7ed6",
+      "provider": "ISTA-DASLab GSQ-RCO",
+      "testNote": "AIME25/GPQA-D/LCB v6 + Wikitext2/C4/FineWeb PPL，相对 BF16；同场含 Unsloth UD 对照"
+    },
+    {
+      "model": "Qwen3.8-27B",
+      "q": "UD-IQ2_S",
+      "gb": 8.4,
+      "fidelity": 87.08,
+      "tests": 6,
+      "detail": {
+        "aime25": 86.7,
+        "gpqa": 84.8,
+        "lcb": 84.0,
+        "wiki2": 87.9,
+        "c4": 89.6,
+        "fwe": 89.6
+      },
+      "tag": "Unsloth@ISTA",
+      "color": "#1c7ed6",
+      "provider": "ISTA-DASLab GSQ-RCO",
+      "testNote": "AIME25/GPQA-D/LCB v6 + Wikitext2/C4/FineWeb PPL，相对 BF16；同场含 Unsloth UD 对照"
+    },
+    {
+      "model": "Qwen3.8-27B",
+      "q": "GSQ IQ2_S",
+      "gb": 9.3,
+      "fidelity": 95.35,
+      "tests": 6,
+      "detail": {
+        "aime25": 100.0,
+        "gpqa": 96.1,
+        "lcb": 96.0,
+        "wiki2": 95.4,
+        "c4": 92.3,
+        "fwe": 92.5
+      },
+      "tag": "ISTA",
+      "color": "#1c7ed6",
+      "provider": "ISTA-DASLab GSQ-RCO",
+      "testNote": "AIME25/GPQA-D/LCB v6 + Wikitext2/C4/FineWeb PPL，相对 BF16；同场含 Unsloth UD 对照"
+    },
+    {
+      "model": "Qwen3.8-27B",
+      "q": "UD-Q2_K_XL",
+      "gb": 9.8,
+      "fidelity": 95.52,
+      "tests": 6,
+      "detail": {
+        "aime25": 100.0,
+        "gpqa": 96.6,
+        "lcb": 96.0,
+        "wiki2": 93.5,
+        "c4": 93.5,
+        "fwe": 93.7
+      },
+      "tag": "Unsloth@ISTA",
+      "color": "#1c7ed6",
+      "provider": "ISTA-DASLab GSQ-RCO",
+      "testNote": "AIME25/GPQA-D/LCB v6 + Wikitext2/C4/FineWeb PPL，相对 BF16；同场含 Unsloth UD 对照"
+    },
+    {
+      "model": "Qwen3.8-27B",
+      "q": "GSQ IQ3_XXS",
+      "gb": 10.1,
+      "fidelity": 97.41,
+      "tests": 6,
+      "detail": {
+        "aime25": 100.0,
+        "gpqa": 98.9,
+        "lcb": 98.7,
+        "wiki2": 97.9,
+        "c4": 94.4,
+        "fwe": 94.8
+      },
+      "tag": "ISTA",
+      "color": "#1c7ed6",
+      "provider": "ISTA-DASLab GSQ-RCO",
+      "testNote": "AIME25/GPQA-D/LCB v6 + Wikitext2/C4/FineWeb PPL，相对 BF16；同场含 Unsloth UD 对照"
+    },
+    {
+      "model": "Qwen3.8-27B",
+      "q": "GSQ IQ3_S",
+      "gb": 11.8,
+      "fidelity": 99.01,
+      "tests": 6,
+      "detail": {
+        "aime25": 100.0,
+        "gpqa": 99.4,
+        "lcb": 100.0,
+        "wiki2": 99.7,
+        "c4": 97.4,
+        "fwe": 97.6
+      },
+      "tag": "ISTA 推荐",
+      "color": "#1c7ed6",
+      "provider": "ISTA-DASLab GSQ-RCO",
+      "testNote": "AIME25/GPQA-D/LCB v6 + Wikitext2/C4/FineWeb PPL，相对 BF16；同场含 Unsloth UD 对照"
+    },
+    {
+      "model": "Qwen3.8-27B",
+      "q": "UD-IQ3_S",
+      "gb": 12.0,
+      "fidelity": 98.03,
+      "tests": 6,
+      "detail": {
+        "aime25": 96.7,
+        "gpqa": 100.0,
+        "lcb": 98.0,
+        "wiki2": 98.5,
+        "c4": 97.4,
+        "fwe": 97.6
+      },
+      "tag": "Unsloth@ISTA",
+      "color": "#1c7ed6",
+      "provider": "ISTA-DASLab GSQ-RCO",
+      "testNote": "AIME25/GPQA-D/LCB v6 + Wikitext2/C4/FineWeb PPL，相对 BF16；同场含 Unsloth UD 对照"
+    },
+    {
+      "model": "Inkling2 Mini",
+      "q": "LAMQ 5.4GB",
+      "gb": 5.38,
+      "fidelity": 91.1,
+      "tests": 2,
+      "detail": {
+        "gsm": 91.2,
+        "he": 91.0
+      },
+      "tag": "SQYFR",
+      "color": "#2f9e44",
+      "provider": "LookAtMyQuant (5.4GB 系列)",
+      "testNote": "GSM8K(200)/HumanEval(164)，相对 BF16 教师；同场含 Unsloth UD 对照"
+    },
+    {
+      "model": "Inkling2 Mini",
+      "q": "UD-IQ1_S",
+      "gb": 7.76,
+      "fidelity": 77.57,
+      "tests": 2,
+      "detail": {
+        "gsm": 86.4,
+        "he": 69.7
+      },
+      "tag": "Unsloth",
+      "color": "#2f9e44",
+      "provider": "LookAtMyQuant (5.4GB 系列)",
+      "testNote": "GSM8K(200)/HumanEval(164)，相对 BF16 教师；同场含 Unsloth UD 对照"
+    },
+    {
+      "model": "Inkling2 Mini",
+      "q": "LAMQ 8.9GB",
+      "gb": 8.87,
+      "fidelity": 94.16,
+      "tests": 2,
+      "detail": {
+        "gsm": 100.7,
+        "he": 88.1
+      },
+      "tag": "SQYFR",
+      "color": "#2f9e44",
+      "provider": "LookAtMyQuant (5.4GB 系列)",
+      "testNote": "GSM8K(200)/HumanEval(164)，相对 BF16 教师；同场含 Unsloth UD 对照"
+    },
+    {
+      "model": "Inkling2 Mini",
+      "q": "UD-Q2_K_XL",
+      "gb": 9.14,
+      "fidelity": 81.72,
+      "tests": 2,
+      "detail": {
+        "gsm": 89.8,
+        "he": 74.4
+      },
+      "tag": "Unsloth",
+      "color": "#2f9e44",
+      "provider": "LookAtMyQuant (5.4GB 系列)",
+      "testNote": "GSM8K(200)/HumanEval(164)，相对 BF16 教师；同场含 Unsloth UD 对照"
+    },
+    {
+      "model": "Inkling2 Mini",
+      "q": "UD-IQ3_XXS",
+      "gb": 11.66,
+      "fidelity": 101.95,
+      "tests": 2,
+      "detail": {
+        "gsm": 100.7,
+        "he": 103.2
+      },
+      "tag": "Unsloth",
+      "color": "#2f9e44",
+      "provider": "LookAtMyQuant (5.4GB 系列)",
+      "testNote": "GSM8K(200)/HumanEval(164)，相对 BF16 教师；同场含 Unsloth UD 对照"
+    }
+  ],
+  "fidPanelNote": {
+    "Qwen4-35B-A3B": {
+      "provider": "Unsloth Dynamic v3.1",
+      "note": "11 评测集汇总准确率 + BFCL v3 工具调用，相对 BF16"
+    },
+    "Qwen3.8-27B": {
+      "provider": "ISTA-DASLab GSQ-RCO",
+      "note": "AIME25/GPQA-D/LCB v6 + Wikitext2/C4/FineWeb PPL，相对 BF16；同场含 Unsloth UD 对照"
+    },
+    "Qwen3.8-Flash-Next": {
+      "provider": "ISTA-DASLab GSQ-RCO",
+      "note": "AIME25/GPQA-D/LCB v6 + 任务均分，相对 BF16"
+    },
+    "Inkling-2-Mini": {
+      "provider": "LookAtMyQuant (5.4GB 系列)",
+      "note": "GSM8K(200)/HumanEval(164)，相对 BF16 教师；同场含 Unsloth UD 对照"
+    }
+  }
+}
