@@ -12,7 +12,7 @@ mi = {m['name']: m['index'] for m in D['baseModels']}
 m_by = {m['name']: m['color'] for m in D['baseModels']}
 def est(q): return mi[q['model']] * q['fidelity'] / 100.0
 
-W, H = 1000, 560
+W, H = 1000, 610
 L, R, T, B = 70, 980, 74, 500
 LO, HI = 35, 100  # y 范围（补充机构低档保真度可低至 ~38 分，需留空间）
 
@@ -112,9 +112,9 @@ def draw(dark):
         h.append('<circle cx="%d" cy="%.1f" r="3" fill="%s"/>' % (lx+13, yy-4, col))
         h.append('<text x="%d" y="%.1f" font-size="11" fill="%s">%s</text>' % (lx+32, yy, fg, label))
     # 图注放底部（不再压在点上）；右下角标仓库地址
-    h.append(f'<text x="{L}" y="{H-32}" font-size="11" fill="{muted}">图例框内：同色=同模型，实线=主机构 / 虚线=补充机构，括号为档数。每条线 = 同一模型同一机构的不同量化档（按体积连）。</text>')
-    h.append(f'<text x="{L}" y="{H-10}" font-size="11" fill="{muted}">方向性估算，非实测绝对分。数据 2026-12-06。</text>')
-    h.append(f'<text x="{W-20}" y="{H-10}" font-size="11" fill="{muted}" text-anchor="end">https://github.com/lifeidle/Qwen4-35B-A3B-Benchmarks</text>')
+    h.append(f'<text x="{L}" y="{H-42}" font-size="11" fill="{muted}">图例框内：同色=同模型，实线=主机构 / 虚线=补充机构，括号为档数。每条线 = 同一模型同一机构的不同量化档（按体积连）。</text>')
+    h.append(f'<text x="{L}" y="{H-18}" font-size="11" fill="{muted}">方向性估算，非实测绝对分。数据 2026-12-06。</text>')
+    h.append(f'<text x="{W-20}" y="{H-18}" font-size="11" fill="{muted}" text-anchor="end">https://github.com/lifeidle/Qwen4-35B-A3B-Benchmarks</text>')
     h.append('</svg>')
     return '\n'.join(h)
 
