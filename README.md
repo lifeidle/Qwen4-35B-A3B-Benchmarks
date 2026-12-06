@@ -14,6 +14,8 @@
 
 > 公开实测的「量化档 × 硬件 × 引擎」速查表。图表均支持明暗主题。**完整数据 → [BENCHMARKS.md](BENCHMARKS.md)**（[English](BENCHMARKS.en.md)）。
 
+> 🎯 **不知道选哪个模型 / 量化档？** 打开 [选型对决器 decision.html](decision.html)：结论先行——24GB 单卡为什么推荐 Qwen4-35B-A3B 的 Q4 档，而不是 27B / Inkling / Flash-Next；上方全景散点图按「体积 × 估算质量」直接挑甜点，下方对决台可任意换两档看谁赢。方法：Qwen 官方 12 项同尺子基准定模型底子 × 各家保真度定档位损失（跨评测集的方向性估算，非精确实测分）。[数据源](assets/decision/data.json)
+
 ### 硬件速度速查
 
 > 各来源提示词、KV 精度、批处理不同，**不是同一基准**；只看量级，严格对比去 BENCHMARKS。
@@ -381,6 +383,7 @@ A：不能。Basalt 只支持 Blackwell（sm_120，RTX 50 系）；3090 / 4090 �
 - 2026-12-06：跨源补入 13 条实测（矩阵 18 → 31 行），新增 Strata 正式支持（0.2.26+）、seppia 单卡 1M 上下文、2×3090 三引擎横评、2014 Xeon 老卡对照、oMLX / LM Studio / RX 7600 等个人实测；新增「按你的硬件找方案」速查表，并修正 Strata 已从 PR 转为正式发布的过时结论。
 - 2026-12-06：新增跨模型量化质量对比——Qwen4-35B-A3B / Qwen3.8-27B / Inkling-2-Mini / Qwen3.8-Flash-Next 的 Top-1 / KLD / 基准保持率曲线（Artificial Analysis 风格），含 4 张明暗自适应 SVG、离线交互探索器 `quality-explorer.html` 与双语 `QUALITY_COMPARISON.md`；明确跨发布方口径不可直接比较。
 - 2026-12-06：新增「同测试绝对分数矩阵」——8 个同协议面板 / 66 个量化版本，横轴测试项、每版本一条连线；含离线交互探索器 `benchmark-matrix.html`、双语 `BENCHMARK_MATRIX.md`、16 张明暗 SVG。数据源含 ISTA GSQ-RCO 官方三项推理基准绝对分、Qwen4 官方四模型基准、KLX / LAMQ 个人仓库配对评测；逐条标注口径与争议。
+- 2026-12-06：新增 [选型对决器 decision.html](decision.html)——把"选哪个模型 / 量化档"变成可拍板结论：结论卡片置顶（为什么 24GB 选 Qwen4 Q4 而非 27B / Inkling / Flash-Next）、全景散点图（体积 × 估算可比分，24GB 竖线）、任意两档对决台与不等式判定。方法为 Qwen 官方 12 项同尺子基准 × 各家保真度，跨评测集方向性估算；数据源 `assets/decision/data.json`。
 
 ## 10. 数据来源
 
