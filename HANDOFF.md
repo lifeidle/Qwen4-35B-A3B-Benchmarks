@@ -91,7 +91,7 @@
 - 补正式质量基准（PPL / GSM8K / BFCL），目前质量数据主要来自 Unsloth 的 21 档评估。
 - 若需要本地跑分，先从 `D:\llama.cpp-master` 完成 CUDA 构建，再用 `run-24gb.ps1` 作为启动参数基线。
 - 追踪 Strata 0.2.27+、seppia、oMLX 的版本迭代；这三者仍在快速变化，数字容易过时。
-- 候选清单 `NEW_BENCHMARKS_2026-12-06.md` 里还有未入库的单点（llamaperf 110+ 报告中的其余条目、DGX Spark、H100/B300 等），按「有原始链接 + 条件完整」标准筛选后再加。
+- 候选清单 `NEW_BENCHMARKS_2026-12-06.md` 里还有未入库的单点（llamaperf 110+ 报告中的其余条目、H100/B300 等），按「有原始链接 + 条件完整」标准筛选后再加；DGX Spark 已由 tonyd2wild 仓库原始 README 入库。
 
 ## 11. 2026-12-06 更新记录
 
