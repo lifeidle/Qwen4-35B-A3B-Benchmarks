@@ -131,7 +131,7 @@ W4A16 INT4 专家（group 32，data-free）+ Qwen 官方 FP8 n-gram 表从 NVMe 
 | Strix Halo 128GB | llama.cpp Q4_K_XL | 70.0 | — | llamaperf 硬件中位 61.6（3 次） |
 | Radeon 890M | Strata Q4 @2K | 45.8 | 426.2 | llamaperf 12-05 |
 | 2× W6800 32GB | llama.cpp Q5_K_S + q8_0 KV @120K | 42.0 | — | 用户怀疑 ROCm/Vulkan 仍有优化空间 |
-| DGX Spark / GB10 128GB | SGLang NVFP4 / FP8 / BF16 | ~65.5（口径不明） | — | 二手转述，暂不入库 |
+| DGX Spark / GB10 128GB | RadixArk NVFP4 · vLLM MTP1 / SGLang DFlash2 | 48.06 / 49.10 单流；4 并发 140.9 | — | 已入库：github.com/tonyd2wild/Qwen4-35B-A3B-DGX-Spark 原始 README |
 | H100 80GB | vLLM FP8，显存 39.7 GB | 500+ 单流（估算） | — | 非实测，不入库 |
 
 ## 3. 优化手段的新发现（适合补 README FAQ）
