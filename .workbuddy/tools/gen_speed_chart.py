@@ -137,7 +137,8 @@ def draw(rows, lang, dark):
     foot = ('注：seppia 598/854 为 HumanEval 短提示峰值（非对话速度），未纳入；PRO 495（192GB）无 Qwen4 公开单流数字，未列入。数据 2026-12-06。'
             if lang == 'zh' else
             'Note: seppia 598/854 are HumanEval short-prompt peaks (not chat speed), excluded; no public Qwen4 single-stream figure for PRO 495 (192GB). Data 2026-12-06.')
-    h.append(f'<text x="24" y="{H-24}" font-size="11" fill="{muted}">{foot}</text>')
+    h.append(f'<text x="24" y="{H-42}" font-size="11" fill="{muted}">{foot}</text>')
+    h.append(f'<text x="{W-24}" y="{H-14}" font-size="11" fill="{muted}" text-anchor="end">https://github.com/lifeidle/Qwen4-35B-A3B-Benchmarks</text>')
     h.append('</svg>')
     return '\n'.join(h)
 
