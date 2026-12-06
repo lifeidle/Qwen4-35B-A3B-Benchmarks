@@ -86,6 +86,11 @@ ol.why{margin:4px 0 0;padding-left:22px;font-size:13px}
 ol.why li{margin:10px 0;line-height:1.7}
 ol.why li::marker{color:var(--ok-text);font-weight:800}
 .whyclose{background:var(--ok-bg);color:var(--ok-text);border-radius:7px;padding:10px 13px;font-size:13px;margin-top:12px;line-height:1.65}
+.legend{display:grid;grid-template-columns:repeat(2,1fr);gap:5px 16px;margin:10px 2px 2px;font-size:12px}
+@media(max-width:680px){.legend{grid-template-columns:1fr}}
+.legend .lg{display:flex;align-items:center;gap:7px;color:var(--muted)}
+.legend .lg .swatch{width:22px;height:0;border-top-width:3px;flex:none}
+.legend .lg b{color:var(--text);font-weight:600}
 </style>
 </head>
 <body>
@@ -109,13 +114,14 @@ ol.why li::marker{color:var(--ok-text);font-weight:800}
 
   <div class="card">
     <p class="ctitle">② 全景：所有档位在同一把尺子上的位置</p>
-    <p class="csub">横轴 = 权重体积 GB（对数）；纵轴 = 估算可比分 = 原权重同侪位置 × 保真度。竖线 = 24GB 主流单卡显存上限。<b>实心圆 = 该模型主机构面板，菱形 = 补充机构面板</b>（同色同模型，悬停看机构与测试数）。点越靠右上 = 同体积下质量越高——落在 24GB 线左侧且靠上的点，就是这个预算能买到的最优解。</p>
+    <p class="csub">横轴 = 权重体积 GB（对数）；纵轴 = 估算可比分 = 原权重同侪位置 × 保真度。竖线 = 24GB 主流单卡显存上限。<b>每条线 = 一个「模型 × 量化机构」，线上的点 = 该机构的不同量化档（按体积从小到大连起来）</b>：实线实心圆 = 主机构面板，虚线菱形 = 补充机构面板。同色 = 同模型。悬停看机构与档位明细。</p>
     <div class="ctrl">
       <button class="ctl on" id="logbtn">对数体积轴</button>
       <button class="ctl on" id="line24">显示 24GB 线</button>
       <span id="selHint" style="color:var(--muted);font-size:12px"></span>
     </div>
     <svg id="chart" viewBox="0 0 1000 470"></svg>
+    <div id="legend" class="legend"></div>
     <details>
       <summary>展开：本图收录了哪些机构面板 / 哪些机构因缺少实测未纳入</summary>
       <p style="font-size:12.5px;color:var(--muted);margin:8px 0 4px"><b>已收录的真实面板（逐档保真度可换算）：</b></p>
@@ -263,11 +269,11 @@ function sx(gb){
   const v=useLog?Math.log10(Math.max(gb,5)):gb;
   return 60+(v-lo)/(hi-lo)*(1000-90);
 }
-function sy(v){ return 430 - (v-50)/(100-50)*(430-44); }
+function sy(v){ return 430 - (v-35)/(100-35)*(430-44); }
 function drawChart(){
   const S=$('chart'); let h='';
   // 网格 + Y 轴
-  for(let v=50;v<=100;v+=5){ const y=sy(v);
+  for(let v=35;v<=100;v+=5){ const y=sy(v);
     h+='<line x1="60" y1="'+y+'" x2="1000" y2="'+y+'" stroke="var(--grid)" stroke-width="1"/>';
     h+='<text x="52" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+v+'</text>';
   }
@@ -283,16 +289,30 @@ function drawChart(){
     h+='<line x1="'+x+'" y1="44" x2="'+x+'" y2="430" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4"/>';
     h+='<text x="'+(x+5)+'" y="58" font-size="11" fill="var(--accent)">24GB</text>';
   }
-  // 点：实心圆=该模型主机构面板，菱形=补充机构面板
+  // 按「模型 × 机构面板」分组，每组按体积连成一条线（Artificial Analysis 风格）
+  const groups={};
+  quants.forEach(q=>{
+    const key=q.model+'||'+q.panel;
+    (groups[key]=groups[key]||{model:q.model,panel:q.panel,provider:q.provider,primary:q.primary,pts:[]}).pts.push(q);
+  });
+  // 先画线：主机构实线、补充机构虚线
+  Object.values(groups).forEach(g=>{
+    if(g.pts.length<2) return;
+    const pts=[...g.pts].sort((a,b)=>a.gb-b.gb);
+    const col=mByName[g.model].color;
+    const dash=g.primary===false?' stroke-dasharray="5 3"':'';
+    h+='<polyline points="'+pts.map(q=>sx(q.gb).toFixed(1)+','+sy(est(q)).toFixed(1)).join(' ')+'" fill="none" stroke="'+col+'" stroke-opacity="'+(g.primary===false?.5:.8)+'" stroke-width="'+(g.primary===false?1.6:2.2)+'"'+dash+' stroke-linejoin="round"/>';
+  });
+  // 再画点：实心圆=主机构，菱形=补充机构
   quants.forEach(q=>{
     const x=sx(q.gb), y=sy(est(q));
     const act=(q.model===sel.A.m&&q.q===sel.A.q)||(q.model===sel.B.m&&q.q===sel.B.q);
     const col=mByName[q.model].color, op=act?1:.72;
     const key='data-m="'+q.model+'" data-q="'+q.q+'" class="pt" style="cursor:pointer"';
     if(q.primary!==false){
-      h+='<circle '+key+' cx="'+x+'" cy="'+y+'" r="'+(act?8:5.5)+'" fill="'+col+'" fill-opacity="'+op+'" stroke="'+(act?'var(--text)':'var(--card)')+'" stroke-width="'+(act?2:1)+'"/>';
+      h+='<circle '+key+' cx="'+x+'" cy="'+y+'" r="'+(act?8:5)+'" fill="'+col+'" fill-opacity="'+op+'" stroke="'+(act?'var(--text)':'var(--card)')+'" stroke-width="'+(act?2:1)+'"/>';
     } else {
-      const s=act?7:5;
+      const s=act?7:4.5;
       h+='<polygon '+key+' points="'+x+','+(y-s)+' '+(x+s)+','+y+' '+x+','+(y+s)+' '+(x-s)+','+y+'" fill="'+col+'" fill-opacity="'+(op*.85)+'" stroke="'+(act?'var(--text)':'var(--card)')+'" stroke-width="'+(act?2:1)+'"/>';
     }
   });
@@ -347,6 +367,15 @@ function renderPanels(){
   h+='</tbody>'; const t=$('panelTable'); if(t) t.innerHTML=h;
   const g=(D.gaps||[]).map(x=>'<b>'+x.model+'</b>：'+x.orgs.join(' / ')+' — '+x.reason).join('<br>');
   const gb=$('gapBox'); if(gb) gb.innerHTML=g||'无';
+  // 图例：每条线 = 模型 × 机构，写完整名称；实线=主机构，虚线=补充机构
+  const lg=$('legend');
+  if(lg){
+    lg.innerHTML=(D.panels||[]).map(p=>{
+      const col=(mByName[p.model]||{}).color||'#888';
+      const style='border-top:3px '+(p.primary?'solid':'dashed')+' '+col;
+      return '<div class="lg"><span class="swatch" style="'+style+'"></span><span><b>'+p.model+'</b> · '+p.provider+' <span class="pill">'+p.tiers+'档</span></span></div>';
+    }).join('');
+  }
 }
 
 // ---------- 结论卡数字（数据驱动，不写死） ----------
