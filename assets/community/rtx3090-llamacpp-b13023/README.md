@@ -1,5 +1,7 @@
 # Qwen4-35B-A3B on one RTX 3090 with llama.cpp
 
+> Contributed by [@2409324124](https://github.com/2409324124) via [PR #1](https://github.com/lifeidle/qwen4-35b-a3b-benchmarks/pull/1). Thank you for running and documenting these measurements.
+
 Measured on 2026-12-06. This run varies actual input length and MTP max draft depth on the same machine. At 131,072 input tokens, depth 2 raised median decode throughput from 43.627 to 70.068 tok/s. Median end-to-end time went from 68.844 to 70.369 seconds for a 256-token response because prefill dominated.
 
 ## Setup
