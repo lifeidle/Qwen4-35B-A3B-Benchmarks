@@ -91,7 +91,7 @@ For the next AI taking over: goals, current state, writing rules, technical work
 - Add formal quality baselines (PPL / GSM8K / BFCL); current quality data mostly comes from Unsloth's 21-tier evaluation.
 - If local benchmarking is needed, finish the CUDA build at `D:\llama.cpp-master` and use `run-24gb.ps1` as the launch-parameter baseline.
 - Track Strata 0.2.27+, seppia and oMLX releases; all three are moving fast and their numbers go stale quickly.
-- The candidate list `NEW_BENCHMARKS_2026-12-06.md` still has unimported data points (remaining llamaperf reports, DGX Spark, H100/B300); filter by "original source link + complete conditions" before adding.
+- The candidate list `NEW_BENCHMARKS_2026-12-06.md` still has unimported data points (remaining llamaperf reports, H100/B300); filter by "original source link + complete conditions" before adding. DGX Spark is now imported from the original tonyd2wild README.
 
 ## 11. Update log 2026-12-06
 
