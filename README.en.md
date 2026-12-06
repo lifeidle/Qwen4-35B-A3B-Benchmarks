@@ -16,7 +16,9 @@ English · [简体中文](README.md)
   <img src="assets/decision/panorama.svg" alt="Model selection panorama: size × estimated quality">
 </picture>
 
-> **How to read this chart**: each dot is one quantization tier of one model — x-axis = size (log scale), y-axis = estimated comparable score. **Qwen4-35B-A3B (orange) sits high and far left**: its Q4 tier scores ~93.2 at only ~20.5GB, while Flash-Next (purple) needs 66GB+ just to reach ~90 — **roughly one-third the size at equal or better quality**. Qwen3.8-27B (blue) and Inkling2 Mini (green) start ~22 points lower at the base-model level, so no quantization tier closes the gap (diamonds = supplementary publisher panels; hover for source). Full verdict and an arbitrary two-tier duel: [decision.html](decision.html).
+> **How to read this chart**: x-axis = quantization size (log scale), y-axis = estimated comparable score. **Each line = one "model × quantizer" pair; the dots on it = that publisher's different quantization tiers, connected from small to large.** Solid line + filled dot = primary panel, dashed line + diamond = supplementary panel; same color = same model. Seven lines: `Qwen4-35B-A3B × Unsloth Dynamic v3.1` (orange, 21 tiers), `Qwen3.8-27B × ISTA GSQ-RCO` (blue solid, 7) / `× KarLexAI KLX` (blue dashed, 5) / `× superalesha` (blue dashed, 6), `Inkling2 Mini × LookAtMyQuant` (green solid, 5) / `× QUASAR-QAT` (green dashed, 3), `Qwen3.8-Flash-Next × ISTA GSQ-RCO` (purple, 4).
+>
+> **The verdict is visual**: the Qwen4 orange line sits high and far left — its Q4 tier scores ~93.2 at only ~20.5GB, while the Flash-Next purple line needs 66GB+ just to reach ~90 — **roughly one-third the size at equal or better quality**. The 27B blue and Inkling green lines start ~22 points lower at the base-model level, so none of their publishers' quant tiers close the gap. Full verdict and an arbitrary two-tier duel: [decision.html](decision.html).
 
 **Keywords:** Qwen4-35B-A3B benchmark, quantization matrix, speed and quality comparison, GGUF, Unsloth, llama.cpp, Basalt, Strata, vLLM, SGLang, TokenSpeed, FreeToken, RTX 3090, RTX 5090, RTX 5060 Ti, V100, Mac M5, MI355X, B200, MTP, Engram, 千问4 量化 速度 对比.
 
