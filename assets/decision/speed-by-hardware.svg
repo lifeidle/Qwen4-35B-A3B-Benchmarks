@@ -111,5 +111,5 @@
 <rect x="411" y="878.8" width="26.0" height="19.2" rx="4" fill="#0969da" fill-opacity="0.9"/>
 <text x="445.0" y="891.6" font-size="12" font-weight="700" fill="#0969da">28</text>
 <text x="24" y="948" font-size="11" fill="#656d76">注：seppia 598/854 为 HumanEval 短提示峰值（非对话速度），未纳入；PRO 495（192GB）无 Qwen4 公开单流数字，未列入。数据 2026-12-06。</text>
-<text x="1096" y="976" font-size="11" fill="#656d76" text-anchor="end">https://github.com/lifeidle/Qwen4-35B-A3B-Benchmarks</text>
+<text x="1096" y="976" font-size="11" fill="#656d76" text-anchor="end">https://github.com/lifeidle/qwen4-35b-a3b-benchmarks</text>
 </svg>
