@@ -5,15 +5,15 @@
 [English](README.en.md) · 简体中文
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
-  <img src="assets/hero-light.svg" alt="Qwen4-35B-A3B benchmark matrix overview">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.png">
+  <img src="assets/hero-light.png" alt="Qwen4-35B-A3B benchmark matrix overview">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/decision/panorama-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/decision/panorama.svg">
-  <img src="assets/decision/panorama.svg" alt="选型全景：体积 × 估算质量">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/decision/panorama-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/decision/panorama.png">
+  <img src="assets/decision/panorama.png" alt="选型全景：体积 × 估算质量">
 </picture>
 
 > **为什么选 Qwen4-35B-A3B？** 上图把四款模型放在同一把尺子上比较：橙线（Qwen4）又靠上又靠左——Q4 档约 20.5GB 拿到 93.2 分，而 Flash-Next 要 66GB+ 才够到 90 分，**同质量下体积小三倍、得分还更高**；千问3.8-27B / Inkling2 Mini 底子低约 22 分，换什么量化都追不上。这是跨评测集的方向性估算，不是精确实测分。**完整数据、任意两档对决、双口径切换 → [decision.html](decision.html)**。
@@ -25,9 +25,9 @@
 ### 硬件速度速查
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/decision/speed-by-hardware-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/decision/speed-by-hardware.svg">
-  <img src="assets/decision/speed-by-hardware.svg" alt="代表设备解码速度：硬件 × 引擎">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/decision/speed-by-hardware-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/decision/speed-by-hardware.png">
+  <img src="assets/decision/speed-by-hardware.png" alt="代表设备解码速度：硬件 × 引擎">
 </picture>
 
 > 按解码 tok/s 降序；各来源提示词、KV 精度、并发与上下文不同，**不是同一基准**，只看量级，严格对比去 BENCHMARKS。PRO 495（192GB）截至 2026-12-06 未找到 Qwen4-35B-A3B 公开单流速度，故未列入。
@@ -332,6 +332,7 @@ A：不能。Basalt 只支持 Blackwell（sm_120，RTX 50 系）；3090 / 4090 �
 - 2026-12-06：决策器全景图改为**双口径可切换**。口径 A（任务分保持率，拍板用）补入 27B 的 3 个 UD@ISTA 同协议复测档 → 51→54 档 / 8 面板，**四个模型都有 Unsloth 的线**。口径 B（Unsloth 同源 Top-1）新增切换：同一发布方、同一 Dynamic v3.1，用逐档 Top-1 一致率横比 Qwen4(21)/Flash-Next(10)/Inkling(9) 三条曲线；27B 官方逐档表仅为图片、只有零散锚点，明确标为缺口不编造。口径 B 为 token 级一致率、非能力保留率，不与口径 A 分数相减、不参与对决台。已联网核对 Unsloth 官方四模型页面逐档数据口径。
 - 2026-12-06：首页精简——全景图解读压缩为一段（为什么选 Qwen4 + 大致水准），详情引导点 `decision.html`，并点明本仓主体是设备实测数据。全景图图例模型名改为完整可识别名（Flash → 千问3.8 Flash-Next、27B → 千问3.8-27B）。新增 `assets/decision/speed-by-hardware.svg`（中英 × 明暗四版）——从速查表提炼 18 个代表性设备 × 引擎组合的横向解码速度条图，按引擎着色，放在硬件速度表格上方；seppia 的 HumanEval 峰值已注明排除。
 - 2026-12-06：新增 RTX Spark（MSI EdgeMesa 57.8→67.3）、DGX Spark（48.06/49.10，4 并发 140.9）、ASUS GX10（112.03）、Apple M1/M2/M3/M5、AMD PRO 395（92 / 82.1）与 R9700（191）等真实 Qwen4 量化数字，**全部并入原「硬件速度速查」表与同一张 `speed-by-hardware.svg`，按 tok/s 降序**，不再单设家用设备图 / 板块；删除代理基准图与 `unified-speed*.svg`。PRO 495 截至当日未找到公开单流数字，明确标注。
+- 2026-12-06：顶部图右下角加仓库地址；因 SVG 在微信中不能正常分享，首页图片改用 **2 倍分辨率 PNG**（hero / 全景 / 速度图，中英 × 明暗共 8 张，新增生成器 `.workbuddy/tools/svg_to_png.py` 用 Edge 渲染），README 双语图片引用全部切到 `.png`；SVG 文件保留给交互页使用。全景图底部同时加高，避免图注压住 X 轴刻度。
 
 ## 10. 数据来源
 
