@@ -58,6 +58,18 @@ English · [简体中文](README.md)
 | MI355X | TokenSpeed | MXFP4 | **673 / user** | GSM8K 94.5% | [PR #4173](https://github.com/lightseekorg/tokenspeed/pull/4173) |
 | MI355X | SGLang | BF16 + EAGLE | 494.3 (c1) | ISL 8192 / OSL 1024 | [PR #254](https://github.com/sgl-project/sgl-amd-mono/pull/254) |
 
+### Home / small-office devices: speed reference (proxy baseline)
+
+> ⚠️ The table above covers discrete-GPU / server configs running **Qwen4-35B-A3B**. The chart below adds **home / small-office unified-memory devices** (DGX Spark, Mac, AMD Strix Halo) — they have **no published Qwen4-35B-A3B measurements**, so **Qwen3-30B-A3B** (also 3B active) is used as a proxy. **Different model, different protocol — do not compare the numbers directly.**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/decision/residential-speed-en-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/decision/residential-speed-en.svg">
+  <img src="assets/decision/residential-speed-en.svg" alt="Home device 30B-A3B proxy speed">
+</picture>
+
+> Macs (M5 Ultra 162 / M5 Max 152 tok/s) and AMD Strix Halo 395 (~86.9) lead on unified-memory bandwidth; DGX Spark GB10 ~74.2. AMD's new Pro 495 (192GB) has only 6.6% more bandwidth than 395, near-identical speed on the same model, and no public 30B-A3B single-stream figure — not listed separately. Quant / engine / context differ across sources — magnitude only.
+
 ## TL;DR
 
 - **On 24GB, pick `UD-IQ4_XS`**: 20.5 GB resident, 95.2% accuracy (BF16 95.3%), 131-138 tok/s with expert cache.
@@ -322,6 +334,7 @@ A: No. Basalt only supports Blackwell (sm_120, RTX 50 series); 3090 / 4090 shoul
 - 2026-12-06: Added a **color legend to the bottom-right of the homepage panorama** (static SVG) — one entry per line (8 lines = model × quantizer), color-coded by model, solid = primary / dashed = supplementary publisher, with tier counts. The legend is generated from data.json panels and grouped by model. GitHub homepage `<img>` does not execute JS so hover details are not possible there; the legend stands in, while hover interaction remains in `decision.html`.
 - 2026-12-06: The panorama now has **two switchable lenses**. Lens A (task-score retention, for the verdict) adds 27B's 3 UD@ISTA same-protocol re-test tiers → 51→54 tiers / 8 panels, giving **an Unsloth line for all four models**. Lens B (Unsloth same-source Top-1) is new: same publisher, same Dynamic v3.1, comparing per-tier Top-1 curves of Qwen4 (21) / Flash-Next (10) / Inkling (9); 27B's official tier table is image-only with only scattered anchors, explicitly flagged as a gap rather than fabricated. Lens B is token-level agreement, not capability retention — it is not subtracted from Lens A scores and does not feed the duel bench. Unsloth's four official model pages were re-checked online for per-tier metric coverage.
 - 2026-12-06: Slimmed the homepage — the panorama explanation is now one short paragraph (why Qwen4 + roughly where it lands), with details routed to `decision.html`, and a note that the repo's core is the device measurements. Panorama legend now uses full recognizable model names (Flash → Qwen3.8 Flash-Next, 27B → Qwen3.8-27B). Added `assets/decision/speed-by-hardware.svg` (zh/en × light/dark) — a horizontal bar chart of 18 representative device × engine combos from the speed table, colored by engine, placed above the hardware table; seppia's HumanEval peaks are noted as excluded.
+- 2026-12-06: Added a home / small-office device speed chart `assets/decision/residential-speed.svg` (zh/en × light/dark) after the hardware table, covering DGX Spark GB10 (74.2), Apple M5 Ultra/M5 Max/M3 Ultra/M4 Max (162/152/112/90) and AMD Strix Halo 395 (86.9). **These devices have no published Qwen4-35B-A3B figure, so Qwen3-30B-A3B (also 3B active) is used as a proxy, explicitly flagged as a different model/protocol and not directly comparable.** AMD Pro 495 (192GB, +6.6% bandwidth, no 30B-A3B single-stream figure) is noted as not listed. Sources: llmcheck / llm-speed / halo-ai / SparkBench / Level1Techs, verified online.
 
 ## 10. Sources
 
